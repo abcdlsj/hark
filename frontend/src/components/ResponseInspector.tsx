@@ -1,7 +1,7 @@
 import { Check, Copy, Sparkles, WrapText } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useShallow } from "zustand/react/shallow";
-import { contentType, prettyBody, relativeTime, splitBytes, splitDuration } from "../lib/format";
+import { contentType, prettyBody, relativeTime, requestTime, splitBytes, splitDuration } from "../lib/format";
 import type { RunView, Timings } from "../lib/types";
 import { useStore } from "../store";
 import { CodeBlockEditor } from "./CodeBlockEditor";
@@ -82,6 +82,7 @@ export function ResponseInspector() {
         body: snapshot.response_preview ?? "",
         truncated: false,
         error: snapshot.error,
+        started_at: snapshot.ts,
       };
     }
     return run;
@@ -161,6 +162,14 @@ export function ResponseInspector() {
             </div>
 
             <div className="flex items-center gap-1.5">
+              {!snapshot && view.started_at && (
+                <span
+                  title={`Requested ${new Date(view.started_at).toLocaleString()}`}
+                  className="mono text-[10.5px] text-ink3"
+                >
+                  {requestTime(view.started_at)}
+                </span>
+              )}
               <EnvCapsule env={view.env} size="xs" />
               <ActorTag actor={view.actor} size="xs" />
               {snapshot && (

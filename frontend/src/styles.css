@@ -153,6 +153,14 @@ textarea {
   user-select: text;
 }
 
+/* Response bodies are read with the mouse: the global user-select: none must
+   not reach pre blocks, CodeMirror documents, or anything marked selectable. */
+pre,
+code,
+.cm-content {
+  user-select: text;
+}
+
 ::selection {
   background: var(--accent-soft);
 }

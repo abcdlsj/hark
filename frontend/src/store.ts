@@ -51,6 +51,9 @@ interface State {
   savePopoverOpen: boolean;
 
   run: RunView | null;
+  // runCache keeps the last response per API so switching away and back shows
+  // it again instead of an empty inspector. Keyed by view.api_id.
+  runCache: Record<string, RunView>;
   running: boolean;
   runStartedAt: number | null;
   saving: boolean;
@@ -115,6 +118,18 @@ interface State {
 let toastSeq = 1;
 let selectSeq = 0;
 let runSeq = 0;
+const RUN_CACHE_LIMIT = 8;
+
+/** Remember the newest response for an API, dropping the oldest bodies. */
+const cacheRun = (cache: Record<string, RunView>, view: RunView): Record<string, RunView> => {
+  const key = view.api_id || "_adhoc";
+  const next: Record<string, RunView> = {};
+  for (const [k, v] of Object.entries(cache)) if (k !== key) next[k] = v;
+  next[key] = view;
+  const keys = Object.keys(next);
+  while (keys.length > RUN_CACHE_LIMIT) delete next[keys.shift()!];
+  return next;
+};
 let historySyncTimer: number | null = null;
 let ratioPersistTimer: number | null = null;
 
@@ -145,6 +160,7 @@ export const useStore = create<State>((set, get) => ({
   savePopoverOpen: false,
 
   run: null,
+  runCache: {},
   running: false,
   runStartedAt: null,
   saving: false,
@@ -244,6 +260,7 @@ export const useStore = create<State>((set, get) => ({
       agentIds: current.agentIds.filter((id) => (b.apis ?? []).some((a) => a.id === id)),
       editor: stillExists || !current.editor ? current.editor : null,
       selectedId: stillExists ? current.selectedId : null,
+      run: stillExists ? current.run : null,
       dirty: stillExists ? current.dirty : false,
       lastSyncedAt: Date.now(),
     });
@@ -265,7 +282,7 @@ export const useStore = create<State>((set, get) => ({
         selectedId: id,
         dirty: false,
         savePopoverOpen: false,
-        run: null,
+        run: get().runCache[id] ?? null,
         snapshot: null,
         loadingApiId: null,
         composerTab: (doc.query?.length ?? 0) > 0 ? "params" : doc.body?.type && doc.body.type !== "none" ? "body" : "params",
@@ -388,8 +405,11 @@ export const useStore = create<State>((set, get) => ({
       await api.remove(id);
       const apis = await api.list();
       const isCurrent = get().selectedId === id;
+      const runCache = { ...get().runCache };
+      delete runCache[id];
       set({
         apis,
+        runCache,
         editor: isCurrent ? null : get().editor,
         selectedId: isCurrent ? null : get().selectedId,
         dirty: isCurrent ? false : get().dirty,
@@ -414,6 +434,7 @@ export const useStore = create<State>((set, get) => ({
       }
       set({
         run: view,
+        runCache: cacheRun(get().runCache, view),
         running: false,
         runStartedAt: null,
         inspectorTab: "pretty",
@@ -601,7 +622,7 @@ export const useStore = create<State>((set, get) => ({
     try {
       const b = path ? await api.useWorkspace(path) : await api.pickWorkspace();
       if (!b?.root) return;
-      set({ editor: null, selectedId: null, dirty: false, run: null, snapshot: null, savePopoverOpen: false });
+      set({ editor: null, selectedId: null, dirty: false, run: null, runCache: {}, snapshot: null, savePopoverOpen: false });
       get().applyBootstrap(b);
       get().notify(`Opened workspace ${b.workspace}`, "success");
     } catch (err) {

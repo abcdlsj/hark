@@ -9,6 +9,7 @@ import (
 	"path/filepath"
 	"runtime"
 	"sync"
+	"time"
 
 	"github.com/abcdlsj/hark/internal/core/curlx"
 	"github.com/abcdlsj/hark/internal/core/exec"
@@ -81,6 +82,7 @@ type RunView struct {
 	Body            string              `json:"body"`
 	Truncated       bool                `json:"truncated"`
 	Error           string              `json:"error,omitempty"`
+	StartedAt       time.Time           `json:"started_at"`
 }
 
 // ParseOut is a cURL import, ready for the editor.
@@ -310,6 +312,7 @@ func (s *AppService) Run(req RunRequest) (RunView, error) {
 		Body:            r.BodyText,
 		Truncated:       r.Truncated,
 		Error:           r.Error,
+		StartedAt:       r.StartedAt,
 	}, nil
 }
 

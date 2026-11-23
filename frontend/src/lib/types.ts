@@ -78,6 +78,7 @@ export interface RunView {
   body: string;
   truncated: boolean;
   error?: string;
+  started_at: string;
 }
 
 export interface Log {

@@ -179,6 +179,7 @@ export class RunView {
     "body": string;
     "truncated": boolean;
     "error"?: string;
+    "started_at": string;
 
     /** Creates a new RunView instance. */
     constructor($$source: Partial<RunView> = {}) {
@@ -226,6 +227,9 @@ export class RunView {
         }
         if (!("truncated" in $$source)) {
             this["truncated"] = false;
+        }
+        if (!("started_at" in $$source)) {
+            this["started_at"] = "0001-01-01T00:00:00.000Z";
         }
 
         Object.assign(this, $$source);
