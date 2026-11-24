@@ -270,14 +270,14 @@ export function Navigator() {
                                         className="motion flex cursor-default items-center gap-2 rounded-md px-2 py-1.5 text-[12px] text-ink outline-none data-[highlighted]:bg-subtle"
                                       >
                                         <ArrowUpFromLine className="h-3.5 w-3.5 text-ink3" />
-                                        <span>Export cURL ({"{{vars}}"})</span>
+                                        <span>Export as cURL ({"{{vars}}"})</span>
                                       </DropdownMenu.Item>
                                       <DropdownMenu.Item
                                         onSelect={() => void copyCurl(true, item.id)}
                                         className="motion flex cursor-default items-center gap-2 rounded-md px-2 py-1.5 text-[12px] text-ink2 outline-none data-[highlighted]:bg-subtle data-[highlighted]:text-ink"
                                       >
                                         <ArrowUpFromLine className="h-3.5 w-3.5 text-ink3" />
-                                        <span>Export cURL (resolved)</span>
+                                        <span>Export as cURL (resolved)</span>
                                       </DropdownMenu.Item>
                                       <DropdownMenu.Separator className="my-1 h-px bg-line" />
                                       <DropdownMenu.Item

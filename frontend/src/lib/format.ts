@@ -47,11 +47,15 @@ export const clockTime = (iso: string): string => {
 const isSameDay = (a: Date, b: Date): boolean =>
   a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
 
-/** Clock time for today's requests, a relative age for older ones. */
-export const requestTime = (iso: string): string => {
-  const ts = Date.parse(iso);
+/** Clock time for today (HH:MM:SS), or short date + clock time for earlier days. */
+export const responseTimestamp = (isoOrEpoch: string | number): string => {
+  const ts = typeof isoOrEpoch === "number" ? isoOrEpoch : Date.parse(isoOrEpoch);
   if (!Number.isFinite(ts)) return "";
-  return isSameDay(new Date(ts), new Date()) ? clockTime(iso) : relativeTime(ts);
+  const d = new Date(ts);
+  const time = d.toLocaleTimeString([], { hour12: false });
+  if (isSameDay(d, new Date())) return time;
+  const date = d.toLocaleDateString([], { month: "short", day: "numeric" });
+  return `${date} ${time}`;
 };
 
 export const relativeTime = (isoOrEpoch: string | number, now = Date.now()): string => {

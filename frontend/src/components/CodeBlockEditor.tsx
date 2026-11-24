@@ -39,6 +39,21 @@ const tokenHighlight = HighlightStyle.define([
   { tag: tags.invalid, color: "var(--rose)" },
 ]);
 
+const readOnlyExtensions = (readOnly: boolean) =>
+  readOnly
+    ? [
+        // Keep the view focusable & selectable (Cmd+A / Cmd+C / drag select)
+        // while blocking every edit attempt cleanly in WKWebView.
+        EditorState.readOnly.of(true),
+        EditorView.domEventHandlers({
+          beforeinput: (event) => {
+            event.preventDefault();
+            return true;
+          },
+        }),
+      ]
+    : [EditorState.readOnly.of(false)];
+
 /** Clean CodeMirror 6 block editor for JSON and raw request/response bodies. */
 export function CodeBlockEditor({
   value,
@@ -73,10 +88,7 @@ export function CodeBlockEditor({
         syntaxHighlighting(tokenHighlight),
         langCompartment.current.of(language ? json() : []),
         wrapCompartment.current.of(lineWrap ? EditorView.lineWrapping : []),
-        readOnlyCompartment.current.of([
-          EditorState.readOnly.of(readOnly),
-          EditorView.editable.of(!readOnly),
-        ]),
+        readOnlyCompartment.current.of(readOnlyExtensions(readOnly)),
         EditorView.updateListener.of((update) => {
           if (update.docChanged) {
             onChangeRef.current?.(update.state.doc.toString());
@@ -106,10 +118,7 @@ export function CodeBlockEditor({
     const instance = view.current;
     if (!instance) return;
     instance.dispatch({
-      effects: readOnlyCompartment.current.reconfigure([
-        EditorState.readOnly.of(readOnly),
-        EditorView.editable.of(!readOnly),
-      ]),
+      effects: readOnlyCompartment.current.reconfigure(readOnlyExtensions(readOnly)),
     });
   }, [readOnly]);
 
@@ -129,5 +138,5 @@ export function CodeBlockEditor({
     }
   }, [value]);
 
-  return <div ref={host} className="h-full min-h-0 w-full bg-canvas" />;
+  return <div ref={host} data-readonly={readOnly ? "true" : undefined} className="h-full min-h-0 w-full bg-canvas" />;
 }

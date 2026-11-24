@@ -187,12 +187,12 @@ export function RequestWorkbench() {
                   className="motion inline-flex h-full items-center gap-1 px-2 text-[11.5px] font-medium text-ink2 hover:bg-subtle hover:text-ink"
                 >
                   <ArrowUpFromLine className="h-3 w-3 text-ink3" strokeWidth={1.9} />
-                  <span>Export</span>
+                  <span>Export as cURL</span>
                   <ChevronDown className="h-3 w-3 text-ink3" strokeWidth={2} />
                 </button>
               </DropdownMenu.Trigger>
               <DropdownMenu.Portal>
-                <DropdownMenu.Content align="end" sideOffset={6} className="popover-surface floating-pop z-50 min-w-[240px] rounded-lg p-1.5">
+                <DropdownMenu.Content align="end" sideOffset={6} className="popover-surface floating-pop z-50 min-w-[250px] rounded-lg p-1.5">
                   <DropdownMenu.Label className="eyebrow px-2 py-1">Export as cURL</DropdownMenu.Label>
                   <DropdownMenu.Item
                     onSelect={() => void copyCurl(false)}
@@ -200,7 +200,7 @@ export function RequestWorkbench() {
                   >
                     <span className="inline-flex items-center gap-2">
                       <ArrowUpFromLine className="h-3.5 w-3.5 text-ink3" />
-                      <span>With {"{{placeholders}}"}</span>
+                      <span>Copy cURL ({"{{placeholders}}"})</span>
                     </span>
                     <Kbd>⌘⇧C</Kbd>
                   </DropdownMenu.Item>
@@ -209,7 +209,15 @@ export function RequestWorkbench() {
                     className="motion flex cursor-default items-center gap-2 rounded-md px-2 py-1.5 text-[12px] text-ink2 outline-none data-[highlighted]:bg-subtle data-[highlighted]:text-ink"
                   >
                     <ArrowUpFromLine className="h-3.5 w-3.5 text-ink3" />
-                    <span>With resolved values</span>
+                    <span>Copy cURL (resolved values)</span>
+                  </DropdownMenu.Item>
+                  <DropdownMenu.Separator className="my-1 h-px bg-line" />
+                  <DropdownMenu.Item
+                    onSelect={() => set({ curlExportOpen: true })}
+                    className="motion flex cursor-default items-center gap-2 rounded-md px-2 py-1.5 text-[12px] text-ink2 outline-none data-[highlighted]:bg-subtle data-[highlighted]:text-ink"
+                  >
+                    <ArrowUpFromLine className="h-3.5 w-3.5 text-ink3" />
+                    <span>Preview cURL…</span>
                   </DropdownMenu.Item>
                 </DropdownMenu.Content>
               </DropdownMenu.Portal>

@@ -1,7 +1,7 @@
-import { Check, Copy, Sparkles, WrapText } from "lucide-react";
-import { useMemo, useState } from "react";
+import { Check, Clock, Copy, Sparkles, WrapText } from "lucide-react";
+import { useEffect, useMemo, useState, type KeyboardEvent } from "react";
 import { useShallow } from "zustand/react/shallow";
-import { contentType, prettyBody, relativeTime, requestTime, splitBytes, splitDuration } from "../lib/format";
+import { contentType, prettyBody, relativeTime, responseTimestamp, splitBytes, splitDuration } from "../lib/format";
 import type { RunView, Timings } from "../lib/types";
 import { useStore } from "../store";
 import { CodeBlockEditor } from "./CodeBlockEditor";
@@ -62,6 +62,7 @@ export function ResponseInspector() {
     })),
   );
   const [copied, setCopied] = useState(false);
+  const [now, setNow] = useState(() => Date.now());
 
   const view: RunView | null = useMemo(() => {
     if (snapshot) {
@@ -91,6 +92,20 @@ export function ResponseInspector() {
   const dur = view ? splitDuration(view.duration_ms) : null;
   const size = view ? splitBytes(view.size) : null;
   const ctype = view ? contentType(view.response_headers) : "";
+
+  const returnedAtMs = useMemo(() => {
+    if (!view?.started_at) return Number.NaN;
+    const started = Date.parse(view.started_at);
+    if (!Number.isFinite(started)) return Number.NaN;
+    return started + Math.max(0, view.duration_ms ?? 0);
+  }, [view]);
+
+  useEffect(() => {
+    if (!Number.isFinite(returnedAtMs)) return;
+    setNow(Date.now());
+    const id = window.setInterval(() => setNow(Date.now()), 10_000);
+    return () => window.clearInterval(id);
+  }, [returnedAtMs]);
 
   const timingSegments: BarSegment[] = useMemo(() => {
     if (!view?.timings) return [];
@@ -162,20 +177,12 @@ export function ResponseInspector() {
             </div>
 
             <div className="flex items-center gap-1.5">
-              {!snapshot && view.started_at && (
-                <span
-                  title={`Requested ${new Date(view.started_at).toLocaleString()}`}
-                  className="mono text-[10.5px] text-ink3"
-                >
-                  {requestTime(view.started_at)}
-                </span>
-              )}
               <EnvCapsule env={view.env} size="xs" />
               <ActorTag actor={view.actor} size="xs" />
               {snapshot && (
                 <span className="inline-flex items-center gap-1 text-[10.5px] font-medium text-violet">
                   <Sparkles className="h-3 w-3" />
-                  <span>{relativeTime(snapshot.ts)}</span>
+                  <span>Snapshot</span>
                 </span>
               )}
             </div>
@@ -210,7 +217,7 @@ export function ResponseInspector() {
           )}
 
           {view.error && (
-            <div className="break-words border-b border-rose/25 bg-rose-soft px-3 py-2 mono text-[11.5px] text-rose select-text">
+            <div className="select-text cursor-text break-words border-b border-rose/25 bg-rose-soft px-3 py-2 mono text-[11.5px] text-rose">
               {view.error}
             </div>
           )}
@@ -282,11 +289,40 @@ export function ResponseInspector() {
           <PrettyView view={view} wrap={responseWrap} />
         )}
       </div>
+
+      {/* Bottom Response Timestamp Bar */}
+      {view && Number.isFinite(returnedAtMs) && (
+        <div className="flex h-[26px] shrink-0 items-center justify-between gap-3 border-t border-line bg-chrome/60 px-3 text-[11px] text-ink3">
+          <span
+            title={`${snapshot ? "Recorded" : "Returned"} ${new Date(returnedAtMs).toLocaleString()}`}
+            className="inline-flex min-w-0 items-center gap-1.5 truncate"
+          >
+            {snapshot ? (
+              <Sparkles className="h-3 w-3 shrink-0 text-violet" />
+            ) : (
+              <Clock className="h-3 w-3 shrink-0 text-ink3" strokeWidth={1.8} />
+            )}
+            <span className={snapshot ? "font-medium text-violet" : "text-ink3"}>
+              {snapshot ? "Snapshot" : "Returned"}
+            </span>
+            <span className="mono font-medium text-ink2">{responseTimestamp(returnedAtMs)}</span>
+            <span aria-hidden="true">·</span>
+            <span className="truncate">{relativeTime(returnedAtMs, now)}</span>
+          </span>
+        </div>
+      )}
     </section>
   );
 }
 
 const MAX_PRETTY_BYTES = 1_500_000;
+
+const selectAllInPre = (event: KeyboardEvent<HTMLPreElement>) => {
+  if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "a") {
+    event.preventDefault();
+    window.getSelection()?.selectAllChildren(event.currentTarget);
+  }
+};
 
 function PrettyView({ view, wrap }: { view: RunView; wrap: boolean }) {
   const ctype = contentType(view.response_headers);
@@ -310,8 +346,10 @@ function PrettyView({ view, wrap }: { view: RunView; wrap: boolean }) {
   }
   return (
     <pre
+      tabIndex={0}
+      onKeyDown={selectAllInPre}
       className={cx(
-        "scroll h-full overflow-auto px-3.5 py-2.5 mono text-[12px] leading-[1.6] text-ink",
+        "scroll select-text cursor-text h-full overflow-auto px-3.5 py-2.5 mono text-[12px] leading-[1.6] text-ink",
         wrap ? "whitespace-pre-wrap break-words" : "whitespace-pre",
       )}
     >
@@ -339,8 +377,10 @@ function RawView({ view, wrap }: { view: RunView; wrap: boolean }) {
 
   return (
     <pre
+      tabIndex={0}
+      onKeyDown={selectAllInPre}
       className={cx(
-        "scroll h-full overflow-auto px-3.5 py-2.5 mono text-[12px] leading-[1.6] text-ink2",
+        "scroll select-text cursor-text h-full overflow-auto px-3.5 py-2.5 mono text-[12px] leading-[1.6] text-ink2",
         wrap ? "whitespace-pre-wrap break-words" : "whitespace-pre",
       )}
     >
@@ -397,8 +437,8 @@ function HeaderGroup({ title, rows }: { title: string; rows: [string, string[]][
           const joined = values.join(", ");
           return (
             <div key={key} className="group grid grid-cols-[36%_1fr_30px] items-start text-[12px] hover:bg-subtle/35">
-              <span className="select-text px-3 py-1.5 mono font-medium text-ink2 break-all">{key}</span>
-              <span className="select-text border-l border-line-subtle px-3 py-1.5 mono break-all text-ink">
+              <span className="select-text cursor-text px-3 py-1.5 mono font-medium text-ink2 break-all">{key}</span>
+              <span className="select-text cursor-text border-l border-line-subtle px-3 py-1.5 mono break-all text-ink">
                 {joined}
               </span>
               <button

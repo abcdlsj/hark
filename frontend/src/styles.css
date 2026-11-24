@@ -26,6 +26,7 @@
   --accent-text: #2563eb;
   --accent-soft: rgba(37, 99, 235, 0.08);
   --accent-ring: rgba(37, 99, 235, 0.22);
+  --selection-bg: rgba(37, 99, 235, 0.22);
 
   --emerald: #059669;
   --emerald-soft: rgba(5, 150, 105, 0.1);
@@ -71,6 +72,7 @@
   --accent-text: #60a5fa;
   --accent-soft: rgba(59, 130, 246, 0.14);
   --accent-ring: rgba(59, 130, 246, 0.3);
+  --selection-bg: rgba(59, 130, 246, 0.34);
 
   --emerald: #34d399;
   --emerald-soft: rgba(52, 211, 153, 0.14);
@@ -157,12 +159,22 @@ textarea {
    not reach pre blocks, CodeMirror documents, or anything marked selectable. */
 pre,
 code,
-.cm-content {
+.cm-scroller,
+.cm-content,
+.cm-line {
+  -webkit-user-select: text;
   user-select: text;
+  cursor: text;
+}
+
+.cm-gutters {
+  -webkit-user-select: none;
+  user-select: none;
+  cursor: default;
 }
 
 ::selection {
-  background: var(--accent-soft);
+  background: var(--selection-bg);
 }
 
 *:focus {
@@ -427,7 +439,7 @@ a:focus-visible {
 
 .cm-selectionBackground,
 .cm-focused .cm-selectionBackground {
-  background: var(--accent-soft) !important;
+  background: var(--selection-bg) !important;
 }
 
 .cm-cursor {

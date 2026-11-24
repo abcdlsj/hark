@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useShallow } from "zustand/react/shallow";
 import { CommandPalette } from "./components/CommandPalette";
 import { ConfirmDeleteModal } from "./components/ConfirmDeleteModal";
+import { CurlExportModal } from "./components/CurlExportModal";
 import { CurlImportModal } from "./components/CurlImportModal";
 import { Navigator } from "./components/Navigator";
 import { cx, TooltipProvider } from "./components/Primitives";
@@ -18,6 +19,7 @@ import { useStore } from "./store";
 const isTypingTarget = (target: EventTarget | null): boolean => {
   const el = target as HTMLElement | null;
   if (!el) return false;
+  if (el.closest('[data-readonly="true"]')) return false;
   const tag = el.tagName;
   if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return true;
   return el.isContentEditable || Boolean(el.closest(".cm-editor"));
@@ -249,6 +251,7 @@ export function App() {
         <CommandPalette />
         <VariablesModal />
         <CurlImportModal />
+        <CurlExportModal />
         <ConfirmDeleteModal />
         <ToastHost />
       </div>

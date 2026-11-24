@@ -202,6 +202,13 @@ export function CommandPalette() {
             void copyCurl(true);
           },
         },
+        {
+          id: "curl-preview",
+          label: "Preview current request as cURL…",
+          run: () => {
+            set({ paletteOpen: false, curlExportOpen: true });
+          },
+        },
       );
     }
 
