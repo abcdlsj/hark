@@ -17,6 +17,7 @@ import (
 	"github.com/abcdlsj/hark/internal/core/ipc"
 	"github.com/abcdlsj/hark/internal/core/model"
 	"github.com/abcdlsj/hark/internal/core/ops"
+	"github.com/abcdlsj/hark/internal/core/store"
 	"github.com/abcdlsj/hark/internal/core/workspace"
 	"github.com/wailsapp/wails/v3/pkg/application"
 )
@@ -27,10 +28,11 @@ import (
 type AppService struct {
 	app *application.App
 
-	mu   sync.Mutex
-	o    *ops.Ops
-	srv  *ipc.Server
-	root string
+	mu        sync.Mutex
+	o         *ops.Ops
+	srv       *ipc.Server
+	root      string
+	watchStop chan struct{}
 
 	cancelMu sync.Mutex
 	cancel   context.CancelFunc
@@ -129,9 +131,12 @@ func (s *AppService) start() error {
 func (s *AppService) stop() {
 	s.CancelRun()
 	s.mu.Lock()
-	srv, o := s.srv, s.o
-	s.srv, s.o = nil, nil
+	srv, o, stop := s.srv, s.o, s.watchStop
+	s.srv, s.o, s.watchStop = nil, nil, nil
 	s.mu.Unlock()
+	if stop != nil {
+		close(stop)
+	}
 	if srv != nil {
 		srv.Close()
 	}
@@ -159,14 +164,58 @@ func (s *AppService) open(root string) error {
 	o.Actor = ops.ActorHuman
 
 	s.mu.Lock()
-	prev := s.o
+	prev, prevStop := s.o, s.watchStop
 	s.o, s.root = o, root
+	stop := make(chan struct{})
+	s.watchStop = stop
 	s.mu.Unlock()
+	if prevStop != nil {
+		close(prevStop)
+	}
 	if prev != nil {
 		prev.Close()
 	}
+	s.watch(root, o.Store, stop)
 	s.remember(root)
 	return nil
+}
+
+// watch turns writes made outside the app — an agent editing YAML, an import
+// script, a hand edit — into the same event the app emits for its own saves.
+// Without it the window would show whatever it loaded at start.
+func (s *AppService) watch(root string, st *store.Store, stop chan struct{}) {
+	go watchChanges(st, stop, func() {
+		if s.app == nil {
+			return
+		}
+		// A full reload keeps the selected request and the editor buffer, and
+		// picks up new APIs, variables and environments.
+		s.app.Event.Emit("workspace:changed", map[string]any{"root": root})
+	}, time.Second)
+}
+
+// watchChanges polls the workspace fingerprint and reports each change. It is
+// one goroutine per open workspace and stops when stop is closed.
+func watchChanges(st *store.Store, stop <-chan struct{}, onChange func(), every time.Duration) {
+	last, err := st.Fingerprint()
+	if err != nil {
+		last = ""
+	}
+	ticker := time.NewTicker(every)
+	defer ticker.Stop()
+	for {
+		select {
+		case <-stop:
+			return
+		case <-ticker.C:
+			now, err := st.Fingerprint()
+			if err != nil || now == last {
+				continue
+			}
+			last = now
+			onChange()
+		}
+	}
 }
 
 func (s *AppService) ops() *ops.Ops {

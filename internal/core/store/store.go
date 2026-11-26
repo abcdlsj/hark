@@ -76,6 +76,49 @@ func (s *Store) APIPath(id string) (string, error) {
 	return p, nil
 }
 
+// Fingerprint summarizes what is on disk — file count, newest mtime and total
+// size of collections/ plus envs.yaml — so a watcher can spot writes made by
+// another process without re-reading every file.
+func (s *Store) Fingerprint() (string, error) {
+	var files int
+	var newest int64
+	var total int64
+	base := filepath.Join(s.root, CollectionsDir)
+	err := filepath.WalkDir(base, func(path string, d fs.DirEntry, err error) error {
+		if err != nil {
+			if errors.Is(err, fs.ErrNotExist) {
+				return nil
+			}
+			return err
+		}
+		if d.IsDir() || !strings.HasSuffix(d.Name(), ".yaml") {
+			return nil
+		}
+		info, err := d.Info()
+		if err != nil {
+			return nil
+		}
+		files++
+		total += info.Size()
+		if m := info.ModTime().UnixNano(); m > newest {
+			newest = m
+		}
+		return nil
+	})
+	if err != nil {
+		return "", err
+	}
+	// history.db is left out on purpose: every run appends to it, and a
+	// watcher should only react to documents.
+	if info, err := os.Stat(s.EnvsPath()); err == nil {
+		total += info.Size()
+		if m := info.ModTime().UnixNano(); m > newest {
+			newest = m
+		}
+	}
+	return fmt.Sprintf("%d:%d:%d", files, newest, total), nil
+}
+
 // List returns every API in the workspace sorted by ID.
 func (s *Store) List() ([]model.API, error) {
 	base := filepath.Join(s.root, CollectionsDir)

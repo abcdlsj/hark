@@ -79,6 +79,36 @@ func TestSaveLoadListDelete(t *testing.T) {
 	}
 }
 
+func TestFingerprintTracksDisk(t *testing.T) {
+	dir := t.TempDir()
+	s, err := Open(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	before, err := s.Fingerprint()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := s.Save(&model.API{ID: "orders/refund", Method: "GET", URL: "{{base_url}}/refund"}, "agent"); err != nil {
+		t.Fatal(err)
+	}
+	after, err := s.Fingerprint()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if before == after {
+		t.Fatalf("fingerprint did not change after a save: %s", after)
+	}
+	// Reading does not move it.
+	again, err := s.Fingerprint()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if again != after {
+		t.Fatalf("fingerprint is not stable: %s vs %s", after, again)
+	}
+}
+
 func TestEnvsCacheInvalidates(t *testing.T) {
 	s, err := Open(t.TempDir())
 	if err != nil {
