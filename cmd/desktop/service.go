@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"log"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -19,6 +20,7 @@ import (
 	"github.com/abcdlsj/hark/internal/core/ops"
 	"github.com/abcdlsj/hark/internal/core/store"
 	"github.com/abcdlsj/hark/internal/core/workspace"
+	"github.com/abcdlsj/hark/internal/updater"
 	"github.com/wailsapp/wails/v3/pkg/application"
 )
 
@@ -26,13 +28,16 @@ import (
 // that mutates the workspace or sends a request goes through ops, so the
 // desktop stays the single writer while it runs.
 type AppService struct {
-	app *application.App
+	app    *application.App
+	window *application.WebviewWindow
 
 	mu        sync.Mutex
 	o         *ops.Ops
 	srv       *ipc.Server
 	root      string
 	watchStop chan struct{}
+	upd       *updater.Manager
+	updCancel context.CancelFunc
 
 	cancelMu sync.Mutex
 	cancel   context.CancelFunc
@@ -98,9 +103,150 @@ type ParseOut struct {
 // Platform reports the OS so the header can draw the right window controls.
 func (s *AppService) Platform() string { return runtime.GOOS }
 
+// initUpdater constructs the Seamless Auto-Update manager and consumes any
+// pending startup handoff file once before the window is created.
+func (s *AppService) initUpdater() {
+	dataDir, _ := workspace.ConfigDir()
+	mgr := updater.New(updater.Config{
+		CurrentVersion: resolveAppVersion(),
+		DataDir:        dataDir,
+		InitialDelay:   updater.DefaultInitialDelay,
+		CheckInterval:  updater.DefaultCheckInterval,
+		EnableApply:    true,
+		Logger:         log.New(os.Stderr, "", log.LstdFlags),
+		OnStatusChange: func(st updater.Status) {
+			if s.app != nil {
+				s.app.Event.Emit("update:status", st)
+			}
+		},
+		OnQuit: func() {
+			s.stop()
+			if s.app != nil {
+				s.app.Quit()
+			}
+		},
+	})
+	s.mu.Lock()
+	s.upd = mgr
+	s.mu.Unlock()
+}
+
+func (s *AppService) startUpdater() {
+	s.mu.Lock()
+	mgr := s.upd
+	if mgr == nil || s.updCancel != nil {
+		s.mu.Unlock()
+		return
+	}
+	ctx, cancel := context.WithCancel(context.Background())
+	s.updCancel = cancel
+	s.mu.Unlock()
+	mgr.Start(ctx)
+}
+
+func (s *AppService) peekUpdateHandoff() *updater.HandoffPayload {
+	s.mu.Lock()
+	mgr := s.upd
+	s.mu.Unlock()
+	if mgr == nil {
+		return nil
+	}
+	return mgr.PeekStartupHandoff()
+}
+
+// UpdateStatus returns the current auto-update state snapshot.
+func (s *AppService) UpdateStatus() updater.Status {
+	s.mu.Lock()
+	mgr := s.upd
+	s.mu.Unlock()
+	if mgr == nil {
+		return updater.Status{Current: resolveAppVersion(), State: updater.StateIdle}
+	}
+	return mgr.Status()
+}
+
+// CheckForUpdates manually checks for a newer signed release.
+func (s *AppService) CheckForUpdates() updater.Status {
+	s.mu.Lock()
+	mgr := s.upd
+	s.mu.Unlock()
+	if mgr == nil {
+		return updater.Status{Current: resolveAppVersion(), State: updater.StateIdle}
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
+	defer cancel()
+	return mgr.CheckManual(ctx)
+}
+
+// ApplyUpdate downloads, verifies, and stages the available release in the background.
+func (s *AppService) ApplyUpdate() (updater.Status, error) {
+	s.mu.Lock()
+	mgr := s.upd
+	s.mu.Unlock()
+	if mgr == nil {
+		return updater.Status{Current: resolveAppVersion(), State: updater.StateIdle}, errors.New("updater unavailable")
+	}
+	if err := mgr.Apply(); err != nil {
+		return mgr.Status(), err
+	}
+	return mgr.Status(), nil
+}
+
+// CommitUpdateRestart checkpoints SQLite WAL, persists window geometry plus
+// frontend handoff state, launches the detached swap helper, and quits cleanly.
+func (s *AppService) CommitUpdateRestart(appState map[string]any) error {
+	s.mu.Lock()
+	mgr := s.upd
+	win := s.window
+	o := s.o
+	s.mu.Unlock()
+	if mgr == nil {
+		return errors.New("updater unavailable")
+	}
+
+	if appState == nil {
+		appState = map[string]any{}
+	}
+	if win != nil {
+		w, h := win.Size()
+		x, y := win.Position()
+		if w > 0 && h > 0 {
+			appState["window"] = map[string]any{
+				"x":      x,
+				"y":      y,
+				"width":  w,
+				"height": h,
+			}
+		}
+	}
+	if o != nil && o.DB != nil {
+		_ = o.DB.Checkpoint()
+	}
+	return mgr.CommitRestart(appState)
+}
+
+// TakeUpdateHandoff returns and clears the one-shot startup handoff payload.
+func (s *AppService) TakeUpdateHandoff() *updater.HandoffPayload {
+	s.mu.Lock()
+	mgr := s.upd
+	s.mu.Unlock()
+	if mgr == nil {
+		return nil
+	}
+	return mgr.TakeStartupHandoff()
+}
+
 // start opens the workspace and starts the IPC socket.
 func (s *AppService) start() error {
-	root, err := workspace.Resolve("")
+	var handoffRoot string
+	if h := s.peekUpdateHandoff(); h != nil {
+		if r, ok := h.AppState["workspace_root"].(string); ok && r != "" {
+			if info, err := os.Stat(r); err == nil && info.IsDir() {
+				handoffRoot = r
+			}
+		}
+	}
+	root, err := workspace.Resolve(handoffRoot)
 	if err != nil {
 		return err
 	}
@@ -131,9 +277,12 @@ func (s *AppService) start() error {
 func (s *AppService) stop() {
 	s.CancelRun()
 	s.mu.Lock()
-	srv, o, stop := s.srv, s.o, s.watchStop
-	s.srv, s.o, s.watchStop = nil, nil, nil
+	srv, o, stop, updCancel := s.srv, s.o, s.watchStop, s.updCancel
+	s.srv, s.o, s.watchStop, s.updCancel = nil, nil, nil, nil
 	s.mu.Unlock()
+	if updCancel != nil {
+		updCancel()
+	}
 	if stop != nil {
 		close(stop)
 	}

@@ -5,6 +5,10 @@
 // @ts-ignore: Unused imports
 import type { Events } from "@wailsio/runtime";
 
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// @ts-ignore: Unused imports
+import type * as updater$0 from "../../../../abcdlsj/hark/internal/updater/models.js";
+
 declare module "@wailsio/runtime" {
     namespace Events {
         interface CustomEvents {
@@ -12,6 +16,7 @@ declare module "@wailsio/runtime" {
             "api:saved": { [_ in string]?: any };
             "env:changed": { [_ in string]?: any };
             "run:completed": { [_ in string]?: any };
+            "update:status": updater$0.Status;
             "workspace:changed": { [_ in string]?: any };
         }
     }

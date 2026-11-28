@@ -148,7 +148,7 @@ export function Navigator() {
       </div>
 
       {/* List Body */}
-      <div className="scroll min-h-0 flex-1 overflow-y-auto py-1.5">
+      <div data-handoff-scroll="navigator" className="scroll min-h-0 flex-1 overflow-y-auto py-1.5">
         {sidebarTab === "endpoints" ? (
           groups.length === 0 ? (
             <NavigatorEmptyState

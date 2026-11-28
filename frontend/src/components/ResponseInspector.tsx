@@ -347,6 +347,7 @@ function PrettyView({ view, wrap }: { view: RunView; wrap: boolean }) {
   return (
     <pre
       tabIndex={0}
+      data-handoff-scroll="response"
       onKeyDown={selectAllInPre}
       className={cx(
         "scroll select-text cursor-text h-full overflow-auto px-3.5 py-2.5 mono text-[12px] leading-[1.6] text-ink",
@@ -402,7 +403,7 @@ function HeadersView({ view }: { view: RunView }) {
   }
 
   return (
-    <div className="scroll h-full overflow-y-auto">
+    <div data-handoff-scroll="response" className="scroll h-full overflow-y-auto">
       <HeaderGroup title="Response Headers" rows={resRows} />
       <HeaderGroup title="Request Headers (Redacted)" rows={reqRows} />
     </div>

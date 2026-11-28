@@ -1,6 +1,7 @@
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
 import { Window } from "@wailsio/runtime";
 import {
+  ArrowUpCircle,
   Check,
   ChevronDown,
   FolderOpen,
@@ -17,6 +18,7 @@ import { useState } from "react";
 import { useShallow } from "zustand/react/shallow";
 import { api } from "../lib/bridge";
 import { isMac, workspaceLabel } from "../lib/format";
+import { checkForUpdatesManual, useUpdateStore } from "../lib/useAutoUpdate";
 import { useStore } from "../store";
 import { cx, EnvCapsule, IconButton, Kbd, Tip } from "./Primitives";
 
@@ -70,6 +72,7 @@ export function TopBar() {
   const [recents, setRecents] = useState<string[]>([]);
   const [customPath, setCustomPath] = useState("");
   const [reloading, setReloading] = useState(false);
+  const currentVersion = useUpdateStore((s) => s.status.current);
 
   const mac = isMac(platform);
 
@@ -182,6 +185,20 @@ export function TopBar() {
               >
                 <History className="h-3.5 w-3.5 text-ink3" strokeWidth={1.8} />
                 <span>Trim history to 500 runs</span>
+              </DropdownMenu.Item>
+              <DropdownMenu.Item
+                onSelect={() => void checkForUpdatesManual()}
+                className="motion flex cursor-default items-center justify-between gap-2 rounded-md px-2 py-1.5 text-[11.5px] text-ink2 outline-none data-[highlighted]:bg-subtle data-[highlighted]:text-ink"
+              >
+                <span className="inline-flex items-center gap-2">
+                  <ArrowUpCircle className="h-3.5 w-3.5 text-ink3" strokeWidth={1.8} />
+                  <span>Check for updates…</span>
+                </span>
+                {currentVersion && (
+                  <span className="mono text-[10.5px] text-ink3">
+                    {currentVersion === "dev" ? "dev" : `v${currentVersion}`}
+                  </span>
+                )}
               </DropdownMenu.Item>
             </DropdownMenu.Content>
           </DropdownMenu.Portal>

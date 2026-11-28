@@ -178,8 +178,24 @@ func (d *DB) LastStatuses() (map[string]int, error) {
 	return out, rows.Err()
 }
 
-// Close closes the database.
-func (d *DB) Close() error { return d.sql.Close() }
+// Checkpoint flushes the SQLite WAL file back into the main database so an
+// upcoming restart or bundle swap cannot leave uncheckpointed frames behind.
+func (d *DB) Checkpoint() error {
+	if d == nil || d.sql == nil {
+		return nil
+	}
+	_, err := d.sql.Exec(`PRAGMA wal_checkpoint(TRUNCATE)`)
+	return err
+}
+
+// Close checkpoints the WAL and closes the database.
+func (d *DB) Close() error {
+	if d == nil || d.sql == nil {
+		return nil
+	}
+	_ = d.Checkpoint()
+	return d.sql.Close()
+}
 
 func scan(rows *sql.Rows) ([]Log, error) {
 	var out []Log

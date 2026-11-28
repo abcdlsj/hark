@@ -2,8 +2,10 @@ import { Columns2, PanelLeft, Rows2, Sparkles } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useShallow } from "zustand/react/shallow";
 import { relativeTime } from "../lib/format";
+import { triggerUpdate, useEffectiveUpdateStatus } from "../lib/useAutoUpdate";
 import { useStore } from "../store";
 import { cx, Kbd, Tip } from "./Primitives";
+import { isUpdatePillVisible, UpdatePill } from "./UpdatePill";
 
 export function StatusBar() {
   const {
@@ -27,6 +29,8 @@ export function StatusBar() {
   );
 
   const [now, setNow] = useState(() => Date.now());
+  const updateStatus = useEffectiveUpdateStatus();
+  const showUpdatePill = isUpdatePillVisible(updateStatus);
 
   useEffect(() => {
     const id = window.setInterval(() => setNow(Date.now()), 10_000);
@@ -120,6 +124,13 @@ export function StatusBar() {
                 </button>
               </Tip>
             </div>
+          </>
+        )}
+
+        {showUpdatePill && (
+          <>
+            <span className="h-3 w-px bg-line" />
+            <UpdatePill status={updateStatus} onActivate={() => void triggerUpdate()} />
           </>
         )}
 

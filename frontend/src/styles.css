@@ -388,6 +388,51 @@ a:focus-visible {
   border: 1px dashed var(--amber);
 }
 
+/* Ultra-minimal status bar auto-update pill */
+.update-pill {
+  display: inline-flex;
+  align-items: center;
+  height: 18px;
+  padding: 0 6px;
+  border-radius: 4px;
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--accent-text);
+  background: var(--accent-soft);
+  border: 1px solid color-mix(in srgb, var(--accent-text) 24%, transparent);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 100ms ease, border-color 100ms ease, opacity 100ms ease;
+}
+
+.update-pill:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--accent-soft) 150%, transparent);
+  border-color: color-mix(in srgb, var(--accent-text) 42%, transparent);
+}
+
+.update-pill--busy {
+  cursor: default;
+  opacity: 0.85;
+}
+
+.update-pill--ready {
+  color: var(--emerald);
+  background: var(--emerald-soft);
+  border-color: color-mix(in srgb, var(--emerald) 30%, transparent);
+}
+
+.update-pill--ready:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--emerald-soft) 160%, transparent);
+  border-color: color-mix(in srgb, var(--emerald) 48%, transparent);
+}
+
+.update-pill--error {
+  color: var(--rose);
+  background: var(--rose-soft);
+  border-color: color-mix(in srgb, var(--rose) 30%, transparent);
+}
+
 /* CodeMirror workbench chrome */
 .cm-editor {
   height: 100%;

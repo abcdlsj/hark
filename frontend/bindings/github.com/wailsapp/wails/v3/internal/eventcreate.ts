@@ -6,17 +6,23 @@
 // @ts-ignore: Unused imports
 import { Create as $Create } from "@wailsio/runtime";
 
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// @ts-ignore: Unused imports
+import * as updater$0 from "../../../../abcdlsj/hark/internal/updater/models.js";
+
 function configure() {
     Object.freeze(Object.assign($Create.Events, {
         "api:deleted": $$createType0,
         "api:saved": $$createType0,
         "env:changed": $$createType0,
         "run:completed": $$createType0,
+        "update:status": $$createType1,
         "workspace:changed": $$createType0,
     }));
 }
 
 // Private type creation functions
 const $$createType0 = $Create.Map($Create.Any, $Create.Any);
+const $$createType1 = updater$0.Status.createFrom;
 
 configure();

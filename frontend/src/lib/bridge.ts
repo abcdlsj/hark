@@ -1,7 +1,18 @@
 // Single boundary between the React workbench and the Go AppService bindings.
-import { Events } from "@wailsio/runtime";
+import { Browser, Events } from "@wailsio/runtime";
 import { AppService } from "../../bindings/github.com/abcdlsj/hark/cmd/desktop";
-import type { Api, Bootstrap, Log, ParseOut, RunRequest, RunView, SaveOut, VarItem } from "./types";
+import type {
+  Api,
+  Bootstrap,
+  Log,
+  ParseOut,
+  RunRequest,
+  RunView,
+  SaveOut,
+  UpdateHandoffPayload,
+  UpdateStatus,
+  VarItem,
+} from "./types";
 
 export const api = {
   bootstrap: () => AppService.Bootstrap() as Promise<Bootstrap>,
@@ -25,6 +36,14 @@ export const api = {
   useWorkspace: (path: string) => AppService.UseWorkspace(path) as Promise<Bootstrap>,
   pickWorkspace: () => AppService.PickWorkspace() as Promise<Bootstrap>,
   recents: () => AppService.RecentWorkspaces(),
+  updateStatus: () => AppService.UpdateStatus() as Promise<UpdateStatus>,
+  checkForUpdates: () => AppService.CheckForUpdates() as Promise<UpdateStatus>,
+  applyUpdate: () => AppService.ApplyUpdate() as Promise<UpdateStatus>,
+  commitUpdateRestart: (appState: Record<string, unknown>) =>
+    AppService.CommitUpdateRestart(appState),
+  takeUpdateHandoff: () =>
+    AppService.TakeUpdateHandoff() as Promise<UpdateHandoffPayload | null>,
+  openExternalUrl: (url: string) => Browser.OpenURL(url),
 };
 
 export type EventName =
@@ -42,5 +61,14 @@ export const onEvent = (name: EventName, cb: (data: Record<string, unknown>) => 
   Events.On(name, (event: { data: unknown }) => {
     const data = Array.isArray(event.data) ? event.data[0] : event.data;
     cb((data ?? {}) as Record<string, unknown>);
+  });
+};
+
+export const onUpdateStatus = (cb: (status: UpdateStatus) => void): (() => void) => {
+  return Events.On("update:status", (event: { data: unknown }) => {
+    const data = Array.isArray(event.data) ? event.data[0] : event.data;
+    if (data && typeof data === "object") {
+      cb(data as UpdateStatus);
+    }
   });
 };

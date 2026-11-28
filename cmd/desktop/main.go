@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/abcdlsj/hark/frontend"
+	"github.com/abcdlsj/hark/internal/updater"
 	"github.com/wailsapp/wails/v3/pkg/application"
 	"github.com/wailsapp/wails/v3/pkg/events"
 )
@@ -21,6 +22,7 @@ func init() {
 	application.RegisterEvent[map[string]any]("run:completed")
 	application.RegisterEvent[map[string]any]("env:changed")
 	application.RegisterEvent[map[string]any]("workspace:changed")
+	application.RegisterEvent[updater.Status]("update:status")
 }
 
 func main() {
@@ -39,13 +41,14 @@ func main() {
 		},
 	})
 	svc.app = app
+	svc.initUpdater()
 
 	if err := svc.start(); err != nil {
 		log.Fatal(err)
 	}
 	defer svc.stop()
 
-	window := app.Window.NewWithOptions(application.WebviewWindowOptions{
+	winOpts := application.WebviewWindowOptions{
 		Title:            "Hark",
 		Width:            1280,
 		Height:           800,
@@ -66,7 +69,12 @@ func main() {
 			InvisibleTitleBarHeight: 40,
 			Backdrop:                application.MacBackdropNormal,
 		},
-	})
+	}
+	applyHandoffWindowGeometry(&winOpts, svc.peekUpdateHandoff())
+
+	window := app.Window.NewWithOptions(winOpts)
+	svc.window = window
+	svc.startUpdater()
 
 	ensureConfigured := attachNativeWebViewConfig(app, window)
 	revealer := newWindowRevealer(func() {
@@ -88,5 +96,40 @@ func main() {
 
 	if err := app.Run(); err != nil {
 		log.Fatal(err)
+	}
+}
+
+func applyHandoffWindowGeometry(opts *application.WebviewWindowOptions, handoff *updater.HandoffPayload) {
+	if opts == nil || handoff == nil || handoff.AppState == nil {
+		return
+	}
+	raw, ok := handoff.AppState["window"].(map[string]any)
+	if !ok {
+		return
+	}
+	toInt := func(v any) (int, bool) {
+		switch n := v.(type) {
+		case float64:
+			return int(n), true
+		case int:
+			return n, true
+		case int64:
+			return int(n), true
+		default:
+			return 0, false
+		}
+	}
+	if w, ok := toInt(raw["width"]); ok && w >= opts.MinWidth {
+		opts.Width = w
+	}
+	if h, ok := toInt(raw["height"]); ok && h >= opts.MinHeight {
+		opts.Height = h
+	}
+	x, hasX := toInt(raw["x"])
+	y, hasY := toInt(raw["y"])
+	if hasX && hasY {
+		opts.InitialPosition = application.WindowXY
+		opts.X = x
+		opts.Y = y
 	}
 }

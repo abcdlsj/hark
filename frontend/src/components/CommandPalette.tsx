@@ -3,6 +3,7 @@ import { CornerDownLeft, Search } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useShallow } from "zustand/react/shallow";
 import type { ListItem } from "../lib/types";
+import { checkForUpdatesManual } from "../lib/useAutoUpdate";
 import { useStore } from "../store";
 import { cx, Kbd, MethodBadge } from "./Primitives";
 
@@ -161,6 +162,14 @@ export function CommandPalette() {
         run: () => {
           set({ paletteOpen: false });
           void pruneHistory(500);
+        },
+      },
+      {
+        id: "check-updates",
+        label: "Check for updates…",
+        run: () => {
+          set({ paletteOpen: false });
+          void checkForUpdatesManual();
         },
       },
     ];

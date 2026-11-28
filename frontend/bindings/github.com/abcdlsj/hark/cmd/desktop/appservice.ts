@@ -21,17 +21,29 @@ import * as model$0 from "../../internal/core/model/models.js";
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore: Unused imports
 import * as ops$0 from "../../internal/core/ops/models.js";
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// @ts-ignore: Unused imports
+import * as updater$0 from "../../internal/updater/models.js";
 
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore: Unused imports
 import * as $models from "./models.js";
 
 /**
+ * ApplyUpdate downloads, verifies, and stages the available release in the background.
+ */
+export function ApplyUpdate(): $CancellablePromise<updater$0.Status> {
+    return $Call.ByID(833371355).then(($result: any) => {
+        return $$createType0($result);
+    });
+}
+
+/**
  * Bootstrap loads the window state in one round trip.
  */
 export function Bootstrap(): $CancellablePromise<$models.Bootstrap> {
     return $Call.ByID(4177956144).then(($result: any) => {
-        return $$createType0($result);
+        return $$createType1($result);
     });
 }
 
@@ -40,6 +52,23 @@ export function Bootstrap(): $CancellablePromise<$models.Bootstrap> {
  */
 export function CancelRun(): $CancellablePromise<void> {
     return $Call.ByID(56584525);
+}
+
+/**
+ * CheckForUpdates manually checks for a newer signed release.
+ */
+export function CheckForUpdates(): $CancellablePromise<updater$0.Status> {
+    return $Call.ByID(3671876993).then(($result: any) => {
+        return $$createType0($result);
+    });
+}
+
+/**
+ * CommitUpdateRestart checkpoints SQLite WAL, persists window geometry plus
+ * frontend handoff state, launches the detached swap helper, and quits cleanly.
+ */
+export function CommitUpdateRestart(appState: { [_ in string]?: any }): $CancellablePromise<void> {
+    return $Call.ByID(2964490121, appState);
 }
 
 /**
@@ -68,7 +97,7 @@ export function ExportCurlFor(api: model$0.API, resolve: boolean): $CancellableP
  */
 export function GetAPI(id: string): $CancellablePromise<model$0.API> {
     return $Call.ByID(1210437138, id).then(($result: any) => {
-        return $$createType1($result);
+        return $$createType2($result);
     });
 }
 
@@ -77,7 +106,7 @@ export function GetAPI(id: string): $CancellablePromise<model$0.API> {
  */
 export function GetLog(id: number): $CancellablePromise<history$0.Log> {
     return $Call.ByID(1604583436, id).then(($result: any) => {
-        return $$createType2($result);
+        return $$createType3($result);
     });
 }
 
@@ -93,7 +122,7 @@ export function Guide(): $CancellablePromise<string> {
  */
 export function History(limit: number): $CancellablePromise<history$0.Log[]> {
     return $Call.ByID(2179060986, limit).then(($result: any) => {
-        return $$createType3($result);
+        return $$createType4($result);
     });
 }
 
@@ -102,7 +131,7 @@ export function History(limit: number): $CancellablePromise<history$0.Log[]> {
  */
 export function ListAPIs(prefix: string): $CancellablePromise<ops$0.ListItem[]> {
     return $Call.ByID(4086246419, prefix).then(($result: any) => {
-        return $$createType5($result);
+        return $$createType6($result);
     });
 }
 
@@ -112,7 +141,7 @@ export function ListAPIs(prefix: string): $CancellablePromise<ops$0.ListItem[]> 
  */
 export function ParseCurl(command: string): $CancellablePromise<$models.ParseOut> {
     return $Call.ByID(3636336387, command).then(($result: any) => {
-        return $$createType6($result);
+        return $$createType7($result);
     });
 }
 
@@ -121,7 +150,7 @@ export function ParseCurl(command: string): $CancellablePromise<$models.ParseOut
  */
 export function PickWorkspace(): $CancellablePromise<$models.Bootstrap> {
     return $Call.ByID(602075088).then(($result: any) => {
-        return $$createType0($result);
+        return $$createType1($result);
     });
 }
 
@@ -144,7 +173,7 @@ export function PruneHistory(keep: number): $CancellablePromise<void> {
  */
 export function RecentWorkspaces(): $CancellablePromise<string[]> {
     return $Call.ByID(2522417635).then(($result: any) => {
-        return $$createType7($result);
+        return $$createType8($result);
     });
 }
 
@@ -154,7 +183,7 @@ export function RecentWorkspaces(): $CancellablePromise<string[]> {
  */
 export function Reload(): $CancellablePromise<$models.Bootstrap> {
     return $Call.ByID(1799551279).then(($result: any) => {
-        return $$createType0($result);
+        return $$createType1($result);
     });
 }
 
@@ -163,7 +192,7 @@ export function Reload(): $CancellablePromise<$models.Bootstrap> {
  */
 export function Run(req: $models.RunRequest): $CancellablePromise<$models.RunView> {
     return $Call.ByID(332843755, req).then(($result: any) => {
-        return $$createType8($result);
+        return $$createType9($result);
     });
 }
 
@@ -172,7 +201,7 @@ export function Run(req: $models.RunRequest): $CancellablePromise<$models.RunVie
  */
 export function SaveAPI(api: model$0.API, autoVar: boolean): $CancellablePromise<$models.SaveOut> {
     return $Call.ByID(547845677, api, autoVar).then(($result: any) => {
-        return $$createType9($result);
+        return $$createType10($result);
     });
 }
 
@@ -191,11 +220,29 @@ export function SetVar(scope: string, key: string, value: string, secret: boolea
 }
 
 /**
+ * TakeUpdateHandoff returns and clears the one-shot startup handoff payload.
+ */
+export function TakeUpdateHandoff(): $CancellablePromise<updater$0.HandoffPayload | null> {
+    return $Call.ByID(3370659222).then(($result: any) => {
+        return $$createType12($result);
+    });
+}
+
+/**
+ * UpdateStatus returns the current auto-update state snapshot.
+ */
+export function UpdateStatus(): $CancellablePromise<updater$0.Status> {
+    return $Call.ByID(3590124437).then(($result: any) => {
+        return $$createType0($result);
+    });
+}
+
+/**
  * UseWorkspace switches to an explicit directory.
  */
 export function UseWorkspace(path: string): $CancellablePromise<$models.Bootstrap> {
     return $Call.ByID(2106688622, path).then(($result: any) => {
-        return $$createType0($result);
+        return $$createType1($result);
     });
 }
 
@@ -204,20 +251,23 @@ export function UseWorkspace(path: string): $CancellablePromise<$models.Bootstra
  */
 export function Vars(env: string): $CancellablePromise<ops$0.VarItem[]> {
     return $Call.ByID(2762333724, env).then(($result: any) => {
-        return $$createType11($result);
+        return $$createType14($result);
     });
 }
 
 // Private type creation functions
-const $$createType0 = $models.Bootstrap.createFrom;
-const $$createType1 = model$0.API.createFrom;
-const $$createType2 = history$0.Log.createFrom;
-const $$createType3 = $Create.Array($$createType2);
-const $$createType4 = ops$0.ListItem.createFrom;
-const $$createType5 = $Create.Array($$createType4);
-const $$createType6 = $models.ParseOut.createFrom;
-const $$createType7 = $Create.Array($Create.Any);
-const $$createType8 = $models.RunView.createFrom;
-const $$createType9 = $models.SaveOut.createFrom;
-const $$createType10 = ops$0.VarItem.createFrom;
-const $$createType11 = $Create.Array($$createType10);
+const $$createType0 = updater$0.Status.createFrom;
+const $$createType1 = $models.Bootstrap.createFrom;
+const $$createType2 = model$0.API.createFrom;
+const $$createType3 = history$0.Log.createFrom;
+const $$createType4 = $Create.Array($$createType3);
+const $$createType5 = ops$0.ListItem.createFrom;
+const $$createType6 = $Create.Array($$createType5);
+const $$createType7 = $models.ParseOut.createFrom;
+const $$createType8 = $Create.Array($Create.Any);
+const $$createType9 = $models.RunView.createFrom;
+const $$createType10 = $models.SaveOut.createFrom;
+const $$createType11 = updater$0.HandoffPayload.createFrom;
+const $$createType12 = $Create.Nullable($$createType11);
+const $$createType13 = ops$0.VarItem.createFrom;
+const $$createType14 = $Create.Array($$createType13);

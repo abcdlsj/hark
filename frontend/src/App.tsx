@@ -14,6 +14,7 @@ import { TopBar } from "./components/TopBar";
 import { VariablesModal } from "./components/VariablesModal";
 import { WorkspaceBootSkeleton } from "./components/VisualStates";
 import { WorkspaceOverview } from "./components/WorkspaceOverview";
+import { useAutoUpdateController } from "./lib/useAutoUpdate";
 import { useStore } from "./store";
 
 const isTypingTarget = (target: EventTarget | null): boolean => {
@@ -72,6 +73,8 @@ export function App() {
   useEffect(() => {
     void boot();
   }, [boot]);
+
+  useAutoUpdateController(booted);
 
   useEffect(() => {
     const onResize = () => setWide(window.innerWidth >= 1040);

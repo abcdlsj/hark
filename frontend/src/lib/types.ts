@@ -143,3 +143,35 @@ export const emptyApi = (id = ""): Api => ({
 });
 
 export const isEnabled = (kv: KV): boolean => kv.enabled !== false;
+
+export type UpdateState =
+  | "idle"
+  | "checking"
+  | "available"
+  | "downloading"
+  | "verifying"
+  | "ready_to_restart"
+  | "flushing"
+  | "installing"
+  | "error";
+
+export interface UpdateStatus {
+  current: string;
+  latest?: string;
+  available: boolean;
+  state: UpdateState;
+  progress: number;
+  can_apply: boolean;
+  release_url?: string;
+  notes?: string;
+  error?: string;
+}
+
+export interface UpdateHandoffPayload {
+  schema_version: number;
+  from_version: string;
+  to_version: string;
+  created_at_ms: number;
+  ttl_ms: number;
+  app_state: Record<string, unknown>;
+}
