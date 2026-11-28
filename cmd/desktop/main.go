@@ -7,9 +7,11 @@ package main
 
 import (
 	"log"
+	"time"
 
 	"github.com/abcdlsj/hark/frontend"
 	"github.com/wailsapp/wails/v3/pkg/application"
+	"github.com/wailsapp/wails/v3/pkg/events"
 )
 
 func init() {
@@ -43,12 +45,13 @@ func main() {
 	}
 	defer svc.stop()
 
-	app.Window.NewWithOptions(application.WebviewWindowOptions{
+	window := app.Window.NewWithOptions(application.WebviewWindowOptions{
 		Title:            "Hark",
 		Width:            1280,
 		Height:           800,
 		MinWidth:         960,
 		MinHeight:        640,
+		Hidden:           true,
 		BackgroundColour: application.NewRGB(0xFA, 0xFA, 0xFA),
 		URL:              "/",
 		Mac: application.MacWindow{
@@ -63,6 +66,24 @@ func main() {
 			InvisibleTitleBarHeight: 40,
 			Backdrop:                application.MacBackdropNormal,
 		},
+	})
+
+	ensureConfigured := attachNativeWebViewConfig(app, window)
+	revealer := newWindowRevealer(func() {
+		showAndActivateWindow(window, ensureConfigured, 120*time.Millisecond)
+	})
+	defer revealer.stop()
+
+	app.Event.On("window:ready", func(*application.CustomEvent) {
+		revealer.reveal()
+	})
+	app.Event.OnApplicationEvent(events.Common.ApplicationStarted, func(*application.ApplicationEvent) {
+		revealer.scheduleFallback(400 * time.Millisecond)
+	})
+	app.Event.OnApplicationEvent(events.Mac.ApplicationShouldHandleReopen, func(*application.ApplicationEvent) {
+		if !revealer.reveal() {
+			showAndActivateWindow(window, ensureConfigured, 100*time.Millisecond)
+		}
 	})
 
 	if err := app.Run(); err != nil {
