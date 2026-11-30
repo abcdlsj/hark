@@ -108,6 +108,137 @@ static int harkDisableWebViewOverscroll(WKWebView *webView) {
 	return applied;
 }
 
+static const CGFloat harkHeaderHeight = 41.0;
+static const CGFloat harkTrafficLightLeft = 14.0;
+
+// Aligns native traffic lights vertically on Hark's 41px TopBar axis without attaching
+// an NSToolbar (which inflates window corner radius on macOS 26).
+static int harkAlignTrafficLights(NSWindow *window, CGFloat headerHeight, CGFloat leftInset) {
+	if (!window) {
+		return 0;
+	}
+	if (([window styleMask] & NSWindowStyleMaskFullScreen) != 0) {
+		return 0;
+	}
+	NSButton *closeBtn = [window standardWindowButton:NSWindowCloseButton];
+	NSButton *miniBtn = [window standardWindowButton:NSWindowMiniaturizeButton];
+	NSButton *zoomBtn = [window standardWindowButton:NSWindowZoomButton];
+	if (!closeBtn || !miniBtn || !zoomBtn) {
+		return 0;
+	}
+	NSView *titlebarView = [closeBtn superview];
+	NSView *container = [titlebarView superview];
+	NSView *themeFrame = [container superview];
+	if (!titlebarView || !container || !themeFrame) {
+		return 0;
+	}
+
+	NSRect cFrame = [container frame];
+	NSRect tfBounds = [themeFrame bounds];
+	NSRect closeFrame = [closeBtn frame];
+	if (cFrame.size.height <= 0 || closeFrame.size.height <= 0) {
+		return 0;
+	}
+
+	CGFloat targetH = headerHeight;
+	CGFloat targetOriginY = tfBounds.size.height - targetH;
+	if (fabs(cFrame.origin.y - targetOriginY) > 0.5 || fabs(cFrame.size.height - targetH) > 0.5) {
+		cFrame.origin.y = targetOriginY;
+		cFrame.size.height = targetH;
+		[container setFrame:cFrame];
+	}
+
+	NSRect tbBounds = [titlebarView bounds];
+	CGFloat topInset = floor((headerHeight - closeFrame.size.height) / 2.0 + 0.5);
+	CGFloat targetY = round(tbBounds.size.height - topInset - closeFrame.size.height);
+	CGFloat pitch = [miniBtn frame].origin.x - closeFrame.origin.x;
+	if (pitch <= 0) {
+		pitch = 20.0;
+	}
+	NSButton *buttons[3] = { closeBtn, miniBtn, zoomBtn };
+	for (int i = 0; i < 3; i++) {
+		NSRect bf = [buttons[i] frame];
+		CGFloat targetX = leftInset + pitch * i;
+		if (fabs(bf.origin.x - targetX) > 0.5 || fabs(bf.origin.y - targetY) > 0.5) {
+			bf.origin.x = targetX;
+			bf.origin.y = targetY;
+			[buttons[i] setFrame:bf];
+		}
+	}
+	return 1;
+}
+
+@interface HarkTrafficLightKeeper : NSObject {
+	NSWindow *_window; // non-owning; retained via associated object until window deallocates
+	BOOL _applying;
+}
+- (instancetype)initWithWindow:(NSWindow *)window;
+@end
+
+@implementation HarkTrafficLightKeeper
+- (instancetype)initWithWindow:(NSWindow *)window {
+	self = [super init];
+	if (self) {
+		_window = window;
+		NSNotificationCenter *nc = [NSNotificationCenter defaultCenter];
+		NSArray<NSNotificationName> *names = @[
+			NSWindowDidResizeNotification,
+			NSWindowDidEndLiveResizeNotification,
+			NSWindowDidBecomeKeyNotification,
+			NSWindowDidResignKeyNotification,
+			NSWindowDidExitFullScreenNotification,
+			NSWindowDidDeminiaturizeNotification,
+		];
+		for (NSNotificationName name in names) {
+			[nc addObserver:self selector:@selector(realign:) name:name object:window];
+		}
+		NSView *container = [[[window standardWindowButton:NSWindowCloseButton] superview] superview];
+		if (container) {
+			[container setPostsFrameChangedNotifications:YES];
+			[nc addObserver:self selector:@selector(realign:) name:NSViewFrameDidChangeNotification object:container];
+		}
+		[self realign:nil];
+	}
+	return self;
+}
+
+- (void)dealloc {
+	[[NSNotificationCenter defaultCenter] removeObserver:self];
+	[super dealloc];
+}
+
+- (void)realign:(NSNotification *)note {
+	(void)note;
+	if (_applying) {
+		return;
+	}
+	NSWindow *win = _window;
+	if (!win) {
+		return;
+	}
+	_applying = YES;
+	harkAlignTrafficLights(win, harkHeaderHeight, harkTrafficLightLeft);
+	_applying = NO;
+}
+@end
+
+static char harkTrafficLightKeeperKey;
+
+static int harkInstallTrafficLightKeeper(NSWindow *window) {
+	if (!window) {
+		return 0;
+	}
+	HarkTrafficLightKeeper *existing = objc_getAssociatedObject(window, &harkTrafficLightKeeperKey);
+	if (existing) {
+		[existing realign:nil];
+		return 1;
+	}
+	HarkTrafficLightKeeper *keeper = [[HarkTrafficLightKeeper alloc] initWithWindow:window];
+	objc_setAssociatedObject(window, &harkTrafficLightKeeperKey, keeper, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+	[keeper release];
+	return 1;
+}
+
 static int harkConfigureNativeWindowWebView(void *nsWindowPtr, int *refreshUnlockedOut, int *overscrollAppliedOut) {
 	if (refreshUnlockedOut) *refreshUnlockedOut = 0;
 	if (overscrollAppliedOut) *overscrollAppliedOut = 0;
@@ -116,6 +247,7 @@ static int harkConfigureNativeWindowWebView(void *nsWindowPtr, int *refreshUnloc
 	}
 	@autoreleasepool {
 		NSWindow *window = (__bridge NSWindow *)nsWindowPtr;
+		harkInstallTrafficLightKeeper(window);
 		WKWebView *webView = harkFindWebView(window);
 		if (!webView) {
 			return 0;
@@ -142,6 +274,7 @@ static int harkActivateWindow(void *nsWindowPtr) {
 	}
 	@autoreleasepool {
 		NSWindow *window = (__bridge NSWindow *)nsWindowPtr;
+		harkInstallTrafficLightKeeper(window);
 		harkActivateApp();
 		[window makeKeyAndOrderFront:nil];
 		return 1;
@@ -246,6 +379,45 @@ static void harkProbeActivationSelectors(int *appRespondsOut, int *winRespondsOu
 	*appRespondsOut = hasActivate ? 1 : 0;
 	*winRespondsOut = [[NSWindow class] instancesRespondToSelector:@selector(makeKeyAndOrderFront:)] ? 1 : 0;
 }
+
+static void harkProbeTrafficLightAlignment(
+	double *centerYOut,
+	double *leftOut,
+	double *containerTopGapOut,
+	double *pitchOut,
+	double *afterResizeCenterYOut,
+	int *alignedOut
+) {
+	@autoreleasepool {
+		NSWindow *w = [[NSWindow alloc]
+			initWithContentRect:NSMakeRect(0, 0, 1280, 800)
+			styleMask:(NSWindowStyleMaskTitled | NSWindowStyleMaskClosable | NSWindowStyleMaskMiniaturizable | NSWindowStyleMaskResizable | NSWindowStyleMaskFullSizeContentView)
+			backing:NSBackingStoreBuffered
+			defer:NO];
+		w.titlebarAppearsTransparent = YES;
+		w.titleVisibility = NSWindowTitleHidden;
+		[w layoutIfNeeded];
+		*alignedOut = harkInstallTrafficLightKeeper(w);
+		NSButton *closeBtn = [w standardWindowButton:NSWindowCloseButton];
+		NSButton *miniBtn = [w standardWindowButton:NSWindowMiniaturizeButton];
+		NSView *container = [[closeBtn superview] superview];
+		NSView *themeFrame = [container superview];
+		NSRect cFrame = [container frame];
+		NSRect tfBounds = [themeFrame bounds];
+		*containerTopGapOut = (double)(tfBounds.size.height - (cFrame.origin.y + cFrame.size.height));
+		NSRect btnInWin = [closeBtn convertRect:[closeBtn bounds] toView:nil];
+		*centerYOut = (double)(w.frame.size.height - (btnInWin.origin.y + btnInWin.size.height / 2.0));
+		*leftOut = (double)btnInWin.origin.x;
+		*pitchOut = (double)([miniBtn frame].origin.x - [closeBtn frame].origin.x);
+
+		// Simulate resize and verify the keeper restores alignment.
+		[w setFrame:NSMakeRect(0, 0, 1024, 700) display:NO];
+		[w layoutIfNeeded];
+		NSRect afterWin = [closeBtn convertRect:[closeBtn bounds] toView:nil];
+		*afterResizeCenterYOut = (double)(w.frame.size.height - (afterWin.origin.y + afterWin.size.height / 2.0));
+		[w release];
+	}
+}
 */
 import "C"
 
@@ -312,6 +484,29 @@ func probeActivationSelectors() (appResponds, winResponds bool) {
 	var appOK, winOK C.int
 	C.harkProbeActivationSelectors(&appOK, &winOK)
 	return appOK != 0, winOK != 0
+}
+
+type trafficLightProbeResult struct {
+	centerY            float64
+	left               float64
+	containerTopGap    float64
+	pitch              float64
+	afterResizeCenterY float64
+	aligned            bool
+}
+
+func probeTrafficLightAlignment() trafficLightProbeResult {
+	var cy, l, g, p, rcy C.double
+	var ok C.int
+	C.harkProbeTrafficLightAlignment(&cy, &l, &g, &p, &rcy, &ok)
+	return trafficLightProbeResult{
+		centerY:            float64(cy),
+		left:               float64(l),
+		containerTopGap:    float64(g),
+		pitch:              float64(p),
+		afterResizeCenterY: float64(rcy),
+		aligned:            ok != 0,
+	}
 }
 
 func attachNativeWebViewConfig(app *application.App, window *application.WebviewWindow) func() {

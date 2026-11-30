@@ -92,7 +92,7 @@ export function TopBar() {
     <header
       className={cx(
         "drag-region flex h-[41px] shrink-0 items-center justify-between gap-3 border-b border-line bg-chrome pr-2.5",
-        mac ? "pl-[84px]" : "pl-2.5",
+        mac ? "pl-[86px]" : "pl-2.5",
       )}
     >
       {/* Left: Brand + Workspace Switcher + Overview/New */}

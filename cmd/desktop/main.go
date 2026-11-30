@@ -61,16 +61,11 @@ func main() {
 		BackgroundColour: application.NewRGB(0xFA, 0xFA, 0xFA),
 		URL:              "/",
 		Mac: application.MacWindow{
-			TitleBar: application.MacTitleBar{
-				AppearsTransparent:   true,
-				HideTitle:            true,
-				FullSizeContent:      true,
-				UseToolbar:           true,
-				HideToolbarSeparator: true,
-				ToolbarStyle:         application.MacToolbarStyleUnifiedCompact,
-			},
-			InvisibleTitleBarHeight: 40,
-			Backdrop:                application.MacBackdropNormal,
+			// Hidden titlebar (no NSToolbar) keeps native macOS 26 window corners compact;
+			// window_darwin.go centers traffic lights on the 41px TopBar axis while CSS
+			// --wails-draggable drives drag without intercepting interactive controls.
+			TitleBar: application.MacTitleBarHidden,
+			Backdrop: application.MacBackdropNormal,
 		},
 	}
 	applyHandoffWindowGeometry(&winOpts, svc.peekUpdateHandoff())
