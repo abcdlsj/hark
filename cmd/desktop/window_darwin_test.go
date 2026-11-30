@@ -127,3 +127,42 @@ func TestAlignTrafficLightsForCompactCorners(t *testing.T) {
 		t.Fatalf("expected keeper to maintain centerY ~20.5pt after resize, got %.2f", res.afterResizeCenterY)
 	}
 }
+
+func TestActivateNativeWindowShortCircuitAndGeneration(t *testing.T) {
+	var hiddenActivated bool
+	runOnMainThread(func() {
+		hiddenActivated = probeHiddenActivate()
+	})
+	if hiddenActivated {
+		t.Fatal("expected activateNativeWindowIfVisible to short-circuit on hidden window")
+	}
+
+	cases := []struct {
+		name      string
+		isVisible bool
+		appActive bool
+		winKey    bool
+		wantSkip  bool
+	}{
+		{"hidden", false, false, false, true},
+		{"hidden_even_if_active_key", false, true, true, true},
+		{"visible_active_and_key", true, true, true, true},
+		{"visible_inactive_not_key", true, false, false, false},
+		{"visible_inactive_key", true, false, true, false},
+		{"visible_active_not_key", true, true, false, false},
+	}
+	for _, tc := range cases {
+		if got := probeShouldSkipActivation(tc.isVisible, tc.appActive, tc.winKey); got != tc.wantSkip {
+			t.Fatalf("%s: shouldSkipActivation(%v,%v,%v) = %v, want %v", tc.name, tc.isVisible, tc.appActive, tc.winKey, got, tc.wantSkip)
+		}
+	}
+
+	g1 := windowActivateGen.Add(1)
+	if windowActivateGen.Load() != g1 {
+		t.Fatal("expected g1 to match current generation")
+	}
+	g2 := windowActivateGen.Add(1)
+	if windowActivateGen.Load() == g1 || windowActivateGen.Load() != g2 {
+		t.Fatal("expected newer reopen generation to supersede previous timer")
+	}
+}

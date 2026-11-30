@@ -230,7 +230,6 @@ static int harkInstallTrafficLightKeeper(NSWindow *window) {
 	}
 	HarkTrafficLightKeeper *existing = objc_getAssociatedObject(window, &harkTrafficLightKeeperKey);
 	if (existing) {
-		[existing realign:nil];
 		return 1;
 	}
 	HarkTrafficLightKeeper *keeper = [[HarkTrafficLightKeeper alloc] initWithWindow:window];
@@ -268,6 +267,10 @@ static void harkActivateApp(void) {
 	}
 }
 
+static BOOL harkShouldSkipActivation(BOOL isVisible, BOOL appActive, BOOL winKey) {
+	return !isVisible || (appActive && winKey);
+}
+
 static int harkActivateWindow(void *nsWindowPtr) {
 	if (!nsWindowPtr || ![NSThread isMainThread]) {
 		return 0;
@@ -275,6 +278,9 @@ static int harkActivateWindow(void *nsWindowPtr) {
 	@autoreleasepool {
 		NSWindow *window = (__bridge NSWindow *)nsWindowPtr;
 		harkInstallTrafficLightKeeper(window);
+		if ([window isVisible] && [NSApp isActive] && [window isKeyWindow]) {
+			return 0;
+		}
 		harkActivateApp();
 		[window makeKeyAndOrderFront:nil];
 		return 1;
@@ -287,7 +293,7 @@ static int harkActivateWindowIfVisible(void *nsWindowPtr) {
 	}
 	@autoreleasepool {
 		NSWindow *window = (__bridge NSWindow *)nsWindowPtr;
-		if (![window isVisible]) {
+		if (harkShouldSkipActivation([window isVisible], [NSApp isActive], [window isKeyWindow])) {
 			return 0;
 		}
 		harkActivateApp();
@@ -418,6 +424,23 @@ static void harkProbeTrafficLightAlignment(
 		[w release];
 	}
 }
+
+static int harkProbeHiddenActivate(void) {
+	@autoreleasepool {
+		NSWindow *w = [[NSWindow alloc]
+			initWithContentRect:NSMakeRect(0, 0, 640, 480)
+			styleMask:NSWindowStyleMaskTitled
+			backing:NSBackingStoreBuffered
+			defer:NO];
+		int res = harkActivateWindowIfVisible((__bridge void *)w);
+		[w release];
+		return res;
+	}
+}
+
+static int harkProbeShouldSkipActivation(int isVisible, int appActive, int winKey) {
+	return harkShouldSkipActivation(isVisible != 0, appActive != 0, winKey != 0) ? 1 : 0;
+}
 */
 import "C"
 
@@ -535,10 +558,27 @@ func attachNativeWebViewConfig(app *application.App, window *application.Webview
 	return applyNow
 }
 
+func probeHiddenActivate() bool {
+	return C.harkProbeHiddenActivate() != 0
+}
+
+func probeShouldSkipActivation(isVisible, appActive, winKey bool) bool {
+	b2i := func(v bool) C.int {
+		if v {
+			return 1
+		}
+		return 0
+	}
+	return C.harkProbeShouldSkipActivation(b2i(isVisible), b2i(appActive), b2i(winKey)) != 0
+}
+
+var windowActivateGen atomic.Uint64
+
 func showAndActivateWindow(window *application.WebviewWindow, ensureConfigured func(), followUpDelay time.Duration) {
 	if window == nil {
 		return
 	}
+	gen := windowActivateGen.Add(1)
 	application.InvokeAsync(func() {
 		if ensureConfigured != nil {
 			ensureConfigured()
@@ -546,11 +586,16 @@ func showAndActivateWindow(window *application.WebviewWindow, ensureConfigured f
 		window.UnMinimise()
 		window.Show()
 		activateNativeWindow(window.NativeWindow())
-		window.Focus()
 	})
 	if followUpDelay > 0 {
 		time.AfterFunc(followUpDelay, func() {
+			if windowActivateGen.Load() != gen {
+				return
+			}
 			application.InvokeAsync(func() {
+				if windowActivateGen.Load() != gen {
+					return
+				}
 				activateNativeWindowIfVisible(window.NativeWindow())
 			})
 		})
