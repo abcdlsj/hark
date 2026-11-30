@@ -128,13 +128,21 @@ static int harkConfigureNativeWindowWebView(void *nsWindowPtr, int *refreshUnloc
 	}
 }
 
+static void harkActivateApp(void) {
+	if ([NSApp respondsToSelector:@selector(activate)]) {
+		[NSApp activate];
+	} else {
+		[NSApp activateIgnoringOtherApps:YES];
+	}
+}
+
 static int harkActivateWindow(void *nsWindowPtr) {
 	if (!nsWindowPtr || ![NSThread isMainThread]) {
 		return 0;
 	}
 	@autoreleasepool {
 		NSWindow *window = (__bridge NSWindow *)nsWindowPtr;
-		[NSApp activateIgnoringOtherApps:YES];
+		harkActivateApp();
 		[window makeKeyAndOrderFront:nil];
 		return 1;
 	}
@@ -149,7 +157,7 @@ static int harkActivateWindowIfVisible(void *nsWindowPtr) {
 		if (![window isVisible]) {
 			return 0;
 		}
-		[NSApp activateIgnoringOtherApps:YES];
+		harkActivateApp();
 		[window makeKeyAndOrderFront:nil];
 		return 1;
 	}
@@ -233,7 +241,9 @@ static void harkProbeWebViewOverscrollDisable(
 }
 
 static void harkProbeActivationSelectors(int *appRespondsOut, int *winRespondsOut) {
-	*appRespondsOut = [[NSApplication class] instancesRespondToSelector:@selector(activateIgnoringOtherApps:)] ? 1 : 0;
+	BOOL hasActivate = [[NSApplication class] instancesRespondToSelector:@selector(activate)] ||
+		[[NSApplication class] instancesRespondToSelector:@selector(activateIgnoringOtherApps:)];
+	*appRespondsOut = hasActivate ? 1 : 0;
 	*winRespondsOut = [[NSWindow class] instancesRespondToSelector:@selector(makeKeyAndOrderFront:)] ? 1 : 0;
 }
 */

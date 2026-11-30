@@ -7,6 +7,7 @@ package main
 
 import (
 	"log"
+	"runtime"
 	"time"
 
 	"github.com/abcdlsj/hark/frontend"
@@ -37,7 +38,9 @@ func main() {
 			Handler: application.AssetFileServerFS(frontend.Dist),
 		},
 		Mac: application.MacOptions{
-			ApplicationShouldTerminateAfterLastWindowClosed: true,
+			// Resident-window behavior on macOS: Cmd+W hides immediately for instant warm
+			// reopen from Beck/Spotlight/Dock; Cmd+Q still quits cleanly.
+			ApplicationShouldTerminateAfterLastWindowClosed: false,
 		},
 	})
 	svc.app = app
@@ -73,6 +76,12 @@ func main() {
 	applyHandoffWindowGeometry(&winOpts, svc.peekUpdateHandoff())
 
 	window := app.Window.NewWithOptions(winOpts)
+	if runtime.GOOS == "darwin" {
+		window.RegisterHook(events.Common.WindowClosing, func(e *application.WindowEvent) {
+			window.Hide()
+			e.Cancel()
+		})
+	}
 	svc.window = window
 	svc.startUpdater()
 
