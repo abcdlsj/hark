@@ -171,14 +171,27 @@ tasks:
         fi
       - cp "{{.BIN_DIR}}/{{.APP_NAME}}" "{{.BIN_DIR}}/{{.APP_NAME}}.app/Contents/MacOS"
       - cp build/darwin/Info.plist "{{.BIN_DIR}}/{{.APP_NAME}}.app/Contents"
-      - task: '{{if eq OS "darwin"}}codesign:adhoc{{else}}codesign:skip{{end}}'
+      - task: '{{if eq OS "darwin"}}codesign:local{{else}}codesign:skip{{end}}'
 
-  codesign:adhoc:
-    summary: Ad-hoc signs the app bundle (macOS only)
+  codesign:local:
+    summary: Signs the app bundle with the local identity when available (macOS only)
     internal: true
     cmds:
       - xattr -cr "{{.BIN_DIR}}/{{.APP_NAME}}.app"
-      - codesign --force --deep --sign - "{{.BIN_DIR}}/{{.APP_NAME}}.app"
+      # Identity resolution never hardcodes a name: env override -> machine-local
+      # identity file written by abcdlsj/macos-codesign install.sh -> ad-hoc.
+      - |
+        identity="${HARK_SIGN_IDENTITY:-${MACOS_SIGN_IDENTITY:-${APPLE_SIGNING_IDENTITY:-}}}"
+        if [ -z "$identity" ] && [ -f "$HOME/.config/macos-codesign/identity" ]; then
+          identity=$(sed -n '1p' "$HOME/.config/macos-codesign/identity" | sed 's/\r$//')
+        fi
+        if [ -n "$identity" ] && security find-identity -v -p codesigning "$HOME/Library/Keychains/login.keychain-db" 2>/dev/null | grep -Fq "\"$identity\""; then
+          echo "Signing {{.BIN_DIR}}/{{.APP_NAME}}.app with $identity"
+        else
+          echo "No local codesigning identity found; signing ad hoc."
+          identity="-"
+        fi
+        codesign --force --deep --sign "$identity" "{{.BIN_DIR}}/{{.APP_NAME}}.app"
       - codesign --verify --deep --strict "{{.BIN_DIR}}/{{.APP_NAME}}.app"
 
   codesign:skip:
