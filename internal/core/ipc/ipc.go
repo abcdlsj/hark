@@ -19,15 +19,19 @@ import (
 
 // Command names.
 const (
-	CmdGuide  = "guide"
-	CmdLs     = "ls"
-	CmdShow   = "show"
-	CmdSave   = "save"
-	CmdRun    = "run"
-	CmdVarLs  = "var.ls"
-	CmdVarSet = "var.set"
-	CmdEnvLs  = "env.ls"
-	CmdEnvUse = "env.use"
+	CmdGuide        = "guide"
+	CmdLs           = "ls"
+	CmdShow         = "show"
+	CmdSave         = "save"
+	CmdRun          = "run"
+	CmdHistoryLs    = "history.ls"
+	CmdHistoryShow  = "history.show"
+	CmdHistoryRerun = "history.rerun"
+	CmdHistorySave  = "history.save"
+	CmdVarLs        = "var.ls"
+	CmdVarSet       = "var.set"
+	CmdEnvLs        = "env.ls"
+	CmdEnvUse       = "env.use"
 )
 
 // ProbeTimeout is how long the CLI waits to decide whether the app is running.
@@ -63,13 +67,42 @@ type (
 		API     *model.API `json:"api,omitempty"`
 		AutoVar bool       `json:"auto_var,omitempty"`
 		Env     string     `json:"env,omitempty"`
+		Caller  string     `json:"caller,omitempty"`
 	}
 	RunArgs struct {
-		ID        string            `json:"id,omitempty"`
-		Curl      string            `json:"curl,omitempty"`
+		ID          string            `json:"id,omitempty"`
+		Curl        string            `json:"curl,omitempty"`
+		DerivedFrom string            `json:"derived_from,omitempty"`
+		Env         string            `json:"env,omitempty"`
+		Overrides   map[string]string `json:"overrides,omitempty"`
+		Caller      string            `json:"caller,omitempty"`
+		JSON        bool              `json:"json,omitempty"`
+	}
+	HistoryLsArgs struct {
+		Limit     int    `json:"limit,omitempty"`
+		Caller    string `json:"caller,omitempty"`
+		APIID     string `json:"api_id,omitempty"`
+		AdhocOnly bool   `json:"adhoc_only,omitempty"`
+	}
+	HistoryShowArgs struct {
+		ID     int64 `json:"id"`
+		Curl   bool  `json:"curl,omitempty"`
+		Reveal bool  `json:"reveal,omitempty"`
+	}
+	HistoryRerunArgs struct {
+		ID        int64             `json:"id"`
 		Env       string            `json:"env,omitempty"`
 		Overrides map[string]string `json:"overrides,omitempty"`
+		Caller    string            `json:"caller,omitempty"`
 		JSON      bool              `json:"json,omitempty"`
+	}
+	HistorySaveArgs struct {
+		RunID   int64  `json:"run_id"`
+		APIID   string `json:"api_id"`
+		Name    string `json:"name,omitempty"`
+		AutoVar bool   `json:"auto_var,omitempty"`
+		Env     string `json:"env,omitempty"`
+		Caller  string `json:"caller,omitempty"`
 	}
 	VarLsArgs struct {
 		Env string `json:"env,omitempty"`

@@ -9,6 +9,8 @@ import (
 	"strings"
 	"time"
 
+	"github.com/abcdlsj/hark/internal/core/curlx"
+	"github.com/abcdlsj/hark/internal/core/history"
 	"github.com/abcdlsj/hark/internal/core/ops"
 )
 
@@ -22,6 +24,48 @@ func NewHandler(o *ops.Ops) Handler {
 		}
 		return resp
 	}
+}
+
+func callerOrAgent(c string) string {
+	c = strings.TrimSpace(c)
+	if c == "" {
+		return ops.ActorAgent
+	}
+	return c
+}
+
+func formatSaveResponse(res *ops.SaveResult) Response {
+	var b strings.Builder
+	fmt.Fprintf(&b, "saved %s  %s  %s\n", res.API.ID, res.API.Method, res.API.URL)
+	if len(res.Replaced) > 0 {
+		fmt.Fprintf(&b, "auto-var: %s\n", strings.Join(res.Replaced, ", "))
+	}
+	if res.NewToken != "" {
+		fmt.Fprintf(&b, "warning: plaintext bearer token; run `hark var set api_key=<token> --secret` then use {{api_key}}\n")
+	}
+	for _, n := range res.Notes {
+		fmt.Fprintf(&b, "note: %s\n", n)
+	}
+	payload, _ := json.Marshal(res)
+	return Response{Text: b.String(), JSON: payload}
+}
+
+func formatRunResponse(out *ops.RunOutput, asJSON bool) (Response, error) {
+	text := ops.RunSummary(out)
+	var payload []byte
+	if asJSON {
+		bodyPath := ""
+		const limit = 4 << 10
+		if len(out.Result.BodyText) > limit {
+			bodyPath = spillBody(out.Result.APIID, out.Result.Body)
+		}
+		var err error
+		payload, err = ops.RunJSON(out, bodyPath, out.Result.Truncated)
+		if err != nil {
+			return Response{}, err
+		}
+	}
+	return Response{Text: text, JSON: payload}, nil
 }
 
 func dispatch(o *ops.Ops, req Request) (Response, error) {
@@ -69,28 +113,14 @@ func dispatch(o *ops.Ops, req Request) (Response, error) {
 		if err := decode(req.Args, &a); err != nil {
 			return Response{}, err
 		}
-		// Anything arriving on the socket came from the CLI, so it is agent work
-		// even though the desktop process performs the write.
 		res, err := o.Save(ops.SaveParams{
 			ID: a.ID, Name: a.Name, Curl: a.Curl, API: a.API,
-			AutoVar: a.AutoVar, Env: a.Env, Actor: ops.ActorAgent,
+			AutoVar: a.AutoVar, Env: a.Env, Actor: callerOrAgent(a.Caller),
 		})
 		if err != nil {
 			return Response{}, err
 		}
-		var b strings.Builder
-		fmt.Fprintf(&b, "saved %s  %s  %s\n", res.API.ID, res.API.Method, res.API.URL)
-		if len(res.Replaced) > 0 {
-			fmt.Fprintf(&b, "auto-var: %s\n", strings.Join(res.Replaced, ", "))
-		}
-		if res.NewToken != "" {
-			fmt.Fprintf(&b, "warning: plaintext bearer token; run `hark var set api_key=<token> --secret` then use {{api_key}}\n")
-		}
-		for _, n := range res.Notes {
-			fmt.Fprintf(&b, "note: %s\n", n)
-		}
-		payload, _ := json.Marshal(res)
-		return Response{Text: b.String(), JSON: payload}, nil
+		return formatSaveResponse(res), nil
 
 	case CmdRun:
 		var a RunArgs
@@ -98,26 +128,92 @@ func dispatch(o *ops.Ops, req Request) (Response, error) {
 			return Response{}, err
 		}
 		out, err := o.Run(context.Background(), ops.RunParams{
-			ID: a.ID, Curl: a.Curl, Env: a.Env, Overrides: a.Overrides,
-			Actor: ops.ActorAgent,
+			ID: a.ID, Curl: a.Curl, DerivedFrom: a.DerivedFrom,
+			Env: a.Env, Overrides: a.Overrides, Actor: callerOrAgent(a.Caller),
 		})
 		if err != nil {
 			return Response{}, err
 		}
-		text := ops.RunSummary(out.Result)
-		var payload []byte
-		if a.JSON {
-			bodyPath := ""
-			const limit = 4 << 10
-			if len(out.Result.BodyText) > limit {
-				bodyPath = spillBody(out.Result.APIID, out.Result.Body)
-			}
-			payload, err = ops.RunJSON(out.Result, bodyPath, out.Result.Truncated)
-			if err != nil {
-				return Response{}, err
-			}
+		return formatRunResponse(out, a.JSON)
+
+	case CmdHistoryLs:
+		var a HistoryLsArgs
+		if err := decode(req.Args, &a); err != nil {
+			return Response{}, err
 		}
-		return Response{Text: text, JSON: payload}, nil
+		limit := a.Limit
+		if limit <= 0 {
+			limit = 20
+		}
+		logs, err := o.HistoryList(history.Filter{
+			Limit:     limit,
+			Actor:     a.Caller,
+			APIID:     a.APIID,
+			AdhocOnly: a.AdhocOnly,
+		})
+		if err != nil {
+			return Response{}, err
+		}
+		payload, _ := json.Marshal(logs)
+		return Response{Text: ops.FormatHistoryList(logs), JSON: payload}, nil
+
+	case CmdHistoryShow:
+		var a HistoryShowArgs
+		if err := decode(req.Args, &a); err != nil {
+			return Response{}, err
+		}
+		logRow, snap, err := o.HistoryGet(a.ID, a.Reveal)
+		if err != nil {
+			return Response{}, err
+		}
+		if a.Reveal && snap != nil {
+			copied := *logRow
+			copied.RequestSnapshot = snap
+			logRow = &copied
+		}
+		payload, _ := json.Marshal(logRow)
+		if a.Curl {
+			if snap == nil {
+				return Response{}, fmt.Errorf("history run #%d has no request snapshot", a.ID)
+			}
+			curl := curlx.Export(snap, curlx.ExportOptions{})
+			return Response{Text: curl + "\n", JSON: payload}, nil
+		}
+		return Response{Text: ops.FormatHistoryShow(logRow, snap, a.Reveal), JSON: payload}, nil
+
+	case CmdHistoryRerun:
+		var a HistoryRerunArgs
+		if err := decode(req.Args, &a); err != nil {
+			return Response{}, err
+		}
+		out, err := o.HistoryRerun(context.Background(), ops.RerunParams{
+			RunID:     a.ID,
+			Env:       a.Env,
+			Overrides: a.Overrides,
+			Actor:     callerOrAgent(a.Caller),
+		})
+		if err != nil {
+			return Response{}, err
+		}
+		return formatRunResponse(out, a.JSON)
+
+	case CmdHistorySave:
+		var a HistorySaveArgs
+		if err := decode(req.Args, &a); err != nil {
+			return Response{}, err
+		}
+		res, err := o.HistorySave(ops.HistorySaveParams{
+			RunID:   a.RunID,
+			APIID:   a.APIID,
+			Name:    a.Name,
+			AutoVar: a.AutoVar,
+			Env:     a.Env,
+			Actor:   callerOrAgent(a.Caller),
+		})
+		if err != nil {
+			return Response{}, err
+		}
+		return formatSaveResponse(res), nil
 
 	case CmdVarLs:
 		var a VarLsArgs

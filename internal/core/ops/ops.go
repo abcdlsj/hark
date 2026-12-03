@@ -9,7 +9,6 @@ import (
 	"sync"
 
 	"github.com/abcdlsj/hark/internal/core/curlx"
-	"github.com/abcdlsj/hark/internal/core/exec"
 	"github.com/abcdlsj/hark/internal/core/history"
 	"github.com/abcdlsj/hark/internal/core/model"
 	"github.com/abcdlsj/hark/internal/core/secret"
@@ -211,20 +210,20 @@ func (o *Ops) emit(name string, data any) {
 	}
 }
 
-// recordRun stores an execution and emits the completion event.
-func (o *Ops) recordRun(res *exec.Result) (int64, error) {
-	log := history.Record(res)
+// recordLog stores an execution log and emits the completion event.
+func (o *Ops) recordLog(log *history.Log) (int64, error) {
 	id, err := o.DB.Append(log)
 	if err != nil {
 		return 0, err
 	}
 	o.emit(EventRunCompleted, map[string]any{
-		"id":          id,
-		"api_id":      res.APIID,
-		"actor":       res.Actor,
-		"status":      res.Status,
-		"duration_ms": res.DurationMS,
-		"env":         res.Env,
+		"id":           id,
+		"api_id":       log.APIID,
+		"derived_from": log.DerivedFrom,
+		"actor":        log.Actor,
+		"status":       log.Status,
+		"duration_ms":  log.DurationMS,
+		"env":          log.Env,
 	})
 	return id, nil
 }

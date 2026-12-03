@@ -14,6 +14,9 @@ import { Call as $Call, CancellablePromise as $CancellablePromise, Create as $Cr
 
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore: Unused imports
+import * as curlx$0 from "../../internal/core/curlx/models.js";
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// @ts-ignore: Unused imports
 import * as history$0 from "../../internal/core/history/models.js";
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore: Unused imports
@@ -93,6 +96,13 @@ export function ExportCurlFor(api: model$0.API, resolve: boolean): $CancellableP
 }
 
 /**
+ * ExportLogCurl renders a recorded history run as cURL (masked unless reveal is true).
+ */
+export function ExportLogCurl(id: number, reveal: boolean): $CancellablePromise<string> {
+    return $Call.ByID(2238147884, id, reveal);
+}
+
+/**
  * GetAPI loads one API for the editor.
  */
 export function GetAPI(id: string): $CancellablePromise<model$0.API> {
@@ -102,7 +112,7 @@ export function GetAPI(id: string): $CancellablePromise<model$0.API> {
 }
 
 /**
- * GetLog loads one execution for snapshot viewing.
+ * GetLog loads one execution for snapshot viewing (secrets stay masked).
  */
 export function GetLog(id: number): $CancellablePromise<history$0.Log> {
     return $Call.ByID(1604583436, id).then(($result: any) => {
@@ -188,6 +198,24 @@ export function Reload(): $CancellablePromise<$models.Bootstrap> {
 }
 
 /**
+ * RerunLog re-executes a recorded history run using its unsealed request.
+ */
+export function RerunLog(id: number, env: string): $CancellablePromise<$models.RunView> {
+    return $Call.ByID(3755276722, id, env).then(($result: any) => {
+        return $$createType9($result);
+    });
+}
+
+/**
+ * RevealLogRequest explicitly unseals the sensitive request snapshot for one run.
+ */
+export function RevealLogRequest(id: number): $CancellablePromise<curlx$0.Request> {
+    return $Call.ByID(685372512, id).then(($result: any) => {
+        return $$createType10($result);
+    });
+}
+
+/**
  * Run sends the editor buffer and records the execution.
  */
 export function Run(req: $models.RunRequest): $CancellablePromise<$models.RunView> {
@@ -201,7 +229,16 @@ export function Run(req: $models.RunRequest): $CancellablePromise<$models.RunVie
  */
 export function SaveAPI(api: model$0.API, autoVar: boolean): $CancellablePromise<$models.SaveOut> {
     return $Call.ByID(547845677, api, autoVar).then(($result: any) => {
-        return $$createType10($result);
+        return $$createType11($result);
+    });
+}
+
+/**
+ * SaveLogAsAPI promotes a recorded history run into a saved collection API.
+ */
+export function SaveLogAsAPI(logID: number, apiID: string, name: string, autoVar: boolean): $CancellablePromise<$models.SaveOut> {
+    return $Call.ByID(3775277169, logID, apiID, name, autoVar).then(($result: any) => {
+        return $$createType11($result);
     });
 }
 
@@ -224,7 +261,7 @@ export function SetVar(scope: string, key: string, value: string, secret: boolea
  */
 export function TakeUpdateHandoff(): $CancellablePromise<updater$0.HandoffPayload | null> {
     return $Call.ByID(3370659222).then(($result: any) => {
-        return $$createType12($result);
+        return $$createType13($result);
     });
 }
 
@@ -251,7 +288,7 @@ export function UseWorkspace(path: string): $CancellablePromise<$models.Bootstra
  */
 export function Vars(env: string): $CancellablePromise<ops$0.VarItem[]> {
     return $Call.ByID(2762333724, env).then(($result: any) => {
-        return $$createType14($result);
+        return $$createType15($result);
     });
 }
 
@@ -266,8 +303,9 @@ const $$createType6 = $Create.Array($$createType5);
 const $$createType7 = $models.ParseOut.createFrom;
 const $$createType8 = $Create.Array($Create.Any);
 const $$createType9 = $models.RunView.createFrom;
-const $$createType10 = $models.SaveOut.createFrom;
-const $$createType11 = updater$0.HandoffPayload.createFrom;
-const $$createType12 = $Create.Nullable($$createType11);
-const $$createType13 = ops$0.VarItem.createFrom;
-const $$createType14 = $Create.Array($$createType13);
+const $$createType10 = curlx$0.Request.createFrom;
+const $$createType11 = $models.SaveOut.createFrom;
+const $$createType12 = updater$0.HandoffPayload.createFrom;
+const $$createType13 = $Create.Nullable($$createType12);
+const $$createType14 = ops$0.VarItem.createFrom;
+const $$createType15 = $Create.Array($$createType14);

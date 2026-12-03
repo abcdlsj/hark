@@ -10,6 +10,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"os"
+	"strings"
 
 	"github.com/abcdlsj/hark/internal/core/ipc"
 	"github.com/abcdlsj/hark/internal/core/ops"
@@ -20,6 +21,7 @@ import (
 var (
 	flagWorkspace string
 	flagJSON      bool
+	flagCaller    string
 )
 
 func main() {
@@ -31,6 +33,7 @@ func main() {
 	}
 	root.PersistentFlags().StringVar(&flagWorkspace, "workspace", "", "workspace directory (default: $HARK_WORKSPACE, nearest envs.yaml, or ~/.hark)")
 	root.PersistentFlags().BoolVar(&flagJSON, "json", false, "machine-readable output")
+	root.PersistentFlags().StringVar(&flagCaller, "caller", "", "caller identity recorded in history (default: $HARK_CALLER or agent)")
 
 	root.AddCommand(
 		guideCmd(),
@@ -38,6 +41,7 @@ func main() {
 		showCmd(),
 		saveCmd(),
 		runCmd(),
+		historyCmd(),
 		varCmd(),
 		envCmd(),
 	)
@@ -48,20 +52,33 @@ func main() {
 	}
 }
 
-// execute routes a request to the desktop when it is running, otherwise runs it
-// in-process against the workspace.
+func resolveCaller() string {
+	if c := strings.TrimSpace(flagCaller); c != "" {
+		return c
+	}
+	if c := strings.TrimSpace(os.Getenv("HARK_CALLER")); c != "" {
+		return c
+	}
+	return ops.ActorAgent
+}
+
+// execute routes a request to the desktop when it is running and no explicit
+// --workspace override was requested, otherwise runs it in-process against the
+// target workspace.
 func execute(req ipc.Request) error {
-	socket, err := ipc.SocketPath()
-	if err == nil && ipc.Online(socket) {
-		resp, err := ipc.Call(socket, req, 0)
-		if err != nil {
-			return err
+	if strings.TrimSpace(flagWorkspace) == "" && strings.TrimSpace(os.Getenv("HARK_WORKSPACE")) == "" {
+		socket, err := ipc.SocketPath()
+		if err == nil && ipc.Online(socket) {
+			resp, err := ipc.Call(socket, req, 0)
+			if err != nil {
+				return err
+			}
+			if resp.Error != "" {
+				return fmt.Errorf("%s", resp.Error)
+			}
+			printResponse(*resp)
+			return nil
 		}
-		if resp.Error != "" {
-			return fmt.Errorf("%s", resp.Error)
-		}
-		printResponse(*resp)
-		return nil
 	}
 	root, err := workspace.Resolve(flagWorkspace)
 	if err != nil {
@@ -72,7 +89,7 @@ func execute(req ipc.Request) error {
 		return err
 	}
 	defer o.Close()
-	o.Actor = ops.ActorAgent
+	o.Actor = resolveCaller()
 
 	resp := ipc.NewHandler(o)(req)
 	if resp.Error != "" {

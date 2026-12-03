@@ -319,18 +319,19 @@ export function ActorTag({
   size?: "xs" | "sm";
   compact?: boolean;
 }) {
-  const isAgent = actor === "agent";
+  const normalized = (actor || "human").trim();
+  const isHuman = normalized.toLowerCase() === "human";
   const sizing = size === "xs" ? "px-1.5 py-[1px] text-[9.5px]" : "px-1.5 py-[2px] text-[10px]";
-  if (isAgent) {
+  if (!isHuman) {
     return (
       <span
         className={cx(
-          "inline-flex shrink-0 items-center gap-1 rounded border border-violet/25 bg-violet-soft font-semibold uppercase tracking-[0.05em] text-violet",
+          "inline-flex shrink-0 items-center gap-1 rounded border border-violet/25 bg-violet-soft font-semibold uppercase tracking-[0.04em] text-violet",
           sizing,
         )}
       >
         <Sparkles className="h-2.5 w-2.5" strokeWidth={2.2} />
-        Agent
+        {normalized}
       </span>
     );
   }

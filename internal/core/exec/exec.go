@@ -179,9 +179,11 @@ func Do(ctx context.Context, opts Options) (*Result, error) {
 		sentHeaders[k] = v
 	}
 
+	literals := collectLiteralSecrets(req, sentHeaders, resp.Request.URL)
+	maskedURL, _ := MaskURL(redactString(resp.Request.URL.String(), opts.Resolver))
 	res := &Result{
 		Method:         strings.ToUpper(req.Method),
-		URL:            redactString(resp.Request.URL.String(), opts.Resolver),
+		URL:            maskedURL,
 		Env:            opts.Resolver.Env(),
 		Actor:          opts.Actor,
 		APIID:          opts.APIID,
@@ -191,7 +193,7 @@ func Do(ctx context.Context, opts Options) (*Result, error) {
 		Size:           int64(len(body)),
 		RequestHeaders: redactHeaders(sentHeaders, opts.Resolver),
 		ResponseHeader: redactHeaders(resp.Header, opts.Resolver),
-		Body:           redactBytes(body, opts.Resolver),
+		Body:           redactLiterals(redactBytes(body, opts.Resolver), literals),
 		Truncated:      truncated,
 		StartedAt:      start,
 		Timings: Timings{

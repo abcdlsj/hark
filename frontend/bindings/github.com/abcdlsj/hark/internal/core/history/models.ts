@@ -7,7 +7,42 @@ import { Create as $Create } from "@wailsio/runtime";
 
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore: Unused imports
+import * as curlx$0 from "../curlx/models.js";
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// @ts-ignore: Unused imports
 import * as exec$0 from "../exec/models.js";
+
+/**
+ * FieldChange describes one difference between a derived execution and its
+ * base saved API. Sensitive values are always redacted before storage.
+ */
+export class FieldChange {
+    "key"?: string;
+
+    /**
+     * "added" | "removed" | "changed"
+     */
+    "kind": string;
+    "from"?: string;
+    "to"?: string;
+
+    /** Creates a new FieldChange instance. */
+    constructor($$source: Partial<FieldChange> = {}) {
+        if (!("kind" in $$source)) {
+            this["kind"] = "";
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new FieldChange instance from a string or object.
+     */
+    static createFrom($$source: any = {}): FieldChange {
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        return new FieldChange($$parsedSource as Partial<FieldChange>);
+    }
+}
 
 /**
  * Log is one execution record.
@@ -18,6 +53,10 @@ export class Log {
     "actor": string;
     "env": string;
     "api_id": string;
+    "derived_from"?: string;
+    "request_diff"?: RequestDiff | null;
+    "request_snapshot"?: curlx$0.Request | null;
+    "has_secrets"?: boolean;
     "method": string;
     "url": string;
     "status": number;
@@ -72,24 +111,94 @@ export class Log {
      * Creates a new Log instance from a string or object.
      */
     static createFrom($$source: any = {}): Log {
-        const $$createField10_0 = $$createType0;
-        const $$createField11_0 = $$createType2;
-        const $$createField12_0 = $$createType2;
+        const $$createField6_0 = $$createType1;
+        const $$createField7_0 = $$createType3;
+        const $$createField14_0 = $$createType4;
+        const $$createField15_0 = $$createType6;
+        const $$createField16_0 = $$createType6;
         let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        if ("request_diff" in $$parsedSource) {
+            $$parsedSource["request_diff"] = $$createField6_0($$parsedSource["request_diff"]);
+        }
+        if ("request_snapshot" in $$parsedSource) {
+            $$parsedSource["request_snapshot"] = $$createField7_0($$parsedSource["request_snapshot"]);
+        }
         if ("timings" in $$parsedSource) {
-            $$parsedSource["timings"] = $$createField10_0($$parsedSource["timings"]);
+            $$parsedSource["timings"] = $$createField14_0($$parsedSource["timings"]);
         }
         if ("request_headers" in $$parsedSource) {
-            $$parsedSource["request_headers"] = $$createField11_0($$parsedSource["request_headers"]);
+            $$parsedSource["request_headers"] = $$createField15_0($$parsedSource["request_headers"]);
         }
         if ("response_headers" in $$parsedSource) {
-            $$parsedSource["response_headers"] = $$createField12_0($$parsedSource["response_headers"]);
+            $$parsedSource["response_headers"] = $$createField16_0($$parsedSource["response_headers"]);
         }
         return new Log($$parsedSource as Partial<Log>);
     }
 }
 
+/**
+ * RequestDiff captures structured differences against a base saved API.
+ */
+export class RequestDiff {
+    "method"?: FieldChange | null;
+    "host"?: FieldChange | null;
+    "path"?: FieldChange | null;
+    "query"?: FieldChange[];
+    "headers"?: FieldChange[];
+    "body"?: FieldChange | null;
+    "auth"?: FieldChange | null;
+
+    /** Creates a new RequestDiff instance. */
+    constructor($$source: Partial<RequestDiff> = {}) {
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new RequestDiff instance from a string or object.
+     */
+    static createFrom($$source: any = {}): RequestDiff {
+        const $$createField0_0 = $$createType8;
+        const $$createField1_0 = $$createType8;
+        const $$createField2_0 = $$createType8;
+        const $$createField3_0 = $$createType9;
+        const $$createField4_0 = $$createType9;
+        const $$createField5_0 = $$createType8;
+        const $$createField6_0 = $$createType8;
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        if ("method" in $$parsedSource) {
+            $$parsedSource["method"] = $$createField0_0($$parsedSource["method"]);
+        }
+        if ("host" in $$parsedSource) {
+            $$parsedSource["host"] = $$createField1_0($$parsedSource["host"]);
+        }
+        if ("path" in $$parsedSource) {
+            $$parsedSource["path"] = $$createField2_0($$parsedSource["path"]);
+        }
+        if ("query" in $$parsedSource) {
+            $$parsedSource["query"] = $$createField3_0($$parsedSource["query"]);
+        }
+        if ("headers" in $$parsedSource) {
+            $$parsedSource["headers"] = $$createField4_0($$parsedSource["headers"]);
+        }
+        if ("body" in $$parsedSource) {
+            $$parsedSource["body"] = $$createField5_0($$parsedSource["body"]);
+        }
+        if ("auth" in $$parsedSource) {
+            $$parsedSource["auth"] = $$createField6_0($$parsedSource["auth"]);
+        }
+        return new RequestDiff($$parsedSource as Partial<RequestDiff>);
+    }
+}
+
 // Private type creation functions
-const $$createType0 = exec$0.Timings.createFrom;
-const $$createType1 = $Create.Array($Create.Any);
-const $$createType2 = $Create.Map($Create.Any, $$createType1);
+const $$createType0 = RequestDiff.createFrom;
+const $$createType1 = $Create.Nullable($$createType0);
+const $$createType2 = curlx$0.Request.createFrom;
+const $$createType3 = $Create.Nullable($$createType2);
+const $$createType4 = exec$0.Timings.createFrom;
+const $$createType5 = $Create.Array($Create.Any);
+const $$createType6 = $Create.Map($Create.Any, $$createType5);
+const $$createType7 = FieldChange.createFrom;
+const $$createType8 = $Create.Nullable($$createType7);
+const $$createType9 = $Create.Array($$createType7);

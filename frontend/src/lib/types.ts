@@ -61,9 +61,39 @@ export interface Timings {
   download_ms: number;
 }
 
+export interface FieldChange {
+  key?: string;
+  kind: "added" | "removed" | "changed";
+  from?: string;
+  to?: string;
+}
+
+export interface RequestDiff {
+  method?: FieldChange;
+  host?: FieldChange;
+  path?: FieldChange;
+  query?: FieldChange[];
+  headers?: FieldChange[];
+  body?: FieldChange;
+  auth?: FieldChange;
+}
+
+export interface RequestSnapshot {
+  method: string;
+  url: string;
+  query?: KV[];
+  headers?: KV[];
+  body: Body;
+  auth: Auth;
+  insecure?: boolean;
+}
+
 export interface RunView {
   log_id: number;
   api_id: string;
+  derived_from?: string;
+  request_diff?: RequestDiff;
+  has_secrets?: boolean;
   method: string;
   url: string;
   env: string;
@@ -87,6 +117,10 @@ export interface Log {
   actor: string;
   env: string;
   api_id: string;
+  derived_from?: string;
+  request_diff?: RequestDiff;
+  request_snapshot?: RequestSnapshot;
+  has_secrets?: boolean;
   method: string;
   url: string;
   status: number;

@@ -1,7 +1,7 @@
 import { create } from "zustand";
 import { api, onEvent } from "./lib/bridge";
 import { emptyApi } from "./lib/types";
-import type { Api, Bootstrap, ListItem, Log, RunView, VarItem } from "./lib/types";
+import type { Api, Bootstrap, ListItem, Log, RequestSnapshot, RunView, VarItem } from "./lib/types";
 
 export type SidebarTab = "endpoints" | "activity";
 export type ComposerTab = "params" | "headers" | "body" | "auth";
@@ -63,6 +63,9 @@ interface State {
   loadingApiId: string | null;
   loadingSnapshotId: number | null;
   snapshot: Log | null;
+  revealedSnapshotReq: RequestSnapshot | null;
+  revealingSnapshot: boolean;
+  savingSnapshot: boolean;
   agentIds: string[];
 
   sidebarOpen: boolean;
@@ -103,7 +106,12 @@ interface State {
   saveVar: (scope: string, key: string, value: string, secret: boolean) => Promise<void>;
   openSnapshot: (logId: number) => Promise<void>;
   closeSnapshot: () => void;
-  applySnapshotToEditor: () => void;
+  revealSnapshotSecrets: () => Promise<void>;
+  hideSnapshotSecrets: () => void;
+  applySnapshotToEditor: (logOverride?: Log) => void;
+  rerunSnapshot: (logId?: number) => Promise<void>;
+  saveSnapshotAsApi: (logId: number, apiId: string, name?: string) => Promise<boolean>;
+  copyLogCurl: (logId: number, reveal?: boolean) => Promise<void>;
   markSeen: (id: string) => void;
   copyCurl: (resolve: boolean, id?: string) => Promise<void>;
   importCurl: (raw: string) => Promise<boolean>;
@@ -133,6 +141,34 @@ const cacheRun = (cache: Record<string, RunView>, view: RunView): Record<string,
 };
 let historySyncTimer: number | null = null;
 let ratioPersistTimer: number | null = null;
+
+const apiFromLog = (log: Log, reqOverride?: RequestSnapshot): Api => {
+  const snap = reqOverride ?? log.request_snapshot;
+  const draft = emptyApi(log.api_id && log.api_id !== "_adhoc" ? log.api_id : "");
+  draft.name =
+    log.api_id && log.api_id !== "_adhoc"
+      ? log.api_id
+      : log.derived_from
+        ? `${log.derived_from} (run #${log.id})`
+        : `Adhoc #${log.id}`;
+  if (snap) {
+    draft.method = snap.method || log.method || "GET";
+    draft.url = snap.url || log.url || "";
+    draft.query = (snap.query ?? []).map((kv) => ({ ...kv }));
+    draft.headers = (snap.headers ?? []).map((kv) => ({ ...kv }));
+    draft.body = snap.body ? { ...snap.body } : { type: "none", content: "" };
+    draft.auth = snap.auth ? { ...snap.auth } : { type: "none" };
+    return draft;
+  }
+  draft.method = log.method || "GET";
+  draft.url = log.url || "";
+  if (log.request_headers) {
+    draft.headers = Object.entries(log.request_headers).flatMap(([key, vals]) =>
+      vals.map((value) => ({ key, value, enabled: true })),
+    );
+  }
+  return draft;
+};
 
 const scheduleRatioPersist = (key: string, value: number) => {
   if (ratioPersistTimer !== null) window.clearTimeout(ratioPersistTimer);
@@ -171,6 +207,9 @@ export const useStore = create<State>((set, get) => ({
   loadingApiId: null,
   loadingSnapshotId: null,
   snapshot: null,
+  revealedSnapshotReq: null,
+  revealingSnapshot: false,
+  savingSnapshot: false,
   agentIds: [],
 
   sidebarOpen: stored("sidebar", true),
@@ -511,38 +550,32 @@ export const useStore = create<State>((set, get) => ({
     try {
       const log = await api.log(logId);
       if (seq !== selectSeq) return;
-      const currentEditor = get().editor;
-      if (!currentEditor) {
-        const isSaved = log.api_id && log.api_id !== "_adhoc" && get().apis.some((a) => a.id === log.api_id);
-        if (isSaved) {
-          const doc = await api.get(log.api_id);
-          if (seq !== selectSeq) return;
-          set({
-            editor: doc,
-            selectedId: log.api_id,
-            dirty: false,
-            snapshot: log,
-            run: null,
-            loadingSnapshotId: null,
-          });
-          get().markSeen(log.api_id);
-          return;
-        }
-        const draft = emptyApi("");
-        draft.method = log.method || "GET";
-        draft.url = log.url || "";
-        draft.name = log.api_id === "_adhoc" ? "Adhoc Request" : log.api_id;
+      const { editor: currentEditor, dirty } = get();
+      if (!currentEditor || !dirty) {
+        const draft = apiFromLog(log);
+        const isSaved =
+          log.api_id &&
+          log.api_id !== "_adhoc" &&
+          !log.derived_from &&
+          get().apis.some((a) => a.id === log.api_id);
         set({
           editor: draft,
-          selectedId: null,
+          selectedId: isSaved ? log.api_id : null,
           dirty: false,
           snapshot: log,
+          revealedSnapshotReq: null,
           run: null,
           loadingSnapshotId: null,
         });
+        if (isSaved) get().markSeen(log.api_id);
         return;
       }
-      set({ snapshot: log, run: null, loadingSnapshotId: null });
+      set({
+        snapshot: log,
+        revealedSnapshotReq: null,
+        run: null,
+        loadingSnapshotId: null,
+      });
     } catch (err) {
       if (seq !== selectSeq) return;
       set({ loadingSnapshotId: null });
@@ -550,18 +583,123 @@ export const useStore = create<State>((set, get) => ({
     }
   },
 
-  closeSnapshot: () => set({ snapshot: null }),
+  closeSnapshot: () => set({ snapshot: null, revealedSnapshotReq: null }),
 
-  applySnapshotToEditor: () => {
+  revealSnapshotSecrets: async () => {
     const log = get().snapshot;
-    const editor = get().editor;
-    if (!log || !editor) return;
+    if (!log) return;
+    set({ revealingSnapshot: true });
+    try {
+      const req = await api.revealLog(log.id);
+      if (get().snapshot?.id !== log.id) {
+        set({ revealingSnapshot: false });
+        return;
+      }
+      const nextEditor = get().dirty ? get().editor : apiFromLog(log, req);
+      set({
+        revealedSnapshotReq: req,
+        revealingSnapshot: false,
+        editor: nextEditor,
+      });
+      get().notify("Unmasked secrets for this snapshot", "warn");
+    } catch (err) {
+      set({ revealingSnapshot: false });
+      get().notify(String(err), "error");
+    }
+  },
+
+  hideSnapshotSecrets: () => {
+    const log = get().snapshot;
+    const nextEditor = log && !get().dirty ? apiFromLog(log) : get().editor;
+    set({ revealedSnapshotReq: null, editor: nextEditor });
+  },
+
+  applySnapshotToEditor: (logOverride) => {
+    const log = logOverride ?? get().snapshot;
+    if (!log) return;
+    const req = !logOverride && get().revealedSnapshotReq ? get().revealedSnapshotReq : undefined;
+    const next = apiFromLog(log, req ?? undefined);
     set({
-      editor: { ...editor, method: log.method || editor.method, url: log.url || editor.url },
+      editor: next,
+      selectedId: null,
       dirty: true,
       snapshot: null,
+      revealedSnapshotReq: null,
     });
-    get().notify("Applied snapshot method & URL to editor", "success");
+    get().notify(`Loaded run #${log.id} into editor`, "success");
+  },
+
+  rerunSnapshot: async (logId) => {
+    const id = logId ?? get().snapshot?.id;
+    if (!id) return;
+    const seq = ++runSeq;
+    set({ running: true, runStartedAt: Date.now(), snapshot: null, revealedSnapshotReq: null });
+    try {
+      const view = await api.rerunLog(id, get().env);
+      if (seq !== runSeq) return;
+      const [history, apis] = await Promise.all([api.history(40), api.list("")]);
+      set({
+        run: view,
+        runCache: cacheRun(get().runCache, view),
+        running: false,
+        runStartedAt: null,
+        history,
+        apis,
+        lastSyncedAt: Date.now(),
+      });
+      get().notify(`Re-ran #${id} → #${view.log_id} (${view.status || "ERR"})`, view.error ? "error" : "success");
+    } catch (err) {
+      if (seq !== runSeq) return;
+      set({ running: false, runStartedAt: null });
+      get().notify(String(err), "error");
+    }
+  },
+
+  saveSnapshotAsApi: async (logId, apiId, name) => {
+    const cleanId = apiId.trim();
+    if (!cleanId) {
+      get().notify("API ID is required (e.g. users/me)", "warn");
+      return false;
+    }
+    set({ savingSnapshot: true });
+    try {
+      const out = await api.saveLogAsApi(logId, cleanId, (name ?? "").trim(), true);
+      const [apis, doc] = await Promise.all([api.list(""), api.get(out.id)]);
+      set({
+        apis,
+        editor: doc,
+        selectedId: doc.id,
+        dirty: false,
+        snapshot: null,
+        revealedSnapshotReq: null,
+        savingSnapshot: false,
+        sidebarTab: "endpoints",
+        lastSyncedAt: Date.now(),
+      });
+      if (out.new_token) {
+        get().notify(`Saved ${out.id} (plaintext bearer token detected — consider using {{var}})`, "warn");
+      } else {
+        get().notify(`Saved run #${logId} as ${out.id}`, "success");
+      }
+      return true;
+    } catch (err) {
+      set({ savingSnapshot: false });
+      get().notify(String(err), "error");
+      return false;
+    }
+  },
+
+  copyLogCurl: async (logId, reveal = false) => {
+    try {
+      const curl = await api.exportLogCurl(logId, reveal);
+      await navigator.clipboard.writeText(curl);
+      get().notify(
+        reveal ? `Copied run #${logId} cURL (with secrets)` : `Copied run #${logId} cURL (masked)`,
+        reveal ? "warn" : "success",
+      );
+    } catch (err) {
+      get().notify(String(err), "error");
+    }
   },
 
   markSeen: (id) => {

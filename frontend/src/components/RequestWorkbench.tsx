@@ -3,12 +3,17 @@ import * as Popover from "@radix-ui/react-popover";
 import {
   ArrowDownToLine,
   ArrowUpFromLine,
+  BookmarkPlus,
   Check,
   ChevronDown,
   Columns2,
+  Eye,
+  EyeOff,
+  GitBranch,
   KeyRound,
   LayoutGrid,
   MoreHorizontal,
+  RotateCw,
   Rows2,
   Save,
   Trash2,
@@ -18,7 +23,7 @@ import {
 import { useEffect, useState } from "react";
 import { useShallow } from "zustand/react/shallow";
 import { clockTime, prettyBody, suggestApiId } from "../lib/format";
-import type { KV } from "../lib/types";
+import type { FieldChange, KV, Log, RequestDiff } from "../lib/types";
 import { useStore } from "../store";
 import { CodeBlockEditor } from "./CodeBlockEditor";
 import { KVTable } from "./KVTable";
@@ -68,6 +73,9 @@ export function RequestWorkbench() {
     saving,
     selectedId,
     snapshot,
+    revealedSnapshotReq,
+    revealingSnapshot,
+    savingSnapshot,
     composerTab,
     layout,
     savePopoverOpen,
@@ -75,7 +83,11 @@ export function RequestWorkbench() {
     saveEditor,
     copyCurl,
     closeSnapshot,
+    revealSnapshotSecrets,
+    hideSnapshotSecrets,
     applySnapshotToEditor,
+    rerunSnapshot,
+    saveSnapshotAsApi,
     closeEditor,
     set,
   } = useStore(
@@ -85,6 +97,9 @@ export function RequestWorkbench() {
       saving: s.saving,
       selectedId: s.selectedId,
       snapshot: s.snapshot,
+      revealedSnapshotReq: s.revealedSnapshotReq,
+      revealingSnapshot: s.revealingSnapshot,
+      savingSnapshot: s.savingSnapshot,
       composerTab: s.composerTab,
       layout: s.layout,
       savePopoverOpen: s.savePopoverOpen,
@@ -92,7 +107,11 @@ export function RequestWorkbench() {
       saveEditor: s.saveEditor,
       copyCurl: s.copyCurl,
       closeSnapshot: s.closeSnapshot,
+      revealSnapshotSecrets: s.revealSnapshotSecrets,
+      hideSnapshotSecrets: s.hideSnapshotSecrets,
       applySnapshotToEditor: s.applySnapshotToEditor,
+      rerunSnapshot: s.rerunSnapshot,
+      saveSnapshotAsApi: s.saveSnapshotAsApi,
       closeEditor: s.closeEditor,
       set: s.set,
     })),
@@ -113,29 +132,18 @@ export function RequestWorkbench() {
     <section className="flex min-h-0 flex-1 flex-col overflow-hidden bg-canvas">
       {/* Snapshot Banner when inspecting historical execution */}
       {snapshot && (
-        <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-violet/25 bg-violet-soft px-3 py-1.5 text-[11.5px]">
-          <div className="flex items-center gap-2">
-            <ActorTag actor={snapshot.actor} size="xs" />
-            <span className="text-ink">
-              Historical snapshot from <span className="mono font-semibold">{clockTime(snapshot.ts)}</span>
-              {snapshot.env ? (
-                <>
-                  {" "}
-                  in <span className="mono font-semibold">{snapshot.env}</span>
-                </>
-              ) : null}
-            </span>
-          </div>
-          <div className="flex items-center gap-1.5">
-            <Button size="xs" variant="secondary" onClick={applySnapshotToEditor}>
-              Apply URL & Method
-            </Button>
-            <Button size="xs" variant="ghost" onClick={closeSnapshot}>
-              <X className="h-3 w-3" />
-              <span>Exit</span>
-            </Button>
-          </div>
-        </div>
+        <SnapshotBanner
+          snapshot={snapshot}
+          revealed={Boolean(revealedSnapshotReq)}
+          revealing={revealingSnapshot}
+          saving={savingSnapshot}
+          onReveal={() => void revealSnapshotSecrets()}
+          onHide={hideSnapshotSecrets}
+          onRerun={() => void rerunSnapshot(snapshot.id)}
+          onApply={() => applySnapshotToEditor()}
+          onSaveAsApi={(apiId, name) => saveSnapshotAsApi(snapshot.id, apiId, name)}
+          onClose={closeSnapshot}
+        />
       )}
 
       {/* Compact Identity & Actions Header */}
@@ -669,5 +677,211 @@ function IdentityPopover({
         </Popover.Content>
       </Popover.Portal>
     </Popover.Root>
+  );
+}
+
+function formatFieldChange(scope: string, c: FieldChange): string {
+  if (c.key) {
+    if (c.kind === "added") return `${scope} +${c.key}${c.to ? `=${c.to}` : ""}`;
+    if (c.kind === "removed") return `${scope} -${c.key}`;
+    return `${scope} ~${c.key}${c.to ? `=${c.to}` : ""}`;
+  }
+  if (c.kind === "added") return `${scope} added${c.to ? ` (${c.to})` : ""}`;
+  if (c.kind === "removed") return `${scope} removed`;
+  if (c.from && c.to) return `${scope}: ${c.from} → ${c.to}`;
+  return `${scope} changed`;
+}
+
+function diffChips(diff?: RequestDiff): string[] {
+  if (!diff) return [];
+  const out: string[] = [];
+  if (diff.method) out.push(formatFieldChange("method", diff.method));
+  if (diff.host) out.push(formatFieldChange("host", diff.host));
+  if (diff.path) out.push(formatFieldChange("path", diff.path));
+  for (const q of diff.query ?? []) out.push(formatFieldChange("query", q));
+  for (const h of diff.headers ?? []) out.push(formatFieldChange("header", h));
+  if (diff.body) out.push(formatFieldChange("body", diff.body));
+  if (diff.auth) out.push(formatFieldChange("auth", diff.auth));
+  return out;
+}
+
+function SnapshotBanner({
+  snapshot,
+  revealed,
+  revealing,
+  saving,
+  onReveal,
+  onHide,
+  onRerun,
+  onApply,
+  onSaveAsApi,
+  onClose,
+}: {
+  snapshot: Log;
+  revealed: boolean;
+  revealing: boolean;
+  saving: boolean;
+  onReveal: () => void;
+  onHide: () => void;
+  onRerun: () => void;
+  onApply: () => void;
+  onSaveAsApi: (apiId: string, name?: string) => Promise<boolean>;
+  onClose: () => void;
+}) {
+  const [saveOpen, setSaveOpen] = useState(false);
+  const [draftId, setDraftId] = useState("");
+  const [draftName, setDraftName] = useState("");
+
+  useEffect(() => {
+    if (saveOpen) {
+      setDraftId(suggestApiId(snapshot.url, snapshot.method));
+      setDraftName("");
+    }
+  }, [saveOpen, snapshot.id, snapshot.url, snapshot.method]);
+
+  const chips = diffChips(snapshot.request_diff);
+  const isAdhoc = !snapshot.api_id || snapshot.api_id === "_adhoc";
+
+  return (
+    <div className="flex shrink-0 flex-col gap-1.5 border-b border-violet/25 bg-violet-soft px-3 py-1.5 text-[11.5px]">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="mono font-semibold text-violet">#{snapshot.id}</span>
+          <ActorTag actor={snapshot.actor} size="xs" />
+          <span className="text-ink">
+            Run at <span className="mono font-semibold">{clockTime(snapshot.ts)}</span>
+            {snapshot.env ? (
+              <>
+                {" "}
+                in <span className="mono font-semibold">{snapshot.env}</span>
+              </>
+            ) : null}
+          </span>
+          {snapshot.derived_from && (
+            <span className="inline-flex items-center gap-1 rounded border border-violet/30 bg-canvas px-1.5 py-[1px] text-[10.5px] text-violet">
+              <GitBranch className="h-2.5 w-2.5" />
+              <span>derived from</span>
+              <span className="mono font-semibold">{snapshot.derived_from}</span>
+            </span>
+          )}
+        </div>
+
+        <div className="flex flex-wrap items-center gap-1.5">
+          {snapshot.has_secrets && (
+            <Button
+              size="xs"
+              variant="secondary"
+              disabled={revealing}
+              onClick={revealed ? onHide : onReveal}
+              title={revealed ? "Re-mask sensitive values" : "Decrypt and display sensitive values"}
+            >
+              {revealing ? (
+                <Spinner className="h-3 w-3" />
+              ) : revealed ? (
+                <EyeOff className="h-3 w-3" />
+              ) : (
+                <Eye className="h-3 w-3" />
+              )}
+              <span>{revealed ? "Hide Secrets" : "Reveal Secrets"}</span>
+            </Button>
+          )}
+
+          <Button size="xs" variant="secondary" onClick={onRerun} title="Re-execute this recorded request">
+            <RotateCw className="h-3 w-3" />
+            <span>Rerun</span>
+          </Button>
+
+          {isAdhoc && (
+            <Popover.Root open={saveOpen} onOpenChange={setSaveOpen}>
+              <Popover.Trigger asChild>
+                <Button size="xs" variant="primary" title="Promote this one-off run into a saved API">
+                  <BookmarkPlus className="h-3 w-3" />
+                  <span>Save as API</span>
+                </Button>
+              </Popover.Trigger>
+              <Popover.Portal>
+                <Popover.Content
+                  align="end"
+                  sideOffset={6}
+                  className="popover-surface floating-pop z-50 w-[320px] rounded-xl p-3"
+                >
+                  <form
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      void onSaveAsApi(draftId, draftName).then((ok) => {
+                        if (ok) setSaveOpen(false);
+                      });
+                    }}
+                    className="space-y-2.5"
+                  >
+                    <div className="text-[12px] font-semibold text-ink">
+                      Save Run #{snapshot.id} as API
+                    </div>
+                    <div>
+                      <label className="mb-1 block text-[10.5px] font-semibold uppercase tracking-[0.06em] text-ink3">
+                        Endpoint ID
+                      </label>
+                      <input
+                        autoFocus
+                        value={draftId}
+                        onChange={(e) => setDraftId(e.target.value)}
+                        placeholder="module/action"
+                        spellCheck={false}
+                        className="mono h-8 w-full rounded-md border border-line bg-canvas px-2.5 text-[12px] text-ink placeholder:text-ink3 focus:border-accent"
+                      />
+                    </div>
+                    <div>
+                      <label className="mb-1 block text-[10.5px] font-semibold uppercase tracking-[0.06em] text-ink3">
+                        Display Name (optional)
+                      </label>
+                      <input
+                        value={draftName}
+                        onChange={(e) => setDraftName(e.target.value)}
+                        placeholder="Human readable title"
+                        className="h-8 w-full rounded-md border border-line bg-canvas px-2.5 text-[12px] text-ink placeholder:text-ink3 focus:border-accent"
+                      />
+                    </div>
+                    <p className="text-[11px] text-ink3">
+                      Saves to <span className="mono text-ink2">collections/{draftId.trim() || "module/action"}.yaml</span>
+                    </p>
+                    <div className="flex items-center justify-end gap-1.5">
+                      <Button size="xs" variant="ghost" onClick={() => setSaveOpen(false)}>
+                        Cancel
+                      </Button>
+                      <Button type="submit" size="xs" variant="primary" disabled={saving}>
+                        {saving ? <Spinner className="h-3 w-3" /> : <Check className="h-3 w-3" />}
+                        <span>Save</span>
+                      </Button>
+                    </div>
+                  </form>
+                </Popover.Content>
+              </Popover.Portal>
+            </Popover.Root>
+          )}
+
+          <Button size="xs" variant="secondary" onClick={onApply} title="Copy full request into editor to edit">
+            Load Request
+          </Button>
+          <Button size="xs" variant="ghost" onClick={onClose}>
+            <X className="h-3 w-3" />
+            <span>Exit</span>
+          </Button>
+        </div>
+      </div>
+
+      {chips.length > 0 && (
+        <div className="flex flex-wrap items-center gap-1.5 text-[10.5px]">
+          <span className="text-ink3">Changes:</span>
+          {chips.map((chip, idx) => (
+            <span
+              key={idx}
+              className="mono rounded border border-violet/20 bg-canvas px-1.5 py-[1px] text-ink2"
+            >
+              {chip}
+            </span>
+          ))}
+        </div>
+      )}
+    </div>
   );
 }

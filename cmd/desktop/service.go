@@ -73,23 +73,26 @@ type RunRequest struct {
 
 // RunView is one completed execution, shaped for the inspector.
 type RunView struct {
-	LogID           int64               `json:"log_id"`
-	APIID           string              `json:"api_id"`
-	Method          string              `json:"method"`
-	URL             string              `json:"url"`
-	Env             string              `json:"env"`
-	Actor           string              `json:"actor"`
-	Status          int                 `json:"status"`
-	StatusText      string              `json:"status_text"`
-	DurationMS      float64             `json:"duration_ms"`
-	Size            int64               `json:"size"`
-	Timings         exec.Timings        `json:"timings"`
-	RequestHeaders  map[string][]string `json:"request_headers"`
-	ResponseHeaders map[string][]string `json:"response_headers"`
-	Body            string              `json:"body"`
-	Truncated       bool                `json:"truncated"`
-	Error           string              `json:"error,omitempty"`
-	StartedAt       time.Time           `json:"started_at"`
+	LogID           int64                `json:"log_id"`
+	APIID           string               `json:"api_id"`
+	DerivedFrom     string               `json:"derived_from,omitempty"`
+	RequestDiff     *history.RequestDiff `json:"request_diff,omitempty"`
+	HasSecrets      bool                 `json:"has_secrets,omitempty"`
+	Method          string               `json:"method"`
+	URL             string               `json:"url"`
+	Env             string               `json:"env"`
+	Actor           string               `json:"actor"`
+	Status          int                  `json:"status"`
+	StatusText      string               `json:"status_text"`
+	DurationMS      float64              `json:"duration_ms"`
+	Size            int64                `json:"size"`
+	Timings         exec.Timings         `json:"timings"`
+	RequestHeaders  map[string][]string  `json:"request_headers"`
+	ResponseHeaders map[string][]string  `json:"response_headers"`
+	Body            string               `json:"body"`
+	Truncated       bool                 `json:"truncated"`
+	Error           string               `json:"error,omitempty"`
+	StartedAt       time.Time            `json:"started_at"`
 }
 
 // ParseOut is a cURL import, ready for the editor.
@@ -492,8 +495,12 @@ func (s *AppService) Run(req RunRequest) (RunView, error) {
 	if err != nil {
 		return RunView{}, err
 	}
+	return runViewFromOutput(out), nil
+}
+
+func runViewFromOutput(out *ops.RunOutput) RunView {
 	r := out.Result
-	return RunView{
+	view := RunView{
 		LogID:           out.LogID,
 		APIID:           r.APIID,
 		Method:          r.Method,
@@ -511,7 +518,13 @@ func (s *AppService) Run(req RunRequest) (RunView, error) {
 		Truncated:       r.Truncated,
 		Error:           r.Error,
 		StartedAt:       r.StartedAt,
-	}, nil
+	}
+	if out.Log != nil {
+		view.DerivedFrom = out.Log.DerivedFrom
+		view.RequestDiff = out.Log.RequestDiff
+		view.HasSecrets = out.Log.HasSecrets
+	}
+	return view
 }
 
 // CancelRun aborts the in-flight request.
@@ -619,7 +632,7 @@ func (s *AppService) History(limit int) ([]history.Log, error) {
 	return o.History(limit)
 }
 
-// GetLog loads one execution for snapshot viewing.
+// GetLog loads one execution for snapshot viewing (secrets stay masked).
 func (s *AppService) GetLog(id int64) (history.Log, error) {
 	o := s.ops()
 	if o == nil {
@@ -630,6 +643,85 @@ func (s *AppService) GetLog(id int64) (history.Log, error) {
 		return history.Log{}, err
 	}
 	return *log, nil
+}
+
+// RevealLogRequest explicitly unseals the sensitive request snapshot for one run.
+func (s *AppService) RevealLogRequest(id int64) (curlx.Request, error) {
+	o := s.ops()
+	if o == nil {
+		return curlx.Request{}, errors.New("workspace not ready")
+	}
+	_, req, err := o.HistoryGet(id, true)
+	if err != nil {
+		return curlx.Request{}, err
+	}
+	if req == nil {
+		return curlx.Request{}, fmt.Errorf("history run #%d has no request snapshot", id)
+	}
+	return *req, nil
+}
+
+// RerunLog re-executes a recorded history run using its unsealed request.
+func (s *AppService) RerunLog(id int64, env string) (RunView, error) {
+	o := s.ops()
+	if o == nil {
+		return RunView{}, errors.New("workspace not ready")
+	}
+	ctx, cancel := context.WithCancel(context.Background())
+	s.cancelMu.Lock()
+	if s.cancel != nil {
+		s.cancel()
+	}
+	s.runID++
+	myRunID := s.runID
+	s.cancel = cancel
+	s.cancelMu.Unlock()
+	defer func() {
+		s.cancelMu.Lock()
+		if s.runID == myRunID {
+			s.cancel = nil
+		}
+		s.cancelMu.Unlock()
+		cancel()
+	}()
+
+	out, err := o.HistoryRerun(ctx, ops.RerunParams{
+		RunID: id,
+		Env:   env,
+		Actor: ops.ActorHuman,
+	})
+	if err != nil {
+		return RunView{}, err
+	}
+	return runViewFromOutput(out), nil
+}
+
+// SaveLogAsAPI promotes a recorded history run into a saved collection API.
+func (s *AppService) SaveLogAsAPI(logID int64, apiID, name string, autoVar bool) (SaveOut, error) {
+	o := s.ops()
+	if o == nil {
+		return SaveOut{}, errors.New("workspace not ready")
+	}
+	res, err := o.HistorySave(ops.HistorySaveParams{
+		RunID:   logID,
+		APIID:   apiID,
+		Name:    name,
+		AutoVar: autoVar,
+		Actor:   ops.ActorHuman,
+	})
+	if err != nil {
+		return SaveOut{}, err
+	}
+	return SaveOut{ID: res.API.ID, Replaced: res.Replaced, NewToken: res.NewToken}, nil
+}
+
+// ExportLogCurl renders a recorded history run as cURL (masked unless reveal is true).
+func (s *AppService) ExportLogCurl(id int64, reveal bool) (string, error) {
+	o := s.ops()
+	if o == nil {
+		return "", errors.New("workspace not ready")
+	}
+	return o.HistoryExportCurl(id, reveal)
 }
 
 // PruneHistory trims the execution log.

@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"strconv"
 	"strings"
 
 	"github.com/abcdlsj/hark/internal/core/ipc"
@@ -77,7 +78,7 @@ func saveCmd() *cobra.Command {
 				return fmt.Errorf("pass --curl '<command>' or --stdin")
 			}
 			return execute(ipc.Request{Cmd: ipc.CmdSave, Args: mustMarshal(ipc.SaveArgs{
-				ID: args[0], Name: name, Curl: curl, AutoVar: autoVar, Env: env,
+				ID: args[0], Name: name, Curl: curl, AutoVar: autoVar, Env: env, Caller: resolveCaller(),
 			})})
 		},
 	}
@@ -91,10 +92,11 @@ func saveCmd() *cobra.Command {
 
 func runCmd() *cobra.Command {
 	var (
-		curlFlag  string
-		fromStdin bool
-		env       string
-		overrides []string
+		curlFlag    string
+		fromStdin   bool
+		derivedFrom string
+		env         string
+		overrides   []string
 	)
 	cmd := &cobra.Command{
 		Use:   "run [<api_id>]",
@@ -121,14 +123,121 @@ func runCmd() *cobra.Command {
 				return fmt.Errorf("pass an api id, --curl or --stdin")
 			}
 			return execute(ipc.Request{Cmd: ipc.CmdRun, Args: mustMarshal(ipc.RunArgs{
-				ID: id, Curl: curl, Env: env, Overrides: vars, JSON: flagJSON,
+				ID: id, Curl: curl, DerivedFrom: derivedFrom,
+				Env: env, Overrides: vars, Caller: resolveCaller(), JSON: flagJSON,
 			})})
 		},
 	}
 	cmd.Flags().StringVar(&curlFlag, "curl", "", "cURL command to run once")
 	cmd.Flags().BoolVar(&fromStdin, "stdin", false, "read the cURL command from stdin")
+	cmd.Flags().StringVar(&derivedFrom, "from", "", "base saved API ID this one-off request was derived from")
 	cmd.Flags().StringVarP(&env, "env", "e", "", "environment to resolve placeholders from")
 	cmd.Flags().StringArrayVarP(&overrides, "var", "v", nil, "override a placeholder: key=value (repeatable)")
+	return cmd
+}
+
+func historyCmd() *cobra.Command {
+	cmd := &cobra.Command{
+		Use:     "history",
+		Aliases: []string{"hist"},
+		Short:   "Inspect, rerun, or promote recorded request runs",
+	}
+
+	// history ls
+	var (
+		limit     int
+		caller    string
+		apiFilter string
+		adhocOnly bool
+	)
+	ls := &cobra.Command{
+		Use:   "ls",
+		Short: "List recent execution runs",
+		Args:  cobra.NoArgs,
+		RunE: func(*cobra.Command, []string) error {
+			return execute(ipc.Request{Cmd: ipc.CmdHistoryLs, Args: mustMarshal(ipc.HistoryLsArgs{
+				Limit: limit, Caller: caller, APIID: apiFilter, AdhocOnly: adhocOnly,
+			})})
+		},
+	}
+	ls.Flags().IntVarP(&limit, "limit", "n", 20, "maximum number of runs to return")
+	ls.Flags().StringVar(&caller, "caller", "", "only runs by this caller (e.g. codex, claude, human)")
+	ls.Flags().StringVar(&apiFilter, "api", "", "only runs for or derived from this API ID")
+	ls.Flags().BoolVar(&adhocOnly, "adhoc", false, "only one-off ad-hoc runs")
+
+	// history show
+	var (
+		asCurl bool
+		reveal bool
+	)
+	show := &cobra.Command{
+		Use:   "show <run_id>",
+		Short: "Show one recorded run (sensitive values are masked by default)",
+		Args:  cobra.ExactArgs(1),
+		RunE: func(_ *cobra.Command, args []string) error {
+			id, err := parseRunID(args[0])
+			if err != nil {
+				return err
+			}
+			return execute(ipc.Request{Cmd: ipc.CmdHistoryShow, Args: mustMarshal(ipc.HistoryShowArgs{
+				ID: id, Curl: asCurl, Reveal: reveal,
+			})})
+		},
+	}
+	show.Flags().BoolVar(&asCurl, "curl", false, "print the recorded request as a cURL command")
+	show.Flags().BoolVar(&reveal, "reveal", false, "unmask sensitive headers, query params, and auth tokens")
+
+	// history rerun
+	var (
+		rerunEnv       string
+		rerunOverrides []string
+	)
+	rerun := &cobra.Command{
+		Use:   "rerun <run_id>",
+		Short: "Re-execute a recorded run with its full request",
+		Args:  cobra.ExactArgs(1),
+		RunE: func(_ *cobra.Command, args []string) error {
+			id, err := parseRunID(args[0])
+			if err != nil {
+				return err
+			}
+			vars, err := parseOverrides(rerunOverrides)
+			if err != nil {
+				return err
+			}
+			return execute(ipc.Request{Cmd: ipc.CmdHistoryRerun, Args: mustMarshal(ipc.HistoryRerunArgs{
+				ID: id, Env: rerunEnv, Overrides: vars, Caller: resolveCaller(), JSON: flagJSON,
+			})})
+		},
+	}
+	rerun.Flags().StringVarP(&rerunEnv, "env", "e", "", "override environment for this rerun")
+	rerun.Flags().StringArrayVarP(&rerunOverrides, "var", "v", nil, "override a placeholder: key=value (repeatable)")
+
+	// history save
+	var (
+		saveName    string
+		saveAutoVar bool
+		saveEnv     string
+	)
+	save := &cobra.Command{
+		Use:   "save <run_id> <api_id>",
+		Short: "Promote a recorded history run to a saved API",
+		Args:  cobra.ExactArgs(2),
+		RunE: func(_ *cobra.Command, args []string) error {
+			id, err := parseRunID(args[0])
+			if err != nil {
+				return err
+			}
+			return execute(ipc.Request{Cmd: ipc.CmdHistorySave, Args: mustMarshal(ipc.HistorySaveArgs{
+				RunID: id, APIID: args[1], Name: saveName, AutoVar: saveAutoVar, Env: saveEnv, Caller: resolveCaller(),
+			})})
+		},
+	}
+	save.Flags().StringVar(&saveName, "name", "", "human title for the saved API")
+	save.Flags().BoolVar(&saveAutoVar, "auto-var", true, "fold hard-coded environment URLs into {{placeholders}}")
+	save.Flags().StringVarP(&saveEnv, "env", "e", "", "environment used for auto-var")
+
+	cmd.AddCommand(ls, show, rerun, save)
 	return cmd
 }
 
@@ -212,4 +321,13 @@ func parseOverrides(pairs []string) (map[string]string, error) {
 		out[strings.TrimSpace(k)] = v
 	}
 	return out, nil
+}
+
+func parseRunID(raw string) (int64, error) {
+	s := strings.TrimPrefix(strings.TrimSpace(raw), "#")
+	id, err := strconv.ParseInt(s, 10, 64)
+	if err != nil || id <= 0 {
+		return 0, fmt.Errorf("invalid run id %q (expected positive integer)", raw)
+	}
+	return id, nil
 }

@@ -1,9 +1,24 @@
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
-import { ArrowUpFromLine, ChevronDown, ChevronRight, Copy, Folder, MoreHorizontal, Plus, Search, Sparkles, Trash2, X } from "lucide-react";
+import {
+  ArrowUpFromLine,
+  ChevronDown,
+  ChevronRight,
+  Copy,
+  Folder,
+  GitBranch,
+  Lock,
+  MoreHorizontal,
+  Play,
+  Plus,
+  Search,
+  Sparkles,
+  Trash2,
+  X,
+} from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useShallow } from "zustand/react/shallow";
 import { relativeTime, splitDuration, statusMeta } from "../lib/format";
-import type { ListItem, Log } from "../lib/types";
+import type { ListItem, Log, RequestDiff } from "../lib/types";
 import { useStore } from "../store";
 import { ActorTag, cx, EnvCapsule, IconButton, MethodBadge, Tip, UnderlineTabs } from "./Primitives";
 import { NavigatorEmptyState, Spinner } from "./VisualStates";
@@ -43,6 +58,8 @@ export function Navigator() {
     duplicateApi,
     copyCurl,
     openSnapshot,
+    rerunSnapshot,
+    copyLogCurl,
     set,
   } = useStore(
     useShallow((s) => ({
@@ -60,6 +77,8 @@ export function Navigator() {
       duplicateApi: s.duplicateApi,
       copyCurl: s.copyCurl,
       openSnapshot: s.openSnapshot,
+      rerunSnapshot: s.rerunSnapshot,
+      copyLogCurl: s.copyLogCurl,
       set: s.set,
     })),
   );
@@ -92,6 +111,7 @@ export function Navigator() {
     return history.filter(
       (h) =>
         h.api_id.toLowerCase().includes(query) ||
+        (h.derived_from ?? "").toLowerCase().includes(query) ||
         h.method.toLowerCase().includes(query) ||
         h.url.toLowerCase().includes(query) ||
         h.actor.toLowerCase().includes(query),
@@ -318,6 +338,8 @@ export function Navigator() {
                 active={snapshotId === log.id}
                 loading={loadingSnapshotId === log.id}
                 onClick={() => void openSnapshot(log.id)}
+                onRerun={() => void rerunSnapshot(log.id)}
+                onCopyCurl={(reveal) => void copyLogCurl(log.id, reveal)}
               />
             ))}
           </div>
@@ -327,30 +349,64 @@ export function Navigator() {
   );
 }
 
+function shortUrlLabel(raw: string): string {
+  if (!raw) return "Adhoc";
+  try {
+    const u = new URL(raw);
+    const path = u.pathname && u.pathname !== "/" ? u.pathname : "";
+    return path ? `${u.host}${path}` : u.host;
+  } catch {
+    return raw.replace(/^https?:\/\//, "");
+  }
+}
+
+function diffLabels(diff?: RequestDiff): string[] {
+  if (!diff) return [];
+  const out: string[] = [];
+  if (diff.method) out.push("method");
+  if (diff.host) out.push("host");
+  if (diff.path) out.push("path");
+  if (diff.query && diff.query.length > 0) out.push("query");
+  if (diff.headers && diff.headers.length > 0) out.push("header");
+  if (diff.body) out.push("body");
+  if (diff.auth) out.push("auth");
+  return out;
+}
+
 function ActivityRow({
   log,
   now,
   active,
   loading,
   onClick,
+  onRerun,
+  onCopyCurl,
 }: {
   log: Log;
   now: number;
   active: boolean;
   loading: boolean;
   onClick: () => void;
+  onRerun: () => void;
+  onCopyCurl: (reveal: boolean) => void;
 }) {
-  const name = log.api_id === "_adhoc" ? "Adhoc" : log.api_id.slice(log.api_id.lastIndexOf("/") + 1);
+  const isAdhoc = !log.api_id || log.api_id === "_adhoc";
+  const name = isAdhoc ? shortUrlLabel(log.url) : log.api_id.slice(log.api_id.lastIndexOf("/") + 1);
   const dur = splitDuration(log.duration_ms);
   const sMeta = statusMeta(log.status);
+  const labels = diffLabels(log.request_diff);
 
   return (
-    <button
-      type="button"
+    <div
+      role="button"
+      tabIndex={0}
       onClick={onClick}
-      title={`${log.method} ${log.url}`}
+      onKeyDown={(e) => {
+        if (e.key === "Enter") onClick();
+      }}
+      title={`#${log.id} · ${log.method} ${log.url}`}
       className={cx(
-        "motion relative flex w-full flex-col gap-1 px-3 py-2 text-left",
+        "motion group relative flex w-full cursor-default flex-col gap-1 px-3 py-2 text-left",
         active
           ? "bg-subtle before:absolute before:inset-y-0 before:left-0 before:w-[2px] before:bg-accent"
           : "hover:bg-subtle/70",
@@ -359,14 +415,82 @@ function ActivityRow({
       <div className="flex items-center gap-1.5">
         <MethodBadge method={log.method} short className="w-[34px] shrink-0 text-[10px]" />
         <span className="min-w-0 flex-1 truncate text-[12px] font-medium text-ink">{name}</span>
+        {log.has_secrets && (
+          <span title="Contains masked secrets (stored encrypted)" className="shrink-0 text-ink3">
+            <Lock className="h-2.5 w-2.5" />
+          </span>
+        )}
         {loading ? (
           <Spinner className="h-3 w-3 text-accent-text" />
         ) : (
-          <span className={cx("mono text-[11px] font-semibold", sMeta.textClass)}>
+          <span className={cx("mono text-[11px] font-semibold group-hover:hidden", sMeta.textClass)}>
             {log.status || (log.error ? "ERR" : "—")}
           </span>
         )}
+        <DropdownMenu.Root>
+          <DropdownMenu.Trigger asChild>
+            <button
+              type="button"
+              onClick={(e) => e.stopPropagation()}
+              className="hidden h-5 w-5 items-center justify-center rounded text-ink3 hover:bg-muted hover:text-ink group-hover:flex"
+              title="Run actions"
+            >
+              <MoreHorizontal className="h-3.5 w-3.5" />
+            </button>
+          </DropdownMenu.Trigger>
+          <DropdownMenu.Portal>
+            <DropdownMenu.Content
+              align="end"
+              sideOffset={4}
+              className="popover-surface floating-pop z-50 min-w-[185px] rounded-lg p-1"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <DropdownMenu.Item
+                onSelect={onRerun}
+                className="motion flex cursor-default items-center gap-2 rounded-md px-2 py-1.5 text-[12px] text-ink outline-none data-[highlighted]:bg-subtle"
+              >
+                <Play className="h-3.5 w-3.5 text-ink3" />
+                <span>Rerun #{log.id}</span>
+              </DropdownMenu.Item>
+              <DropdownMenu.Item
+                onSelect={() => onCopyCurl(false)}
+                className="motion flex cursor-default items-center gap-2 rounded-md px-2 py-1.5 text-[12px] text-ink outline-none data-[highlighted]:bg-subtle"
+              >
+                <ArrowUpFromLine className="h-3.5 w-3.5 text-ink3" />
+                <span>Copy cURL (masked)</span>
+              </DropdownMenu.Item>
+              {log.has_secrets && (
+                <DropdownMenu.Item
+                  onSelect={() => onCopyCurl(true)}
+                  className="motion flex cursor-default items-center gap-2 rounded-md px-2 py-1.5 text-[12px] text-ink2 outline-none data-[highlighted]:bg-subtle data-[highlighted]:text-ink"
+                >
+                  <Lock className="h-3.5 w-3.5 text-ink3" />
+                  <span>Copy cURL (with secrets)</span>
+                </DropdownMenu.Item>
+              )}
+            </DropdownMenu.Content>
+          </DropdownMenu.Portal>
+        </DropdownMenu.Root>
       </div>
+
+      {(isAdhoc || log.derived_from) && (
+        <div className="flex items-center gap-1.5 text-[10px] text-ink3">
+          {isAdhoc && (
+            <span className="rounded border border-line bg-canvas px-1 py-[0.5px] font-medium text-ink3">
+              adhoc
+            </span>
+          )}
+          {log.derived_from && (
+            <span className="inline-flex min-w-0 items-center gap-1 truncate text-violet">
+              <GitBranch className="h-2.5 w-2.5 shrink-0" />
+              <span className="mono truncate">{log.derived_from}</span>
+              {labels.length > 0 && (
+                <span className="shrink-0 text-ink3">({labels.join(", ")})</span>
+              )}
+            </span>
+          )}
+        </div>
+      )}
 
       <div className="flex items-center justify-between gap-2 text-[10.5px] text-ink3">
         <div className="flex min-w-0 items-center gap-1.5">
@@ -379,6 +503,6 @@ function ActivityRow({
           <span className="ml-0.5 text-ink3">{dur.unit}</span>
         </span>
       </div>
-    </button>
+    </div>
   );
 }

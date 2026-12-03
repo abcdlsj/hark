@@ -165,6 +165,9 @@ export class RunRequest {
 export class RunView {
     "log_id": number;
     "api_id": string;
+    "derived_from"?: string;
+    "request_diff"?: history$0.RequestDiff | null;
+    "has_secrets"?: boolean;
     "method": string;
     "url": string;
     "env": string;
@@ -239,18 +242,22 @@ export class RunView {
      * Creates a new RunView instance from a string or object.
      */
     static createFrom($$source: any = {}): RunView {
-        const $$createField10_0 = $$createType8;
-        const $$createField11_0 = $$createType9;
-        const $$createField12_0 = $$createType9;
+        const $$createField3_0 = $$createType9;
+        const $$createField13_0 = $$createType10;
+        const $$createField14_0 = $$createType11;
+        const $$createField15_0 = $$createType11;
         let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        if ("request_diff" in $$parsedSource) {
+            $$parsedSource["request_diff"] = $$createField3_0($$parsedSource["request_diff"]);
+        }
         if ("timings" in $$parsedSource) {
-            $$parsedSource["timings"] = $$createField10_0($$parsedSource["timings"]);
+            $$parsedSource["timings"] = $$createField13_0($$parsedSource["timings"]);
         }
         if ("request_headers" in $$parsedSource) {
-            $$parsedSource["request_headers"] = $$createField11_0($$parsedSource["request_headers"]);
+            $$parsedSource["request_headers"] = $$createField14_0($$parsedSource["request_headers"]);
         }
         if ("response_headers" in $$parsedSource) {
-            $$parsedSource["response_headers"] = $$createField12_0($$parsedSource["response_headers"]);
+            $$parsedSource["response_headers"] = $$createField15_0($$parsedSource["response_headers"]);
         }
         return new RunView($$parsedSource as Partial<RunView>);
     }
@@ -295,5 +302,7 @@ const $$createType4 = $Create.Array($$createType3);
 const $$createType5 = history$0.Log.createFrom;
 const $$createType6 = $Create.Array($$createType5);
 const $$createType7 = model$0.API.createFrom;
-const $$createType8 = exec$0.Timings.createFrom;
-const $$createType9 = $Create.Map($Create.Any, $$createType0);
+const $$createType8 = history$0.RequestDiff.createFrom;
+const $$createType9 = $Create.Nullable($$createType8);
+const $$createType10 = exec$0.Timings.createFrom;
+const $$createType11 = $Create.Map($Create.Any, $$createType0);
