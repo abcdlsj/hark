@@ -41,8 +41,16 @@ brew install --cask abcdlsj/tap/hark
 ```
 
 Prebuilt desktop apps for macOS, Windows and Linux are attached to every
-[release](https://github.com/abcdlsj/hark/releases). The CLI installs with Go and
-stays lowercase, so `hark run` reads the same in a terminal and in the window:
+[release](https://github.com/abcdlsj/hark/releases). To build locally and install
+into `/Applications` (signed with your own identity when one is configured, so
+TCC permissions survive rebuilds):
+
+```sh
+scripts/install-macos.sh
+```
+
+The CLI installs with Go and stays lowercase, so `hark run` reads the same in a
+terminal and in the window:
 
 ```sh
 go install github.com/abcdlsj/hark/cmd/hark@latest
