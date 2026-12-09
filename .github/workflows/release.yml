@@ -241,7 +241,6 @@ jobs:
 
           cask "hark" do
             version "$VERSION"
-
             sha256 "$SHA"
 
             url "https://github.com/abcdlsj/hark/releases/download/v#{version}/hark_#{version}_darwin_universal.dmg"
