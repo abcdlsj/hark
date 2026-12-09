@@ -436,6 +436,7 @@ a:focus-visible {
 .update-pill {
   display: inline-flex;
   align-items: center;
+  gap: 4px;
   height: 18px;
   padding: 0 6px;
   border-radius: 4px;
@@ -475,6 +476,20 @@ a:focus-visible {
   color: var(--rose);
   background: var(--rose-soft);
   border-color: color-mix(in srgb, var(--rose) 30%, transparent);
+}
+
+.update-pill svg {
+  flex-shrink: 0;
+}
+
+.update-pill-spin {
+  animation: update-pill-spin 0.9s linear infinite;
+}
+
+@keyframes update-pill-spin {
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 /* CodeMirror workbench chrome */

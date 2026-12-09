@@ -1,4 +1,4 @@
-import { Check, Clock, Copy, Sparkles, WrapText } from "lucide-react";
+import { ArrowRight, Check, Clock, Copy, Sparkles, WrapText } from "lucide-react";
 import { useEffect, useMemo, useState, type KeyboardEvent } from "react";
 import { useShallow } from "zustand/react/shallow";
 import { contentType, prettyBody, relativeTime, responseTimestamp, splitBytes, splitDuration } from "../lib/format";
@@ -210,8 +210,9 @@ export function ResponseInspector() {
                   );
                 })}
               </div>
-              <span className="ml-auto shrink-0 text-[10.5px] font-medium text-ink3 group-hover:text-accent-text">
-                Timing →
+              <span className="ml-auto inline-flex shrink-0 items-center gap-1 text-[10.5px] font-medium text-ink3 group-hover:text-accent-text">
+                <span>Timing</span>
+                <ArrowRight size={11} strokeWidth={2} aria-hidden="true" />
               </span>
             </button>
           )}
