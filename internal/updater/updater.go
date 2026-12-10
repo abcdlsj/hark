@@ -185,7 +185,7 @@ func New(cfg Config) *Manager {
 
 	manifestURL := strings.TrimSpace(cfg.ManifestURL)
 	allowLocalhost := manifestURL != ""
-	if envURL := strings.TrimSpace(os.Getenv("HARK_UPDATE_MANIFEST_URL")); envURL != "" {
+	if envURL := readTestEnv("HARK_UPDATE_MANIFEST_URL"); envURL != "" {
 		manifestURL = envURL
 		allowLocalhost = true
 	}
@@ -194,7 +194,7 @@ func New(cfg Config) *Manager {
 	}
 
 	pubKeyB64 := strings.TrimSpace(cfg.PublicKeyB64)
-	if envKey := strings.TrimSpace(os.Getenv("HARK_UPDATE_TEST_PUBKEY")); envKey != "" {
+	if envKey := readTestEnv("HARK_UPDATE_TEST_PUBKEY"); envKey != "" {
 		pubKeyB64 = envKey
 	}
 	if pubKeyB64 == "" {
@@ -246,7 +246,7 @@ func New(cfg Config) *Manager {
 	handoffPath := filepath.Join(dataDir, "update-handoff.json")
 
 	rawVer := strings.TrimSpace(cfg.CurrentVersion)
-	if override := strings.TrimSpace(os.Getenv("HARK_UPDATE_TEST_VERSION")); override != "" {
+	if override := readTestEnv("HARK_UPDATE_TEST_VERSION"); override != "" {
 		rawVer = override
 	}
 	ver, valid := parseSemver(rawVer)

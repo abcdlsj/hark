@@ -176,9 +176,16 @@ if ! /bin/mv "$NEW_TMP" "$TARGET_APP"; then
   exit 1
 fi
 
-/bin/rm -rf "$OLD_TMP" "$STAGE_DIR" || true
+/bin/rm -rf "$OLD_TMP" || true
 
-/usr/bin/open "$TARGET_APP"
+if ! /usr/bin/open "$TARGET_APP"; then
+  rc=$?
+  echo "[updater] relaunch failed rc=$rc"
+  /bin/mkdir -p "${HOME}/Library/Logs" 2>/dev/null || true
+  /bin/cp "$LOG_FILE" "${HOME}/Library/Logs/hark-updater.log" 2>/dev/null || true
+  exit "$rc"
+fi
+/bin/rm -rf "$STAGE_DIR" || true
 `
 
 // spawnDetachedApplyHelper writes and launches the detached apply.sh script
