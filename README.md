@@ -12,6 +12,16 @@ you and your agent can drive, from the desktop window or the CLI.
 - **Core**: one Go package tree (`internal/core`) behind both, so ⌘↵ and
   `hark run` behave identically.
 
+## Screenshots
+
+<p align="center">
+  <img src="docs/screenshots/request.png" width="840" alt="Hark request and response inspector with placeholder pills and per-phase timings">
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/workspace.png" width="840" alt="Hark workspace overview and activity pulse">
+</p>
+
 ## Desktop
 
 ```sh
