@@ -9,7 +9,11 @@ import (
 	"strings"
 )
 
-// buildVersion is stamped at release time via -ldflags "-X main.buildVersion=X.Y.Z".
+// buildVersion is stamped in production Taskfile builds via
+// -ldflags "-X main.buildVersion={{.VERSION}}". When left at "dev" (e.g.
+// macOS bundles stamped via build/stamp-version.mjs without VERSION in
+// ldflags), resolveAppVersion falls back to CFBundleShortVersionString in
+// the enclosing .app's Info.plist.
 var buildVersion = "dev"
 
 func resolveAppVersion() string {
