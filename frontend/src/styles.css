@@ -156,6 +156,7 @@
   --color-sky-soft: var(--sky-soft);
   --color-tick-track: var(--tick-track);
   --font-sans: "Space Grotesk", "Plus Jakarta Sans Variable", "PingFang SC", "Hiragino Sans GB", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-kbd: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, sans-serif;
   --font-mono: "Geist Mono Variable", ui-monospace, SFMono-Regular, "SF Mono", Menlo, monospace;
 }
 
@@ -265,6 +266,12 @@ a:focus-visible {
 .mono {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
+}
+
+kbd,
+.kbd-font {
+  font-family: var(--font-kbd);
+  letter-spacing: 0.04em;
 }
 
 .tabular {

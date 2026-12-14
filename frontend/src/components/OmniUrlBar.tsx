@@ -352,9 +352,9 @@ export function OmniUrlBar() {
               className="motion flex h-[36px] w-full items-center justify-center gap-1.5 rounded-md bg-accent px-2.5 text-[12px] font-semibold text-white hover:bg-accent-hover"
             >
               <span>Send</span>
-              <span className="mono rounded bg-white/15 px-1 py-[1px] text-[10px] font-medium text-white/90">
+              <kbd className="kbd-font inline-flex items-center rounded bg-white/15 px-1 py-[1px] text-[10px] font-medium leading-none text-white/90">
                 ⌘↵
-              </span>
+              </kbd>
             </button>
           )}
         </div>

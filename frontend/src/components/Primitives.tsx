@@ -36,7 +36,7 @@ export function Kbd({ children, className }: { children: ReactNode; className?: 
   return (
     <kbd
       className={cx(
-        "mono inline-flex min-h-[17px] min-w-[17px] items-center justify-center rounded border border-line-strong bg-subtle px-1 py-[1px] text-[10px] font-medium leading-none text-ink2",
+        "kbd-font inline-flex min-h-[17px] min-w-[17px] items-center justify-center rounded border border-line-strong bg-subtle px-1 py-[1px] text-[10px] font-medium leading-none text-ink2",
         className,
       )}
     >
