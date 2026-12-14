@@ -1,7 +1,7 @@
 import { create } from "zustand";
-import { api, onEvent } from "./lib/bridge";
+import { api, onEvent, onStreamEvent } from "./lib/bridge";
 import { emptyApi } from "./lib/types";
-import type { Api, Bootstrap, ListItem, Log, RequestSnapshot, RunView, VarItem } from "./lib/types";
+import type { Api, Bootstrap, ListItem, Log, Protocol, RequestSnapshot, RunView, StreamEvent, VarItem } from "./lib/types";
 
 export type SidebarTab = "endpoints" | "activity";
 export type ComposerTab = "params" | "headers" | "body" | "auth";
@@ -85,8 +85,14 @@ interface State {
   varFocus: string | null;
   curlModalOpen: boolean;
   curlExportOpen: boolean;
+  httpModalOpen: boolean;
   confirmDeleteId: string | null;
   toast: ToastItem | null;
+
+  streamSessionId: string | null;
+  streamProtocol: Protocol | null;
+  streamActive: boolean;
+  streamEvents: StreamEvent[];
 
   boot: () => Promise<void>;
   reloadWorkspace: () => Promise<void>;
@@ -115,6 +121,12 @@ interface State {
   markSeen: (id: string) => void;
   copyCurl: (resolve: boolean, id?: string) => Promise<void>;
   importCurl: (raw: string) => Promise<boolean>;
+  importHttpCollection: (raw: string, module?: string) => Promise<number>;
+  exportHttpCollection: (prefix?: string) => Promise<string>;
+  startStream: () => Promise<void>;
+  sendStreamMessage: (payload: string) => Promise<boolean>;
+  stopStream: () => Promise<void>;
+  clearStreamEvents: () => void;
   switchWorkspace: (path?: string) => Promise<void>;
   pruneHistory: (keep?: number) => Promise<void>;
   copyGuide: () => Promise<void>;
@@ -141,6 +153,15 @@ const cacheRun = (cache: Record<string, RunView>, view: RunView): Record<string,
 };
 let historySyncTimer: number | null = null;
 let ratioPersistTimer: number | null = null;
+
+export const resolveEditorProtocol = (doc?: Pick<Api, "protocol" | "url"> | null): Protocol => {
+  const p = doc?.protocol;
+  if (p === "sse" || p === "ws" || p === "grpc") return p;
+  const u = (doc?.url ?? "").trim().toLowerCase();
+  if (u.startsWith("ws://") || u.startsWith("wss://")) return "ws";
+  if (u.startsWith("grpc://") || u.startsWith("grpcs://")) return "grpc";
+  return "http";
+};
 
 const apiFromLog = (log: Log, reqOverride?: RequestSnapshot): Api => {
   const snap = reqOverride ?? log.request_snapshot;
@@ -229,8 +250,14 @@ export const useStore = create<State>((set, get) => ({
   varFocus: null,
   curlModalOpen: false,
   curlExportOpen: false,
+  httpModalOpen: false,
   confirmDeleteId: null,
   toast: null,
+
+  streamSessionId: null,
+  streamProtocol: null,
+  streamActive: false,
+  streamEvents: [],
 
   boot: async () => {
     try {
@@ -266,6 +293,17 @@ export const useStore = create<State>((set, get) => ({
 
       onEvent("env:changed", () => {
         void get().refreshVars();
+      });
+
+      onStreamEvent((evt) => {
+        const cur = get();
+        if (cur.streamSessionId && evt.session_id !== cur.streamSessionId) return;
+        const nextEvents = [...cur.streamEvents, evt].slice(-500);
+        const ended = evt.kind === "closed" || evt.kind === "error";
+        set({
+          streamEvents: nextEvents,
+          streamActive: ended ? false : cur.streamActive,
+        });
       });
 
       onEvent("workspace:changed", () => {
@@ -464,7 +502,17 @@ export const useStore = create<State>((set, get) => ({
 
   sendRequest: async () => {
     const editor = get().editor;
-    if (!editor || get().running) return;
+    if (!editor) return;
+    const proto = resolveEditorProtocol(editor);
+    if (proto !== "http") {
+      if (get().streamActive) {
+        await get().stopStream();
+      } else {
+        await get().startStream();
+      }
+      return;
+    }
+    if (get().running) return;
     const seq = ++runSeq;
     set({ running: true, runStartedAt: Date.now(), snapshot: null });
     try {
@@ -491,8 +539,76 @@ export const useStore = create<State>((set, get) => ({
   },
 
   cancelRequest: async () => {
+    if (get().streamActive) {
+      await get().stopStream();
+      return;
+    }
     await api.cancel();
     set({ running: false, runStartedAt: null });
+  },
+
+  startStream: async () => {
+    const editor = get().editor;
+    if (!editor) return;
+    const proto = resolveEditorProtocol(editor);
+    set({
+      streamEvents: [],
+      streamProtocol: proto === "http" ? "sse" : proto,
+      streamActive: true,
+      snapshot: null,
+    });
+    try {
+      const out = await api.startStream({ api: { ...editor, protocol: proto }, env: get().env, actor: "human" });
+      set({
+        streamSessionId: out.session_id,
+        streamProtocol: out.protocol,
+        streamActive: true,
+      });
+    } catch (err) {
+      set({ streamActive: false });
+      get().notify(String(err), "error");
+    }
+  },
+
+  sendStreamMessage: async (payload) => {
+    const sid = get().streamSessionId;
+    if (!sid || !get().streamActive) return false;
+    try {
+      await api.sendStreamMessage(sid, payload);
+      return true;
+    } catch (err) {
+      get().notify(String(err), "error");
+      return false;
+    }
+  },
+
+  stopStream: async () => {
+    const sid = get().streamSessionId ?? "";
+    await api.stopStream(sid);
+    set({ streamActive: false });
+  },
+
+  clearStreamEvents: () => set({ streamEvents: [] }),
+
+  importHttpCollection: async (raw, module = "imported") => {
+    try {
+      const out = await api.importHttp(raw, module);
+      const apis = await api.list();
+      set({ apis, lastSyncedAt: Date.now() });
+      const count = out.imported?.length ?? 0;
+      get().notify(`Imported ${count} request${count === 1 ? "" : "s"} from .http`, "success");
+      if (out.imported?.[0]) {
+        void get().selectApi(out.imported[0]);
+      }
+      return count;
+    } catch (err) {
+      get().notify(String(err), "error");
+      return 0;
+    }
+  },
+
+  exportHttpCollection: async (prefix = "") => {
+    return api.exportHttp(prefix);
   },
 
   switchEnv: async (name) => {

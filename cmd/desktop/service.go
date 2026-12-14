@@ -15,10 +15,12 @@ import (
 	"github.com/abcdlsj/hark/internal/core/curlx"
 	"github.com/abcdlsj/hark/internal/core/exec"
 	"github.com/abcdlsj/hark/internal/core/history"
+	"github.com/abcdlsj/hark/internal/core/httpx"
 	"github.com/abcdlsj/hark/internal/core/ipc"
 	"github.com/abcdlsj/hark/internal/core/model"
 	"github.com/abcdlsj/hark/internal/core/ops"
 	"github.com/abcdlsj/hark/internal/core/store"
+	"github.com/abcdlsj/hark/internal/core/stream"
 	"github.com/abcdlsj/hark/internal/core/workspace"
 	"github.com/abcdlsj/hark/internal/updater"
 	"github.com/wailsapp/wails/v3/pkg/application"
@@ -42,6 +44,10 @@ type AppService struct {
 	cancelMu sync.Mutex
 	cancel   context.CancelFunc
 	runID    uint64
+
+	streamMu     sync.Mutex
+	activeStream *stream.Session
+	streamSeq    uint64
 }
 
 // Bootstrap is everything the first paint needs.
@@ -101,6 +107,17 @@ type ParseOut struct {
 	Warnings []string  `json:"warnings,omitempty"`
 	Replaced []string  `json:"replaced,omitempty"`
 	NewToken string    `json:"new_token,omitempty"`
+}
+
+// ImportHTTPOut reports how many requests were imported from a .http document.
+type ImportHTTPOut struct {
+	Imported []string `json:"imported"`
+}
+
+// StreamStartOut identifies a newly opened SSE, WebSocket, or gRPC stream.
+type StreamStartOut struct {
+	SessionID string `json:"session_id"`
+	Protocol  string `json:"protocol"`
 }
 
 // Platform reports the OS so the header can draw the right window controls.
@@ -813,4 +830,122 @@ func recentsPath() (string, error) {
 		return "", err
 	}
 	return filepath.Join(dir, "recent.json"), nil
+}
+
+// ImportHTTP parses a plain-text .http / .rest document and saves each request
+// into the active workspace as Git-friendly YAML under collections/.
+func (s *AppService) ImportHTTP(content string, module string) (ImportHTTPOut, error) {
+	o := s.ops()
+	if o == nil {
+		return ImportHTTPOut{}, errors.New("workspace not ready")
+	}
+	apis, err := httpx.Parse(content, module)
+	if err != nil {
+		return ImportHTTPOut{}, err
+	}
+	var ids []string
+	for i := range apis {
+		res, err := o.Save(ops.SaveParams{
+			ID:      apis[i].ID,
+			API:     &apis[i],
+			AutoVar: false,
+		})
+		if err != nil {
+			return ImportHTTPOut{Imported: ids}, err
+		}
+		ids = append(ids, res.API.ID)
+	}
+	return ImportHTTPOut{Imported: ids}, nil
+}
+
+// ExportHTTP renders the workspace's saved requests (optionally filtered by
+// prefix) as a single Git-friendly .http plain-text collection.
+func (s *AppService) ExportHTTP(prefix string) (string, error) {
+	o := s.ops()
+	if o == nil {
+		return "", errors.New("workspace not ready")
+	}
+	items, err := o.List(prefix)
+	if err != nil {
+		return "", err
+	}
+	apis := make([]model.API, 0, len(items))
+	for _, it := range items {
+		a, err := o.Show(it.ID)
+		if err != nil {
+			continue
+		}
+		apis = append(apis, *a)
+	}
+	return httpx.Export(apis), nil
+}
+
+// StartStream opens a real-time SSE, WebSocket, or gRPC streaming session and
+// pushes live frames over the "stream:event" Wails event channel.
+func (s *AppService) StartStream(req RunRequest) (StreamStartOut, error) {
+	o := s.ops()
+	if o == nil {
+		return StreamStartOut{}, errors.New("workspace not ready")
+	}
+	resolver, err := o.Resolver(req.Env, nil)
+	if err != nil {
+		return StreamStartOut{}, err
+	}
+
+	s.streamMu.Lock()
+	if s.activeStream != nil {
+		s.activeStream.Close()
+		s.activeStream = nil
+	}
+	s.streamSeq++
+	sessID := fmt.Sprintf("stream-%d", s.streamSeq)
+	s.streamMu.Unlock()
+
+	sess, err := stream.Start(context.Background(), stream.Options{
+		SessionID: sessID,
+		API:       req.API,
+		Resolver:  resolver,
+		OnEvent: func(evt stream.Event) {
+			if s.app != nil {
+				s.app.Event.Emit("stream:event", evt)
+			}
+		},
+	})
+	if err != nil {
+		return StreamStartOut{}, err
+	}
+
+	s.streamMu.Lock()
+	s.activeStream = sess
+	s.streamMu.Unlock()
+
+	return StreamStartOut{SessionID: sessID, Protocol: sess.Protocol}, nil
+}
+
+// SendStreamMessage sends a text/JSON frame over the active WebSocket stream.
+func (s *AppService) SendStreamMessage(sessionID string, payload string) error {
+	s.streamMu.Lock()
+	sess := s.activeStream
+	s.streamMu.Unlock()
+	if sess == nil || (sessionID != "" && sess.ID != sessionID) {
+		return errors.New("no matching active stream session")
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+	return sess.Send(ctx, payload)
+}
+
+// StopStream closes the active streaming session cleanly.
+func (s *AppService) StopStream(sessionID string) {
+	s.streamMu.Lock()
+	sess := s.activeStream
+	if sess != nil && (sessionID == "" || sess.ID == sessionID) {
+		s.activeStream = nil
+	} else {
+		sess = nil
+	}
+	s.streamMu.Unlock()
+	if sess != nil {
+		sess.Close()
+	}
 }

@@ -7,7 +7,11 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/abcdlsj/hark/internal/core/httpx"
 	"github.com/abcdlsj/hark/internal/core/ipc"
+	"github.com/abcdlsj/hark/internal/core/model"
+	"github.com/abcdlsj/hark/internal/core/ops"
+	"github.com/abcdlsj/hark/internal/core/workspace"
 	"github.com/spf13/cobra"
 )
 
@@ -87,6 +91,77 @@ func saveCmd() *cobra.Command {
 	cmd.Flags().StringVar(&name, "name", "", "human title for the API")
 	cmd.Flags().BoolVar(&autoVar, "auto-var", true, "fold hard-coded environment URLs into {{placeholders}}")
 	cmd.Flags().StringVarP(&env, "env", "e", "", "environment used for auto-var")
+	return cmd
+}
+
+func importHTTPCmd() *cobra.Command {
+	var module string
+	cmd := &cobra.Command{
+		Use:   "import-http <file.http>",
+		Short: "Import a Git-friendly .http / .rest collection into collections/",
+		Args:  cobra.ExactArgs(1),
+		RunE: func(_ *cobra.Command, args []string) error {
+			raw, err := os.ReadFile(args[0])
+			if err != nil {
+				return err
+			}
+			apis, err := httpx.Parse(string(raw), module)
+			if err != nil {
+				return err
+			}
+			root, err := workspace.Resolve(flagWorkspace)
+			if err != nil {
+				return err
+			}
+			o, err := ops.New(root, nil, nil)
+			if err != nil {
+				return err
+			}
+			defer o.Close()
+			for i := range apis {
+				if _, err := o.Save(ops.SaveParams{ID: apis[i].ID, API: &apis[i]}); err != nil {
+					return err
+				}
+				fmt.Println(apis[i].ID)
+			}
+			return nil
+		},
+	}
+	cmd.Flags().StringVar(&module, "module", "imported", "default collection folder when requests have no explicit ID")
+	return cmd
+}
+
+func exportHTTPCmd() *cobra.Command {
+	var prefix string
+	cmd := &cobra.Command{
+		Use:   "export-http",
+		Short: "Export saved APIs as a Git-friendly .http plain-text document",
+		Args:  cobra.NoArgs,
+		RunE: func(_ *cobra.Command, _ []string) error {
+			root, err := workspace.Resolve(flagWorkspace)
+			if err != nil {
+				return err
+			}
+			o, err := ops.New(root, nil, nil)
+			if err != nil {
+				return err
+			}
+			defer o.Close()
+			items, err := o.List(prefix)
+			if err != nil {
+				return err
+			}
+			apis := make([]model.API, 0, len(items))
+			for _, it := range items {
+				if a, err := o.Show(it.ID); err == nil {
+					apis = append(apis, *a)
+				}
+			}
+			fmt.Print(httpx.Export(apis))
+			return nil
+		},
+	}
+	cmd.Flags().StringVar(&prefix, "prefix", "", "only export APIs under this collection prefix")
 	return cmd
 }
 

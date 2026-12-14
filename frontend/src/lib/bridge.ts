@@ -4,12 +4,16 @@ import { AppService } from "../../bindings/github.com/abcdlsj/hark/cmd/desktop";
 import type {
   Api,
   Bootstrap,
+  ImportHTTPOut,
+  ListItem,
   Log,
   ParseOut,
   RequestSnapshot,
   RunRequest,
   RunView,
   SaveOut,
+  StreamEvent,
+  StreamStartOut,
   UpdateHandoffPayload,
   UpdateStatus,
   VarItem,
@@ -18,7 +22,7 @@ import type {
 export const api = {
   bootstrap: () => AppService.Bootstrap() as Promise<Bootstrap>,
   reload: () => AppService.Reload() as Promise<Bootstrap>,
-  list: (prefix = "") => AppService.ListAPIs(prefix),
+  list: (prefix = "") => AppService.ListAPIs(prefix) as Promise<ListItem[]>,
   get: (id: string) => AppService.GetAPI(id) as Promise<Api>,
   save: (doc: Api, autoVar = true) => AppService.SaveAPI(doc as never, autoVar) as Promise<SaveOut>,
   remove: (id: string) => AppService.DeleteAPI(id),
@@ -26,6 +30,13 @@ export const api = {
   cancel: () => AppService.CancelRun(),
   exportCurl: (doc: Api, resolve: boolean) => AppService.ExportCurlFor(doc as never, resolve),
   parseCurl: (cmd: string) => AppService.ParseCurl(cmd) as Promise<ParseOut>,
+  importHttp: (content: string, module = "imported") =>
+    AppService.ImportHTTP(content, module) as Promise<ImportHTTPOut>,
+  exportHttp: (prefix = "") => AppService.ExportHTTP(prefix),
+  startStream: (req: RunRequest) => AppService.StartStream(req as never) as Promise<StreamStartOut>,
+  sendStreamMessage: (sessionId: string, payload: string) =>
+    AppService.SendStreamMessage(sessionId, payload),
+  stopStream: (sessionId = "") => AppService.StopStream(sessionId),
   setEnv: (name: string) => AppService.SetEnv(name),
   vars: (env = "") => AppService.Vars(env) as Promise<VarItem[]>,
   setVar: (scope: string, key: string, value: string, secret: boolean) =>
@@ -75,6 +86,15 @@ export const onUpdateStatus = (cb: (status: UpdateStatus) => void): (() => void)
     const data = Array.isArray(event.data) ? event.data[0] : event.data;
     if (data && typeof data === "object") {
       cb(data as UpdateStatus);
+    }
+  });
+};
+
+export const onStreamEvent = (cb: (evt: StreamEvent) => void): (() => void) => {
+  return Events.On("stream:event", (event: { data: unknown }) => {
+    const data = Array.isArray(event.data) ? event.data[0] : event.data;
+    if (data && typeof data === "object") {
+      cb(data as StreamEvent);
     }
   });
 };

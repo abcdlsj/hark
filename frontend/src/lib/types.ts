@@ -24,9 +24,12 @@ export interface Meta {
   updated_at?: string;
 }
 
+export type Protocol = "http" | "sse" | "ws" | "grpc";
+
 export interface Api {
   id: string;
   name: string;
+  protocol?: Protocol | "";
   method: string;
   url: string;
   headers?: KV[];
@@ -39,11 +42,33 @@ export interface Api {
 export interface ListItem {
   id: string;
   name: string;
+  protocol?: Protocol | "";
   method: string;
   url: string;
   last_status: number;
   updated_by: string;
   updated_at: string;
+}
+
+export interface StreamEvent {
+  session_id: string;
+  seq: number;
+  kind: "connected" | "event" | "recv" | "sent" | "closed" | "error";
+  event_type?: string;
+  event_id?: string;
+  data: string;
+  size: number;
+  elapsed_ms: number;
+  timestamp: string;
+}
+
+export interface ImportHTTPOut {
+  imported: string[];
+}
+
+export interface StreamStartOut {
+  session_id: string;
+  protocol: Protocol;
 }
 
 export interface VarItem {

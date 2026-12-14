@@ -11,6 +11,7 @@ import { Create as $Create } from "@wailsio/runtime";
 export class ListItem {
     "id": string;
     "name": string;
+    "protocol"?: string;
     "method": string;
     "url": string;
     "last_status": number;

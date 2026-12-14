@@ -3,8 +3,9 @@ import { useEffect, useMemo, useState, type KeyboardEvent } from "react";
 import { useShallow } from "zustand/react/shallow";
 import { contentType, prettyBody, relativeTime, responseTimestamp, splitBytes, splitDuration } from "../lib/format";
 import type { RunView, Timings } from "../lib/types";
-import { useStore } from "../store";
+import { resolveEditorProtocol, useStore } from "../store";
 import { CodeBlockEditor } from "./CodeBlockEditor";
+import { StreamInspector } from "./StreamInspector";
 import {
   ActorTag,
   type BarSegment,
@@ -39,6 +40,7 @@ const PHASES: PhaseSpec[] = [
 
 export function ResponseInspector() {
   const {
+    editor,
     run,
     snapshot,
     running,
@@ -50,6 +52,7 @@ export function ResponseInspector() {
     notify,
   } = useStore(
     useShallow((s) => ({
+      editor: s.editor,
       run: s.run,
       snapshot: s.snapshot,
       running: s.running,
@@ -63,6 +66,7 @@ export function ResponseInspector() {
   );
   const [copied, setCopied] = useState(false);
   const [now, setNow] = useState(() => Date.now());
+  const activeProto = resolveEditorProtocol(editor);
 
   const view: RunView | null = useMemo(() => {
     if (snapshot) {
@@ -130,6 +134,14 @@ export function ResponseInspector() {
       notify(String(err), "error");
     }
   };
+
+  if (!snapshot && activeProto !== "http") {
+    return (
+      <section className="flex min-h-0 flex-1 flex-col overflow-hidden bg-canvas">
+        <StreamInspector />
+      </section>
+    );
+  }
 
   if (running) {
     return (

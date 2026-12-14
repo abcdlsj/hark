@@ -230,11 +230,26 @@ export function Navigator() {
                                   : "text-ink2 hover:bg-subtle/70 hover:text-ink",
                               )}
                             >
-                              <MethodBadge
-                                method={item.method}
-                                short
-                                className="w-[34px] shrink-0 text-left text-[10px]"
-                              />
+                              {item.protocol === "sse" || item.protocol === "ws" || item.protocol === "grpc" ? (
+                                <span
+                                  className={cx(
+                                    "mono w-[34px] shrink-0 text-left text-[10px] font-bold uppercase",
+                                    item.protocol === "ws"
+                                      ? "text-emerald"
+                                      : item.protocol === "grpc"
+                                        ? "text-violet"
+                                        : "text-amber",
+                                  )}
+                                >
+                                  {item.protocol === "grpc" ? "gRPC" : item.protocol.toUpperCase()}
+                                </span>
+                              ) : (
+                                <MethodBadge
+                                  method={item.method}
+                                  short
+                                  className="w-[34px] shrink-0 text-left text-[10px]"
+                                />
+                              )}
                               <span
                                 className={cx(
                                   "min-w-0 flex-1 truncate text-[12px]",

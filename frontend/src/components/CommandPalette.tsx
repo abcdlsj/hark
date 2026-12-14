@@ -110,6 +110,13 @@ export function CommandPalette() {
         },
       },
       {
+        id: "http-collection",
+        label: "Import / Export plain-text .http collection…",
+        run: () => {
+          set({ paletteOpen: false, httpModalOpen: true });
+        },
+      },
+      {
         id: "vars",
         label: "Manage variables & OS keychain…",
         run: () => {

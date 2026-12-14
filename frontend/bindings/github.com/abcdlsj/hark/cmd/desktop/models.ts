@@ -91,6 +91,34 @@ export class Bootstrap {
 }
 
 /**
+ * ImportHTTPOut reports how many requests were imported from a .http document.
+ */
+export class ImportHTTPOut {
+    "imported": string[];
+
+    /** Creates a new ImportHTTPOut instance. */
+    constructor($$source: Partial<ImportHTTPOut> = {}) {
+        if (!("imported" in $$source)) {
+            this["imported"] = [];
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new ImportHTTPOut instance from a string or object.
+     */
+    static createFrom($$source: any = {}): ImportHTTPOut {
+        const $$createField0_0 = $$createType0;
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        if ("imported" in $$parsedSource) {
+            $$parsedSource["imported"] = $$createField0_0($$parsedSource["imported"]);
+        }
+        return new ImportHTTPOut($$parsedSource as Partial<ImportHTTPOut>);
+    }
+}
+
+/**
  * ParseOut is a cURL import, ready for the editor.
  */
 export class ParseOut {
@@ -290,6 +318,34 @@ export class SaveOut {
             $$parsedSource["replaced"] = $$createField1_0($$parsedSource["replaced"]);
         }
         return new SaveOut($$parsedSource as Partial<SaveOut>);
+    }
+}
+
+/**
+ * StreamStartOut identifies a newly opened SSE, WebSocket, or gRPC stream.
+ */
+export class StreamStartOut {
+    "session_id": string;
+    "protocol": string;
+
+    /** Creates a new StreamStartOut instance. */
+    constructor($$source: Partial<StreamStartOut> = {}) {
+        if (!("session_id" in $$source)) {
+            this["session_id"] = "";
+        }
+        if (!("protocol" in $$source)) {
+            this["protocol"] = "";
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new StreamStartOut instance from a string or object.
+     */
+    static createFrom($$source: any = {}): StreamStartOut {
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        return new StreamStartOut($$parsedSource as Partial<StreamStartOut>);
     }
 }
 

@@ -66,25 +66,69 @@ type Meta struct {
 	UpdatedAt string `yaml:"updated_at,omitempty" json:"updated_at,omitempty"`
 }
 
+// Protocol types. Empty means standard HTTP/HTTPS request-response.
+const (
+	ProtocolHTTP = "http"
+	ProtocolSSE  = "sse"
+	ProtocolWS   = "ws"
+	ProtocolGRPC = "grpc"
+)
+
 // API is one saved request.
 type API struct {
 	// ID is derived from the file path and is not stored in the YAML.
-	ID      string `yaml:"-" json:"id"`
-	Name    string `yaml:"name" json:"name"`
-	Method  string `yaml:"method" json:"method"`
-	URL     string `yaml:"url" json:"url"`
-	Headers []KV   `yaml:"headers,omitempty" json:"headers,omitempty"`
-	Query   []KV   `yaml:"query,omitempty" json:"query,omitempty"`
-	Body    Body   `yaml:"body,omitempty" json:"body"`
-	Auth    Auth   `yaml:"auth,omitempty" json:"auth"`
-	Meta    Meta   `yaml:"meta,omitempty" json:"meta"`
+	ID       string `yaml:"-" json:"id"`
+	Name     string `yaml:"name" json:"name"`
+	Protocol string `yaml:"protocol,omitempty" json:"protocol,omitempty"`
+	Method   string `yaml:"method" json:"method"`
+	URL      string `yaml:"url" json:"url"`
+	Headers  []KV   `yaml:"headers,omitempty" json:"headers,omitempty"`
+	Query    []KV   `yaml:"query,omitempty" json:"query,omitempty"`
+	Body     Body   `yaml:"body,omitempty" json:"body"`
+	Auth     Auth   `yaml:"auth,omitempty" json:"auth"`
+	Meta     Meta   `yaml:"meta,omitempty" json:"meta"`
+}
+
+// EffectiveProtocol returns the normalized protocol (http, sse, ws, or grpc).
+func (a *API) EffectiveProtocol() string {
+	switch strings.ToLower(strings.TrimSpace(a.Protocol)) {
+	case ProtocolSSE:
+		return ProtocolSSE
+	case ProtocolWS, "websocket":
+		return ProtocolWS
+	case ProtocolGRPC:
+		return ProtocolGRPC
+	default:
+		u := strings.ToLower(strings.TrimSpace(a.URL))
+		if strings.HasPrefix(u, "ws://") || strings.HasPrefix(u, "wss://") {
+			return ProtocolWS
+		}
+		if strings.HasPrefix(u, "grpc://") || strings.HasPrefix(u, "grpcs://") {
+			return ProtocolGRPC
+		}
+		return ProtocolHTTP
+	}
 }
 
 // Normalize fills defaults so every consumer sees the same shape.
 func (a *API) Normalize() {
+	switch strings.ToLower(strings.TrimSpace(a.Protocol)) {
+	case ProtocolSSE:
+		a.Protocol = ProtocolSSE
+	case ProtocolWS, "websocket":
+		a.Protocol = ProtocolWS
+	case ProtocolGRPC:
+		a.Protocol = ProtocolGRPC
+	case "", ProtocolHTTP:
+		a.Protocol = ""
+	}
 	a.Method = strings.ToUpper(strings.TrimSpace(a.Method))
 	if a.Method == "" {
-		a.Method = "GET"
+		if a.Protocol == ProtocolGRPC {
+			a.Method = "POST"
+		} else {
+			a.Method = "GET"
+		}
 	}
 	if a.Body.Type == "" {
 		a.Body.Type = BodyNone

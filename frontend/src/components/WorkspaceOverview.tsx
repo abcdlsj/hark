@@ -82,6 +82,9 @@ export function WorkspaceOverview() {
           </div>
 
           <div className="flex shrink-0 items-center gap-2">
+            <Button variant="secondary" size="md" onClick={() => set({ httpModalOpen: true })}>
+              <span>.http</span>
+            </Button>
             <Button variant="secondary" size="md" onClick={() => set({ curlModalOpen: true })}>
               <ArrowDownToLine className="h-3.5 w-3.5 text-ink3" strokeWidth={2} />
               <span>Import cURL</span>

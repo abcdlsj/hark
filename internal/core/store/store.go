@@ -52,7 +52,47 @@ func Open(root string) (*Store, error) {
 			return nil, err
 		}
 	}
+	_ = ensureGitignore(root)
 	return s, nil
+}
+
+// ensureGitignore keeps SQLite history files out of Git status when a workspace
+// is tracked in version control.
+func ensureGitignore(root string) error {
+	p := filepath.Join(root, ".gitignore")
+	var existing string
+	if b, err := os.ReadFile(p); err == nil {
+		existing = string(b)
+	}
+	needed := []string{"history.db", "history.db-wal", "history.db-shm"}
+	var missing []string
+	for _, entry := range needed {
+		found := false
+		for _, line := range strings.Split(existing, "\n") {
+			if strings.TrimSpace(line) == entry {
+				found = true
+				break
+			}
+		}
+		if !found {
+			missing = append(missing, entry)
+		}
+	}
+	if len(missing) == 0 {
+		return nil
+	}
+	var buf bytes.Buffer
+	buf.WriteString(existing)
+	if existing != "" && !strings.HasSuffix(existing, "\n") {
+		buf.WriteByte('\n')
+	}
+	if existing == "" {
+		buf.WriteString("# Hark local runtime state (collections/*.yaml and envs.yaml stay Git-friendly)\n")
+	}
+	for _, m := range missing {
+		buf.WriteString(m + "\n")
+	}
+	return os.WriteFile(p, buf.Bytes(), 0o644)
 }
 
 // Root is the workspace directory.

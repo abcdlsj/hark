@@ -4,6 +4,7 @@ import { CommandPalette } from "./components/CommandPalette";
 import { ConfirmDeleteModal } from "./components/ConfirmDeleteModal";
 import { CurlExportModal } from "./components/CurlExportModal";
 import { CurlImportModal } from "./components/CurlImportModal";
+import { HttpCollectionModal } from "./components/HttpCollectionModal";
 import { Navigator } from "./components/Navigator";
 import { cx, TooltipProvider } from "./components/Primitives";
 import { RequestWorkbench } from "./components/RequestWorkbench";
@@ -255,6 +256,7 @@ export function App() {
         <VariablesModal />
         <CurlImportModal />
         <CurlExportModal />
+        <HttpCollectionModal />
         <ConfirmDeleteModal />
         <ToastHost />
       </div>

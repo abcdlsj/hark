@@ -121,6 +121,7 @@ func (o *Ops) Resolver(env string, overrides map[string]string) (*vars.Resolver,
 type ListItem struct {
 	ID         string `json:"id"`
 	Name       string `json:"name"`
+	Protocol   string `json:"protocol,omitempty"`
 	Method     string `json:"method"`
 	URL        string `json:"url"`
 	LastStatus int    `json:"last_status"`
@@ -147,6 +148,7 @@ func (o *Ops) List(prefix string) ([]ListItem, error) {
 		out = append(out, ListItem{
 			ID:         a.ID,
 			Name:       a.Name,
+			Protocol:   a.Protocol,
 			Method:     a.Method,
 			URL:        a.URL,
 			LastStatus: statuses[a.ID],

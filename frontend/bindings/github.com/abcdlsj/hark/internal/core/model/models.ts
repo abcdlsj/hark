@@ -14,6 +14,7 @@ export class API {
      */
     "id": string;
     "name": string;
+    "protocol"?: string;
     "method": string;
     "url": string;
     "headers"?: KV[];
@@ -53,26 +54,26 @@ export class API {
      * Creates a new API instance from a string or object.
      */
     static createFrom($$source: any = {}): API {
-        const $$createField4_0 = $$createType1;
         const $$createField5_0 = $$createType1;
-        const $$createField6_0 = $$createType2;
-        const $$createField7_0 = $$createType3;
-        const $$createField8_0 = $$createType4;
+        const $$createField6_0 = $$createType1;
+        const $$createField7_0 = $$createType2;
+        const $$createField8_0 = $$createType3;
+        const $$createField9_0 = $$createType4;
         let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
         if ("headers" in $$parsedSource) {
-            $$parsedSource["headers"] = $$createField4_0($$parsedSource["headers"]);
+            $$parsedSource["headers"] = $$createField5_0($$parsedSource["headers"]);
         }
         if ("query" in $$parsedSource) {
-            $$parsedSource["query"] = $$createField5_0($$parsedSource["query"]);
+            $$parsedSource["query"] = $$createField6_0($$parsedSource["query"]);
         }
         if ("body" in $$parsedSource) {
-            $$parsedSource["body"] = $$createField6_0($$parsedSource["body"]);
+            $$parsedSource["body"] = $$createField7_0($$parsedSource["body"]);
         }
         if ("auth" in $$parsedSource) {
-            $$parsedSource["auth"] = $$createField7_0($$parsedSource["auth"]);
+            $$parsedSource["auth"] = $$createField8_0($$parsedSource["auth"]);
         }
         if ("meta" in $$parsedSource) {
-            $$parsedSource["meta"] = $$createField8_0($$parsedSource["meta"]);
+            $$parsedSource["meta"] = $$createField9_0($$parsedSource["meta"]);
         }
         return new API($$parsedSource as Partial<API>);
     }

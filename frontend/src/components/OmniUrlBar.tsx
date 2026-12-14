@@ -7,11 +7,17 @@ import { Check, ChevronDown, KeyRound, Square } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useShallow } from "zustand/react/shallow";
 import { methodMeta } from "../lib/format";
-import type { VarItem } from "../lib/types";
-import { useStore } from "../store";
+import type { Protocol, VarItem } from "../lib/types";
+import { resolveEditorProtocol, useStore } from "../store";
 import { cx } from "./Primitives";
 
 const METHODS = ["GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS"];
+const PROTOCOLS: { id: Protocol; label: string; colorClass: string; placeholder: string }[] = [
+  { id: "http", label: "HTTP", colorClass: "text-ink2", placeholder: "{{base_url}}/v1/orders/refund" },
+  { id: "sse", label: "SSE", colorClass: "text-amber", placeholder: "{{base_url}}/v1/events/stream" },
+  { id: "ws", label: "WS", colorClass: "text-emerald", placeholder: "wss://echo.websocket.events" },
+  { id: "grpc", label: "gRPC", colorClass: "text-violet", placeholder: "grpc://localhost:50051/pkg.Service/Method" },
+];
 
 class PillWidget extends WidgetType {
   constructor(
@@ -110,19 +116,24 @@ const urlBarTheme = EditorView.theme({
 });
 
 export function OmniUrlBar() {
-  const { url, method, env, vars, running, sendRequest, cancelRequest, patchEditor, openVars } = useStore(
+  const { url, method, protocol, env, vars, running, streamActive, sendRequest, cancelRequest, patchEditor, openVars } = useStore(
     useShallow((s) => ({
       url: s.editor?.url ?? "",
       method: s.editor?.method ?? "GET",
+      protocol: resolveEditorProtocol(s.editor),
       env: s.env,
       vars: s.vars,
       running: s.running,
+      streamActive: s.streamActive,
       sendRequest: s.sendRequest,
       cancelRequest: s.cancelRequest,
       patchEditor: s.patchEditor,
       openVars: s.openVars,
     })),
   );
+  const protoMeta = PROTOCOLS.find((p) => p.id === protocol) ?? PROTOCOLS[0];
+  const isStreamProto = protocol !== "http";
+  const isBusy = isStreamProto ? streamActive : running;
   const host = useRef<HTMLDivElement>(null);
   const view = useRef<EditorView | null>(null);
   const wrapCompartment = useRef(new Compartment());
@@ -269,42 +280,85 @@ export function OmniUrlBar() {
                 : "h-[36px] border-line-strong bg-subtle/50 hover:border-ink3/50",
             )}
           >
-            {/* Intrinsic-width Method selector — tight hug for GET/PUT/POST, grows cleanly for OPTIONS */}
+            {/* Protocol selector (HTTP / SSE / WS / gRPC) */}
             <div className="flex shrink-0 items-start border-r border-line bg-chrome">
               <DropdownMenu.Root>
                 <DropdownMenu.Trigger asChild>
                   <button
                     type="button"
-                    className="motion flex h-[34px] min-w-[64px] shrink-0 items-center justify-between gap-1.5 px-2.5 hover:bg-subtle"
+                    title="Switch protocol (HTTP / SSE / WebSocket / gRPC)"
+                    className="motion flex h-[34px] shrink-0 items-center gap-1 px-2 hover:bg-subtle"
                   >
-                    <span className={cx("mono text-[11.5px] font-bold tracking-[0.02em]", mMeta.textClass)}>
-                      {mMeta.label}
+                    <span className={cx("mono text-[10.5px] font-bold tracking-[0.03em]", protoMeta.colorClass)}>
+                      {protoMeta.label}
                     </span>
-                    <ChevronDown className="h-3 w-3 shrink-0 text-ink3" strokeWidth={2} />
+                    <ChevronDown className="h-2.5 w-2.5 shrink-0 text-ink3" strokeWidth={2} />
                   </button>
                 </DropdownMenu.Trigger>
                 <DropdownMenu.Portal>
                   <DropdownMenu.Content align="start" sideOffset={6} className="popover-surface floating-pop z-50 min-w-[126px] rounded-lg p-1">
-                    {METHODS.map((item) => {
-                      const itemMeta = methodMeta(item);
-                      return (
-                        <DropdownMenu.Item
-                          key={item}
-                          onSelect={() => patchEditor((doc) => ({ ...doc, method: item }))}
-                          className={cx(
-                            "motion mono flex cursor-default items-center justify-between rounded-md px-2.5 py-1.5 text-[11.5px] font-semibold outline-none data-[highlighted]:bg-subtle",
-                            itemMeta.textClass,
-                          )}
-                        >
-                          <span>{item}</span>
-                          {item === method && <Check className="h-3.5 w-3.5" strokeWidth={2.2} />}
-                        </DropdownMenu.Item>
-                      );
-                    })}
+                    {PROTOCOLS.map((p) => (
+                      <DropdownMenu.Item
+                        key={p.id}
+                        onSelect={() =>
+                          patchEditor((doc) => ({
+                            ...doc,
+                            protocol: p.id === "http" ? "" : p.id,
+                            method: p.id === "grpc" ? "POST" : doc.method || "GET",
+                          }))
+                        }
+                        className={cx(
+                          "motion mono flex cursor-default items-center justify-between rounded-md px-2.5 py-1.5 text-[11.5px] font-semibold outline-none data-[highlighted]:bg-subtle",
+                          p.colorClass,
+                        )}
+                      >
+                        <span>{p.label}</span>
+                        {p.id === protocol && <Check className="h-3.5 w-3.5" strokeWidth={2.2} />}
+                      </DropdownMenu.Item>
+                    ))}
                   </DropdownMenu.Content>
                 </DropdownMenu.Portal>
               </DropdownMenu.Root>
             </div>
+
+            {/* Intrinsic-width Method selector (shown for HTTP and SSE) */}
+            {(protocol === "http" || protocol === "sse") && (
+              <div className="flex shrink-0 items-start border-r border-line bg-chrome">
+                <DropdownMenu.Root>
+                  <DropdownMenu.Trigger asChild>
+                    <button
+                      type="button"
+                      className="motion flex h-[34px] min-w-[60px] shrink-0 items-center justify-between gap-1.5 px-2.5 hover:bg-subtle"
+                    >
+                      <span className={cx("mono text-[11.5px] font-bold tracking-[0.02em]", mMeta.textClass)}>
+                        {mMeta.label}
+                      </span>
+                      <ChevronDown className="h-3 w-3 shrink-0 text-ink3" strokeWidth={2} />
+                    </button>
+                  </DropdownMenu.Trigger>
+                  <DropdownMenu.Portal>
+                    <DropdownMenu.Content align="start" sideOffset={6} className="popover-surface floating-pop z-50 min-w-[126px] rounded-lg p-1">
+                      {METHODS.map((item) => {
+                        const itemMeta = methodMeta(item);
+                        return (
+                          <DropdownMenu.Item
+                            key={item}
+                            onSelect={() => patchEditor((doc) => ({ ...doc, method: item }))}
+                            className={cx(
+                              "motion mono flex cursor-default items-center justify-between rounded-md px-2.5 py-1.5 text-[11.5px] font-semibold outline-none data-[highlighted]:bg-subtle",
+                              itemMeta.textClass,
+                            )}
+                          >
+                            <span>{item}</span>
+                            {item === method && <Check className="h-3.5 w-3.5" strokeWidth={2.2} />}
+                          </DropdownMenu.Item>
+                        );
+                      })}
+                    </DropdownMenu.Content>
+                  </DropdownMenu.Portal>
+                </DropdownMenu.Root>
+              </div>
+            )}
 
             {/* URL input: single-line with overflow fade when blurred, full wrapped view when focused */}
             <div
@@ -319,7 +373,7 @@ export function OmniUrlBar() {
               <div ref={host} className="min-w-0 flex-1" />
               {!url && (
                 <span className="pointer-events-none absolute left-2.5 top-[7px] mono text-[12px] text-ink3">
-                  {"{{base_url}}/v1/orders/refund"}
+                  {protoMeta.placeholder}
                 </span>
               )}
               {!focused && overflowing && (
@@ -332,26 +386,26 @@ export function OmniUrlBar() {
           </div>
         </div>
 
-        {/* Fixed width so Send ⇄ Cancel never shifts the URL input */}
-        <div className="w-[88px] shrink-0">
-          {running ? (
+        {/* Fixed width so Send ⇄ Cancel / Connect ⇄ Stop never shifts the URL input */}
+        <div className="w-[96px] shrink-0">
+          {isBusy ? (
             <button
               type="button"
               onClick={() => void cancelRequest()}
-              title="Cancel request (Esc)"
+              title={isStreamProto ? "Disconnect stream (Esc)" : "Cancel request (Esc)"}
               className="motion flex h-[36px] w-full items-center justify-center gap-1.5 rounded-md border border-rose/35 bg-rose-soft px-2.5 text-[12px] font-semibold text-rose hover:border-rose/55"
             >
               <Square className="h-3 w-3 fill-current" />
-              <span>Cancel</span>
+              <span>{isStreamProto ? "Stop" : "Cancel"}</span>
             </button>
           ) : (
             <button
               type="button"
               onClick={() => void sendRequest()}
-              title="Send request (⌘↵)"
+              title="Run request (⌘↵)"
               className="motion flex h-[36px] w-full items-center justify-center gap-1.5 rounded-md bg-accent px-2.5 text-[12px] font-semibold text-white hover:bg-accent-hover"
             >
-              <span>Send</span>
+              <span>{protocol === "ws" ? "Connect" : isStreamProto ? "Stream" : "Send"}</span>
               <kbd className="kbd-font inline-flex items-center rounded bg-white/15 px-1 py-[1px] text-[10px] font-medium leading-none text-white/90">
                 ⌘↵
               </kbd>

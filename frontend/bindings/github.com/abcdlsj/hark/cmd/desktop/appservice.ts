@@ -96,6 +96,14 @@ export function ExportCurlFor(api: model$0.API, resolve: boolean): $CancellableP
 }
 
 /**
+ * ExportHTTP renders the workspace's saved requests (optionally filtered by
+ * prefix) as a single Git-friendly .http plain-text collection.
+ */
+export function ExportHTTP(prefix: string): $CancellablePromise<string> {
+    return $Call.ByID(64580664, prefix);
+}
+
+/**
  * ExportLogCurl renders a recorded history run as cURL (masked unless reveal is true).
  */
 export function ExportLogCurl(id: number, reveal: boolean): $CancellablePromise<string> {
@@ -137,11 +145,21 @@ export function History(limit: number): $CancellablePromise<history$0.Log[]> {
 }
 
 /**
+ * ImportHTTP parses a plain-text .http / .rest document and saves each request
+ * into the active workspace as Git-friendly YAML under collections/.
+ */
+export function ImportHTTP(content: string, $module: string): $CancellablePromise<$models.ImportHTTPOut> {
+    return $Call.ByID(3795558615, content, $module).then(($result: any) => {
+        return $$createType5($result);
+    });
+}
+
+/**
  * ListAPIs returns collection rows.
  */
 export function ListAPIs(prefix: string): $CancellablePromise<ops$0.ListItem[]> {
     return $Call.ByID(4086246419, prefix).then(($result: any) => {
-        return $$createType6($result);
+        return $$createType7($result);
     });
 }
 
@@ -151,7 +169,7 @@ export function ListAPIs(prefix: string): $CancellablePromise<ops$0.ListItem[]> 
  */
 export function ParseCurl(command: string): $CancellablePromise<$models.ParseOut> {
     return $Call.ByID(3636336387, command).then(($result: any) => {
-        return $$createType7($result);
+        return $$createType8($result);
     });
 }
 
@@ -183,7 +201,7 @@ export function PruneHistory(keep: number): $CancellablePromise<void> {
  */
 export function RecentWorkspaces(): $CancellablePromise<string[]> {
     return $Call.ByID(2522417635).then(($result: any) => {
-        return $$createType8($result);
+        return $$createType9($result);
     });
 }
 
@@ -202,7 +220,7 @@ export function Reload(): $CancellablePromise<$models.Bootstrap> {
  */
 export function RerunLog(id: number, env: string): $CancellablePromise<$models.RunView> {
     return $Call.ByID(3755276722, id, env).then(($result: any) => {
-        return $$createType9($result);
+        return $$createType10($result);
     });
 }
 
@@ -211,7 +229,7 @@ export function RerunLog(id: number, env: string): $CancellablePromise<$models.R
  */
 export function RevealLogRequest(id: number): $CancellablePromise<curlx$0.Request> {
     return $Call.ByID(685372512, id).then(($result: any) => {
-        return $$createType10($result);
+        return $$createType11($result);
     });
 }
 
@@ -220,7 +238,7 @@ export function RevealLogRequest(id: number): $CancellablePromise<curlx$0.Reques
  */
 export function Run(req: $models.RunRequest): $CancellablePromise<$models.RunView> {
     return $Call.ByID(332843755, req).then(($result: any) => {
-        return $$createType9($result);
+        return $$createType10($result);
     });
 }
 
@@ -229,7 +247,7 @@ export function Run(req: $models.RunRequest): $CancellablePromise<$models.RunVie
  */
 export function SaveAPI(api: model$0.API, autoVar: boolean): $CancellablePromise<$models.SaveOut> {
     return $Call.ByID(547845677, api, autoVar).then(($result: any) => {
-        return $$createType11($result);
+        return $$createType12($result);
     });
 }
 
@@ -238,8 +256,15 @@ export function SaveAPI(api: model$0.API, autoVar: boolean): $CancellablePromise
  */
 export function SaveLogAsAPI(logID: number, apiID: string, name: string, autoVar: boolean): $CancellablePromise<$models.SaveOut> {
     return $Call.ByID(3775277169, logID, apiID, name, autoVar).then(($result: any) => {
-        return $$createType11($result);
+        return $$createType12($result);
     });
+}
+
+/**
+ * SendStreamMessage sends a text/JSON frame over the active WebSocket stream.
+ */
+export function SendStreamMessage(sessionID: string, payload: string): $CancellablePromise<void> {
+    return $Call.ByID(942169647, sessionID, payload);
 }
 
 /**
@@ -257,11 +282,28 @@ export function SetVar(scope: string, key: string, value: string, secret: boolea
 }
 
 /**
+ * StartStream opens a real-time SSE, WebSocket, or gRPC streaming session and
+ * pushes live frames over the "stream:event" Wails event channel.
+ */
+export function StartStream(req: $models.RunRequest): $CancellablePromise<$models.StreamStartOut> {
+    return $Call.ByID(4231497930, req).then(($result: any) => {
+        return $$createType13($result);
+    });
+}
+
+/**
+ * StopStream closes the active streaming session cleanly.
+ */
+export function StopStream(sessionID: string): $CancellablePromise<void> {
+    return $Call.ByID(2353453322, sessionID);
+}
+
+/**
  * TakeUpdateHandoff returns and clears the one-shot startup handoff payload.
  */
 export function TakeUpdateHandoff(): $CancellablePromise<updater$0.HandoffPayload | null> {
     return $Call.ByID(3370659222).then(($result: any) => {
-        return $$createType13($result);
+        return $$createType15($result);
     });
 }
 
@@ -288,7 +330,7 @@ export function UseWorkspace(path: string): $CancellablePromise<$models.Bootstra
  */
 export function Vars(env: string): $CancellablePromise<ops$0.VarItem[]> {
     return $Call.ByID(2762333724, env).then(($result: any) => {
-        return $$createType15($result);
+        return $$createType17($result);
     });
 }
 
@@ -298,14 +340,16 @@ const $$createType1 = $models.Bootstrap.createFrom;
 const $$createType2 = model$0.API.createFrom;
 const $$createType3 = history$0.Log.createFrom;
 const $$createType4 = $Create.Array($$createType3);
-const $$createType5 = ops$0.ListItem.createFrom;
-const $$createType6 = $Create.Array($$createType5);
-const $$createType7 = $models.ParseOut.createFrom;
-const $$createType8 = $Create.Array($Create.Any);
-const $$createType9 = $models.RunView.createFrom;
-const $$createType10 = curlx$0.Request.createFrom;
-const $$createType11 = $models.SaveOut.createFrom;
-const $$createType12 = updater$0.HandoffPayload.createFrom;
-const $$createType13 = $Create.Nullable($$createType12);
-const $$createType14 = ops$0.VarItem.createFrom;
-const $$createType15 = $Create.Array($$createType14);
+const $$createType5 = $models.ImportHTTPOut.createFrom;
+const $$createType6 = ops$0.ListItem.createFrom;
+const $$createType7 = $Create.Array($$createType6);
+const $$createType8 = $models.ParseOut.createFrom;
+const $$createType9 = $Create.Array($Create.Any);
+const $$createType10 = $models.RunView.createFrom;
+const $$createType11 = curlx$0.Request.createFrom;
+const $$createType12 = $models.SaveOut.createFrom;
+const $$createType13 = $models.StreamStartOut.createFrom;
+const $$createType14 = updater$0.HandoffPayload.createFrom;
+const $$createType15 = $Create.Nullable($$createType14);
+const $$createType16 = ops$0.VarItem.createFrom;
+const $$createType17 = $Create.Array($$createType16);

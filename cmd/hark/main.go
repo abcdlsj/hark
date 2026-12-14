@@ -41,6 +41,8 @@ func main() {
 		showCmd(),
 		saveCmd(),
 		runCmd(),
+		importHTTPCmd(),
+		exportHTTPCmd(),
 		historyCmd(),
 		varCmd(),
 		envCmd(),
