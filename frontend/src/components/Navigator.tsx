@@ -122,7 +122,7 @@ export function Navigator() {
   return (
     <aside className="flex h-full w-[252px] shrink-0 flex-col border-r border-line bg-chrome">
       {/* Underline Tab Bar + New Button */}
-      <div className="flex h-[38px] shrink-0 items-center justify-between gap-2 border-b border-line px-2.5">
+      <div className="flex h-[44px] shrink-0 items-center justify-between gap-2 border-b border-line-subtle px-2.5">
         <UnderlineTabs
           compact
           value={sidebarTab}

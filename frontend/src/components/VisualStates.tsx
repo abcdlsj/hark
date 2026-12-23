@@ -131,19 +131,17 @@ export function InspectorLoadingState({
 /** Hoppscotch-inspired shortcuts table for the empty response inspector. */
 export function InspectorEmptyState() {
   const rows: { label: string; keys: string[] }[] = [
-    { label: "Send Request", keys: ["⌘", "↵"] },
-    { label: "Save Endpoint", keys: ["⌘", "S"] },
-    { label: "Command Palette", keys: ["⌘", "K"] },
-    { label: "Switch Environment", keys: ["⌘", "E"] },
-    { label: "Import cURL from Clipboard", keys: ["⌘", "V"] },
+    { label: "Send", keys: ["⌘", "↵"] },
+    { label: "Save", keys: ["⌘", "S"] },
+    { label: "Commands", keys: ["⌘", "K"] },
   ];
 
   return (
-    <div className="flex h-full flex-col items-center justify-center overflow-y-auto p-6">
-      <div className="grid grid-cols-[auto_auto] items-center gap-x-5 gap-y-2.5 text-base">
+    <div className="flex h-full flex-col items-center justify-center overflow-y-auto p-6 pb-24">
+      <div className="w-[200px] space-y-2.5">
         {rows.map((row) => (
-          <div key={row.label} className="contents">
-            <span className="text-right text-ink3">{row.label}</span>
+          <div key={row.label} className="flex items-center justify-between text-sm text-ink3">
+            <span>{row.label}</span>
             <span className="flex items-center gap-1">
               {row.keys.map((k) => (
                 <Kbd key={k}>{k}</Kbd>
@@ -159,7 +157,7 @@ export function InspectorEmptyState() {
 /** Quiet empty-state mark for Navigator & Body None. */
 function EmptyMark({ icon }: { icon: ReactNode }) {
   return (
-    <div className="mb-2.5 flex h-9 w-9 items-center justify-center rounded-md border border-line bg-chrome text-ink3">
+    <div className="mb-2.5 flex h-9 w-9 items-center justify-center rounded-md bg-subtle text-ink3">
       {icon}
     </div>
   );

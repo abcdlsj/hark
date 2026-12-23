@@ -8,12 +8,9 @@ import {
   History,
   KeyRound,
   LayoutGrid,
-  Moon,
   Plus,
-  RefreshCw,
   Search,
   Settings,
-  Sun,
 } from "lucide-react";
 import { useState } from "react";
 import { useShallow } from "zustand/react/shallow";
@@ -34,16 +31,13 @@ export function TopBar() {
     sidebarOpen,
     switchingEnv,
     hasEditor,
-    theme,
     envMenuOpen,
     newDraft,
     switchEnv,
     switchWorkspace,
-    reloadWorkspace,
     pruneHistory,
     closeEditor,
     openVars,
-    toggleTheme,
     set,
   } = useStore(
     useShallow((s) => ({
@@ -56,32 +50,22 @@ export function TopBar() {
       sidebarOpen: s.sidebarOpen,
       switchingEnv: s.switchingEnv,
       hasEditor: Boolean(s.editor),
-      theme: s.theme,
       envMenuOpen: s.envMenuOpen,
       newDraft: s.newDraft,
       switchEnv: s.switchEnv,
       switchWorkspace: s.switchWorkspace,
-      reloadWorkspace: s.reloadWorkspace,
       pruneHistory: s.pruneHistory,
       closeEditor: s.closeEditor,
       openVars: s.openVars,
-      toggleTheme: s.toggleTheme,
       set: s.set,
     })),
   );
 
   const [recents, setRecents] = useState<string[]>([]);
   const [customPath, setCustomPath] = useState("");
-  const [reloading, setReloading] = useState(false);
   const currentVersion = useUpdateStore((s) => s.status.current);
 
   const mac = isMac(platform);
-
-  const handleReload = async () => {
-    setReloading(true);
-    await reloadWorkspace();
-    window.setTimeout(() => setReloading(false), 320);
-  };
 
   const envDot = (name: string) => {
     if (/prod|production|live/i.test(name)) return "bg-amber";
@@ -290,24 +274,6 @@ export function TopBar() {
             <KeyRound className="h-[13.5px] w-[13.5px]" strokeWidth={1.85} />
             <span className="mono text-xs text-ink3">{varsCount}</span>
           </button>
-        </Tip>
-
-        <span className="mx-0.5 h-3.5 w-px bg-line" />
-
-        <Tip label="Reload workspace from disk">
-          <IconButton onClick={() => void handleReload()}>
-            <RefreshCw className={cx("h-[13.5px] w-[13.5px]", reloading && "animate-spin")} strokeWidth={1.85} />
-          </IconButton>
-        </Tip>
-
-        <Tip label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}>
-          <IconButton onClick={toggleTheme}>
-            {theme === "dark" ? (
-              <Sun className="h-[14px] w-[14px]" strokeWidth={1.85} />
-            ) : (
-              <Moon className="h-[14px] w-[14px]" strokeWidth={1.85} />
-            )}
-          </IconButton>
         </Tip>
 
         <Tip label="Settings (⌘,)">

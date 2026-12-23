@@ -13,7 +13,7 @@ export function KVTable({
   onChange,
   keyPlaceholder = "Key",
   valuePlaceholder = "Value or {{variable}}",
-  emptyHint = "Tip: paste multi-line Key: Value headers into any value cell.",
+  emptyHint,
 }: {
   title?: string;
   rows: KV[];
@@ -66,11 +66,19 @@ export function KVTable({
       )}
 
       {/* Column Headers */}
-      <div className="grid h-[28px] shrink-0 grid-cols-[36px_36%_1fr_34px] items-center border-b border-line-subtle">
+      <div className="grid h-[32px] shrink-0 grid-cols-[36px_36%_1fr_34px] items-center border-b border-line-subtle">
         <span />
         <span className="eyebrow px-2.5">Key</span>
         <span className="eyebrow px-2.5">Value</span>
-        <span />
+        <span className="flex items-center justify-center">
+          {!title && rows.length > 0 && (
+            <Tip label="Clear all rows">
+              <IconButton size="xs" onClick={() => onChange([])}>
+                <Trash2 className="h-3.5 w-3.5" strokeWidth={1.8} />
+              </IconButton>
+            </Tip>
+          )}
+        </span>
       </div>
 
       {/* Rows */}
@@ -166,7 +174,7 @@ export function KVTable({
         )}
 
         {filledCount === 0 && (
-          <div className="px-3.5 py-3 text-sm leading-relaxed text-ink3">{emptyHint}</div>
+          emptyHint && <div className="px-3.5 py-3 text-sm leading-relaxed text-ink3">{emptyHint}</div>
         )}
       </div>
     </div>

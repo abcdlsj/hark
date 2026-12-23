@@ -4,7 +4,7 @@ import { useShallow } from "zustand/react/shallow";
 import { relativeTime } from "../lib/format";
 import { triggerUpdate, useEffectiveUpdateStatus } from "../lib/useAutoUpdate";
 import { useStore } from "../store";
-import { cx, Kbd, Tip } from "./Primitives";
+import { cx, Tip } from "./Primitives";
 import { isUpdatePillVisible, UpdatePill } from "./UpdatePill";
 
 export function StatusBar() {
@@ -12,7 +12,6 @@ export function StatusBar() {
     sidebarOpen,
     layout,
     hasEditor,
-    root,
     agentUnseenCount,
     lastSyncedAt,
     set,
@@ -21,7 +20,6 @@ export function StatusBar() {
       sidebarOpen: s.sidebarOpen,
       layout: s.layout,
       hasEditor: Boolean(s.editor),
-      root: s.root,
       agentUnseenCount: s.agentIds.length,
       lastSyncedAt: s.lastSyncedAt,
       set: s.set,
@@ -51,23 +49,18 @@ export function StatusBar() {
             )}
           >
             <PanelLeft className="h-3.5 w-3.5" strokeWidth={1.8} />
-            <span className="hidden sm:inline">Sidebar</span>
             {!sidebarOpen && agentUnseenCount > 0 && (
               <span className="h-1.5 w-1.5 rounded-full bg-violet" />
             )}
           </button>
         </Tip>
 
-        <span className="h-3 w-px bg-line" />
-
-        <span className="inline-flex shrink-0 items-center gap-1.5 text-ink2">
-          <span className="h-1.5 w-1.5 rounded-full bg-emerald" />
-          <span>IPC live</span>
-        </span>
-
-        <span className="hidden text-ink3 sm:inline">
-          synced <span className="font-medium text-ink2">{relativeTime(lastSyncedAt, now)}</span>
-        </span>
+        <Tip label={`Connected to the hark CLI · synced ${relativeTime(lastSyncedAt, now)}`} side="top">
+          <span className="inline-flex shrink-0 items-center gap-1.5 px-1">
+            <span className="h-1.5 w-1.5 rounded-full bg-emerald" />
+            <span>Synced</span>
+          </span>
+        </Tip>
 
         {agentUnseenCount > 0 && (
           <>
@@ -86,19 +79,9 @@ export function StatusBar() {
 
       {/* Right: Workspace path + Layout toggle + Command Palette hint */}
       <div className="flex min-w-0 items-center gap-2">
-        {root && (
-          <span
-            title={root}
-            className="hidden max-w-[320px] truncate mono text-xs text-ink3 md:inline"
-          >
-            {root}
-          </span>
-        )}
-
         {hasEditor && (
           <>
-            <span className="hidden h-3 w-px bg-line md:inline-block" />
-            <div className="inline-flex items-center rounded border border-line bg-canvas p-[1px]">
+            <div className="inline-flex items-center gap-0.5">
               <Tip label="Side-by-side layout" side="top">
                 <button
                   type="button"
@@ -134,16 +117,6 @@ export function StatusBar() {
           </>
         )}
 
-        <span className="h-3 w-px bg-line" />
-
-        <button
-          type="button"
-          onClick={() => set({ paletteOpen: true })}
-          className="motion inline-flex h-[20px] items-center gap-1 rounded px-1 text-ink3 hover:bg-subtle hover:text-ink2"
-        >
-          <span>Commands</span>
-          <Kbd className="min-h-[15px] min-w-[15px] px-1 text-xs">⌘K</Kbd>
-        </button>
       </div>
     </footer>
   );

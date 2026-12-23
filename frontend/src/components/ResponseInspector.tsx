@@ -1,4 +1,4 @@
-import { ArrowRight, Check, Clock, Copy, Sparkles, WrapText } from "lucide-react";
+import { Check, Copy, Sparkles, WrapText } from "lucide-react";
 import { useEffect, useMemo, useState, type KeyboardEvent } from "react";
 import { useShallow } from "zustand/react/shallow";
 import { contentType, prettyBody, relativeTime, responseTimestamp, splitBytes, splitDuration } from "../lib/format";
@@ -153,44 +153,44 @@ export function ResponseInspector() {
 
   return (
     <section className="flex min-h-0 flex-1 flex-col overflow-hidden bg-canvas">
-      {/* Compact Hoppscotch-style Response Metadata Strip */}
+      {/* Status row: same height as the request URL row so both tab strips line up */}
       {view ? (
         <div className="shrink-0">
-          <div className="flex min-h-[38px] flex-wrap items-center justify-between gap-x-4 gap-y-1.5 px-3 py-1.5">
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
-              <div className="flex items-center gap-1.5">
-                <span className="text-ink3">Status:</span>
-                <StatusCapsule status={view.status} text={view.status_text} hasError={Boolean(view.error)} />
-              </div>
-
-              {dur && (
-                <div className="flex items-center gap-1">
-                  <span className="text-ink3">Time:</span>
-                  <span className="mono font-semibold text-ink">
-                    {dur.num} <span className="font-normal text-ink3">{dur.unit}</span>
-                  </span>
-                </div>
-              )}
-
-              {size && (
-                <div className="flex items-center gap-1">
-                  <span className="text-ink3">Size:</span>
-                  <span className="mono font-semibold text-ink">
-                    {size.num} <span className="font-normal text-ink3">{size.unit}</span>
-                  </span>
-                </div>
-              )}
-
-              {view.truncated && (
-                <span className="mono rounded border border-amber/30 bg-amber-soft px-1.5 py-[1px] text-xs font-semibold text-amber">
-                  8 MB cap
+          <div className="flex h-[52px] items-center gap-4 px-3 pt-1 text-sm">
+            <StatusCapsule status={view.status} text={view.status_text} hasError={Boolean(view.error)} />
+            {dur && (
+              <span className="tabular-nums text-ink2" title="Total time">
+                {dur.num}
+                <span className="ml-0.5 text-ink3">{dur.unit}</span>
+              </span>
+            )}
+            {size && (
+              <span className="tabular-nums text-ink2" title="Body size">
+                {size.num}
+                <span className="ml-0.5 text-ink3">{size.unit}</span>
+              </span>
+            )}
+            {view.truncated && (
+              <span className="rounded bg-amber-soft px-1.5 py-[1px] text-xs font-medium text-amber">8 MB cap</span>
+            )}
+            <div className="ml-auto flex items-center gap-2">
+              {Number.isFinite(returnedAtMs) && (
+                <span className="text-xs text-ink3" title={responseTimestamp(returnedAtMs)}>
+                  {relativeTime(returnedAtMs, now)}
                 </span>
               )}
-            </div>
-
-            <div className="flex items-center gap-1.5">
-              <EnvCapsule env={view.env} size="xs" />
-              <ActorTag actor={view.actor} size="xs" />
+              {hasTimings && (
+                <button
+                  type="button"
+                  onClick={() => set({ inspectorTab: "timing" })}
+                  title="Timing breakdown"
+                  className="motion rounded px-1 py-1 hover:bg-subtle"
+                >
+                  <SegmentedBar segments={timingSegments} heightClass="h-[4px]" className="w-[72px]" />
+                </button>
+              )}
+              {view.env && view.env !== "default" && <EnvCapsule env={view.env} size="xs" />}
+              {view.actor && view.actor !== "human" && <ActorTag actor={view.actor} size="xs" />}
               {snapshot && (
                 <span className="inline-flex items-center gap-1 text-xs font-medium text-violet">
                   <Sparkles className="h-3 w-3" />
@@ -199,51 +199,12 @@ export function ResponseInspector() {
               )}
             </div>
           </div>
-
-          {/* Slim clickable timing breakdown bar */}
-          {hasTimings && (
-            <button
-              type="button"
-              onClick={() => set({ inspectorTab: "timing" })}
-              title="Open detailed network phase timing breakdown"
-              className="motion group flex w-full items-center gap-3 border-b border-line bg-canvas px-3 py-1.5 text-left hover:bg-subtle/50"
-            >
-              <SegmentedBar segments={timingSegments} heightClass="h-[5px]" className="max-w-[180px] flex-1" />
-              <div className="hidden min-w-0 flex-1 items-center gap-2.5 overflow-hidden text-xs text-ink3 sm:flex">
-                {PHASES.map((p) => {
-                  const val = view.timings?.[p.key] ?? 0;
-                  if (val <= 0) return null;
-                  return (
-                    <span key={p.key} className="inline-flex shrink-0 items-center gap-1">
-                      <span className={cx("h-1.5 w-1.5 rounded-full", p.dotClass)} />
-                      <span className="text-ink2">{p.short}</span>
-                      <span className="mono">{val.toFixed(1)}ms</span>
-                    </span>
-                  );
-                })}
-              </div>
-              <span className="ml-auto inline-flex shrink-0 items-center gap-1 text-xs font-medium text-ink3 group-hover:text-accent-text">
-                <span>Timing</span>
-                <ArrowRight size={11} strokeWidth={2} aria-hidden="true" />
-              </span>
-            </button>
-          )}
-
-          {view.error && (
-            <div className="select-text cursor-text break-words border-b border-rose/25 bg-rose-soft px-3 py-2 mono text-sm text-rose">
-              {view.error}
-            </div>
-          )}
         </div>
-      ) : (
-        <div className="flex h-[38px] shrink-0 items-center justify-between px-3">
-          <span className="text-base font-semibold text-ink2">Response</span>
-          <span className="mono text-xs text-ink3">Ready</span>
-        </div>
-      )}
+      ) : null}
 
       {/* Flat Underline Tabs & Utility Actions */}
-      <div className="flex h-[36px] shrink-0 items-center justify-between gap-2 border-b border-line bg-canvas px-3">
+      {view && (
+      <div className="flex h-[40px] shrink-0 items-center justify-between gap-2 border-b border-line-subtle bg-canvas px-3">
         <UnderlineTabs
           value={inspectorTab}
           onChange={(tab) => set({ inspectorTab: tab })}
@@ -263,7 +224,7 @@ export function ResponseInspector() {
           {ctype && (
             <span
               title={ctype}
-              className="hidden max-w-[170px] truncate rounded border border-line bg-subtle px-1.5 py-[1px] mono text-xs text-ink2 sm:inline"
+              className="hidden max-w-[170px] truncate text-xs text-ink3 sm:inline"
             >
               {ctype.split(";")[0]}
             </span>
@@ -287,6 +248,11 @@ export function ResponseInspector() {
           )}
         </div>
       </div>
+      )}
+
+      {view?.error && (
+        <div className="select-text cursor-text break-words bg-rose-soft px-3 py-2 mono text-sm text-rose">{view.error}</div>
+      )}
 
       {/* Response Content (anchored — no vertical jump on tab switch) */}
       <div className="min-h-0 flex-1 overflow-hidden">
@@ -303,27 +269,6 @@ export function ResponseInspector() {
         )}
       </div>
 
-      {/* Bottom Response Timestamp Bar */}
-      {view && Number.isFinite(returnedAtMs) && (
-        <div className="flex h-[26px] shrink-0 items-center justify-between gap-3 border-t border-line bg-chrome/60 px-3 text-xs text-ink3">
-          <span
-            title={`${snapshot ? "Recorded" : "Returned"} ${new Date(returnedAtMs).toLocaleString()}`}
-            className="inline-flex min-w-0 items-center gap-1.5 truncate"
-          >
-            {snapshot ? (
-              <Sparkles className="h-3 w-3 shrink-0 text-violet" />
-            ) : (
-              <Clock className="h-3 w-3 shrink-0 text-ink3" strokeWidth={1.8} />
-            )}
-            <span className={snapshot ? "font-medium text-violet" : "text-ink3"}>
-              {snapshot ? "Snapshot" : "Returned"}
-            </span>
-            <span className="mono font-medium text-ink2">{responseTimestamp(returnedAtMs)}</span>
-            <span aria-hidden="true">·</span>
-            <span className="truncate">{relativeTime(returnedAtMs, now)}</span>
-          </span>
-        </div>
-      )}
     </section>
   );
 }

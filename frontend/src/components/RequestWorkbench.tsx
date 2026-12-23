@@ -69,50 +69,34 @@ const formContent = (rows: KV[]): string =>
 export function RequestWorkbench() {
   const {
     editor,
-    dirty,
-    saving,
-    selectedId,
     snapshot,
     revealedSnapshotReq,
     revealingSnapshot,
     savingSnapshot,
     composerTab,
-    layout,
-    savePopoverOpen,
     patchEditor,
-    saveEditor,
-    copyCurl,
     closeSnapshot,
     revealSnapshotSecrets,
     hideSnapshotSecrets,
     applySnapshotToEditor,
     rerunSnapshot,
     saveSnapshotAsApi,
-    closeEditor,
     set,
   } = useStore(
     useShallow((s) => ({
       editor: s.editor,
-      dirty: s.dirty,
-      saving: s.saving,
-      selectedId: s.selectedId,
       snapshot: s.snapshot,
       revealedSnapshotReq: s.revealedSnapshotReq,
       revealingSnapshot: s.revealingSnapshot,
       savingSnapshot: s.savingSnapshot,
       composerTab: s.composerTab,
-      layout: s.layout,
-      savePopoverOpen: s.savePopoverOpen,
       patchEditor: s.patchEditor,
-      saveEditor: s.saveEditor,
-      copyCurl: s.copyCurl,
       closeSnapshot: s.closeSnapshot,
       revealSnapshotSecrets: s.revealSnapshotSecrets,
       hideSnapshotSecrets: s.hideSnapshotSecrets,
       applySnapshotToEditor: s.applySnapshotToEditor,
       rerunSnapshot: s.rerunSnapshot,
       saveSnapshotAsApi: s.saveSnapshotAsApi,
-      closeEditor: s.closeEditor,
       set: s.set,
     })),
   );
@@ -123,8 +107,6 @@ export function RequestWorkbench() {
   const auth = editor.auth ?? { type: "none" };
   const queryCount = activeCount(editor.query);
   const headerCount = activeCount(editor.headers);
-  const isAgentEdited = editor.meta?.updated_by === "agent";
-
   const currentBodyType = BODY_TYPES.find((t) => t.id === body.type) ?? BODY_TYPES[0];
   const currentAuthType = AUTH_TYPES.find((t) => t.id === (auth.type || "none")) ?? AUTH_TYPES[0];
 
@@ -146,114 +128,11 @@ export function RequestWorkbench() {
         />
       )}
 
-      {/* Compact Identity & Actions Header */}
-      <div className="flex h-[38px] shrink-0 items-center justify-between gap-2 bg-canvas px-3">
-        <IdentityPopover
-          open={savePopoverOpen}
-          onOpenChange={(open) => set({ savePopoverOpen: open })}
-          editorId={editor.id}
-          editorName={editor.name}
-          editorUrl={editor.url}
-          editorMethod={editor.method}
-          dirty={dirty}
-          saving={saving}
-          isAgentEdited={isAgentEdited}
-          onSave={saveEditor}
-        />
-
-        <div className="flex shrink-0 items-center gap-1.5">
-          <Button
-            size="xs"
-            variant={dirty ? "primary" : "secondary"}
-            disabled={saving}
-            onClick={() => void saveEditor()}
-            title="Save endpoint (⌘S)"
-            className="h-[26px] px-2.5 text-sm"
-          >
-            {saving ? <Spinner className="h-3 w-3" /> : <Save className="h-3 w-3" strokeWidth={2} />}
-            <SwapText value={saving ? "Saving…" : dirty ? "Save" : "Saved"} options={["Save", "Saved"]} />
-          </Button>
-
-          <DropdownMenu.Root>
-            <DropdownMenu.Trigger asChild>
-              <IconButton size="xs" title="More" className="h-[26px] w-[26px]">
-                <MoreHorizontal className="h-3.5 w-3.5" />
-              </IconButton>
-            </DropdownMenu.Trigger>
-            <DropdownMenu.Portal>
-              <DropdownMenu.Content align="end" sideOffset={6} className="popover-surface floating-pop z-50 min-w-[240px] rounded-lg p-1.5">
-                <DropdownMenu.Item
-                  onSelect={() => set({ curlModalOpen: true })}
-                  className="motion flex cursor-default items-center gap-2 rounded-md px-2 py-1.5 text-base text-ink outline-none data-[highlighted]:bg-subtle"
-                >
-                  <ArrowDownToLine className="h-3.5 w-3.5 text-ink3" />
-                  <span className="flex-1">Import cURL…</span>
-                  <Kbd>⌘V</Kbd>
-                </DropdownMenu.Item>
-                <DropdownMenu.Item
-                  onSelect={() => void copyCurl(false)}
-                  className="motion flex cursor-default items-center gap-2 rounded-md px-2 py-1.5 text-base text-ink outline-none data-[highlighted]:bg-subtle"
-                >
-                  <ArrowUpFromLine className="h-3.5 w-3.5 text-ink3" />
-                  <span className="flex-1">Copy as cURL</span>
-                  <Kbd>⌘⇧C</Kbd>
-                </DropdownMenu.Item>
-                <DropdownMenu.Item
-                  onSelect={() => void copyCurl(true)}
-                  className="motion flex cursor-default items-center gap-2 rounded-md px-2 py-1.5 text-base text-ink outline-none data-[highlighted]:bg-subtle"
-                >
-                  <ArrowUpFromLine className="h-3.5 w-3.5 text-ink3" />
-                  <span>Copy as cURL with values</span>
-                </DropdownMenu.Item>
-                <DropdownMenu.Item
-                  onSelect={() => set({ curlExportOpen: true })}
-                  className="motion flex cursor-default items-center gap-2 rounded-md px-2 py-1.5 text-base text-ink outline-none data-[highlighted]:bg-subtle"
-                >
-                  <ArrowUpFromLine className="h-3.5 w-3.5 text-ink3" />
-                  <span>Preview cURL…</span>
-                </DropdownMenu.Item>
-                <DropdownMenu.Separator className="my-1 h-px bg-line-subtle" />
-                <DropdownMenu.Item
-                  onSelect={() => set({ layout: layout === "split" ? "stack" : "split" })}
-                  className="motion flex cursor-default items-center gap-2 rounded-md px-2 py-1.5 text-base text-ink outline-none data-[highlighted]:bg-subtle"
-                >
-                  {layout === "split" ? (
-                    <Rows2 className="h-3.5 w-3.5 text-ink3" />
-                  ) : (
-                    <Columns2 className="h-3.5 w-3.5 text-ink3" />
-                  )}
-                  <span>{layout === "split" ? "Switch to stacked layout" : "Switch to side-by-side layout"}</span>
-                </DropdownMenu.Item>
-                <DropdownMenu.Item
-                  onSelect={closeEditor}
-                  className="motion flex cursor-default items-center gap-2 rounded-md px-2 py-1.5 text-base text-ink outline-none data-[highlighted]:bg-subtle"
-                >
-                  <LayoutGrid className="h-3.5 w-3.5 text-ink3" />
-                  <span>Back to workspace overview</span>
-                </DropdownMenu.Item>
-                {selectedId && (
-                  <>
-                    <DropdownMenu.Separator className="my-1 h-px bg-line" />
-                    <DropdownMenu.Item
-                      onSelect={() => set({ confirmDeleteId: selectedId })}
-                      className="motion flex cursor-default items-center gap-2 rounded-md px-2 py-1.5 text-base text-rose outline-none data-[highlighted]:bg-rose-soft"
-                    >
-                      <Trash2 className="h-3.5 w-3.5" />
-                      <span>Delete endpoint…</span>
-                    </DropdownMenu.Item>
-                  </>
-                )}
-              </DropdownMenu.Content>
-            </DropdownMenu.Portal>
-          </DropdownMenu.Root>
-        </div>
-      </div>
-
       {/* Unified Request Bar */}
       <OmniUrlBar />
 
-      {/* Flat Underline Section Tabs */}
-      <div className="flex h-[36px] shrink-0 items-center justify-between border-b border-line bg-canvas px-3">
+      {/* Flat Underline Section Tabs (40px, lines up with the response tab strip) */}
+      <div className="flex h-[40px] shrink-0 items-center justify-between border-b border-line-subtle bg-canvas px-3">
         <UnderlineTabs
           value={composerTab}
           onChange={(tab) => set({ composerTab: tab })}
@@ -278,23 +157,19 @@ export function RequestWorkbench() {
       <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
         {composerTab === "params" && (
           <KVTable
-            title="Query Parameters"
             rows={editor.query ?? []}
             onChange={(query) => patchEditor((doc) => ({ ...doc, query }))}
             keyPlaceholder="Parameter name"
             valuePlaceholder="Value or {{variable}}"
-            emptyHint="Add URL query parameters or variables like {{page_cursor}}."
           />
         )}
 
         {composerTab === "headers" && (
           <KVTable
-            title="Header List"
             rows={editor.headers ?? []}
             onChange={(headers) => patchEditor((doc) => ({ ...doc, headers }))}
             keyPlaceholder="Header name"
             valuePlaceholder="Header value or {{token}}"
-            emptyHint="Tip: paste multi-line Key: Value headers into any value cell to auto-split."
           />
         )}
 
@@ -391,7 +266,6 @@ export function RequestWorkbench() {
                   }
                   keyPlaceholder="Field name"
                   valuePlaceholder="Value or @/path/to/file"
-                  emptyHint="Multipart form fields. Prefix a value with @ to upload a local file."
                 />
               ) : (
                 <CodeBlockEditor
@@ -585,9 +459,15 @@ function IdentityPopover({
           title={titleHint}
           className="motion -ml-1.5 flex min-w-0 flex-1 items-center gap-2 rounded-md px-1.5 py-1 text-left hover:bg-subtle"
         >
+          {cleanId.includes("/") && (
+            <span className="shrink-0 text-base text-ink3">
+              {cleanId.slice(0, cleanId.lastIndexOf("/"))}
+              <span className="mx-1.5 text-ink3/60">/</span>
+            </span>
+          )}
           <span
             className={cx(
-              "truncate text-base font-semibold tracking-[-0.01em]",
+              "truncate text-base font-semibold",
               editorName || cleanId ? "text-ink" : "text-ink3",
             )}
           >
@@ -598,11 +478,6 @@ function IdentityPopover({
               className="h-1.5 w-1.5 shrink-0 rounded-full bg-amber"
               title="Unsaved changes"
             />
-          )}
-          {cleanId && editorName && editorName !== cleanId && (
-            <span className="hidden truncate mono text-xs text-ink3 sm:inline">
-              {cleanId}
-            </span>
           )}
           {isAgentEdited && <ActorTag actor="agent" size="xs" />}
         </button>
@@ -856,5 +731,132 @@ function SnapshotBanner({
         </div>
       )}
     </div>
+  );
+}
+
+/** Endpoint name, save state and actions. Spans the request and response panes. */
+export function RequestHeader() {
+  const { editor, dirty, saving, selectedId, layout, savePopoverOpen, saveEditor, copyCurl, closeEditor, set } = useStore(
+    useShallow((s) => ({
+      editor: s.editor,
+      dirty: s.dirty,
+      saving: s.saving,
+      selectedId: s.selectedId,
+      layout: s.layout,
+      savePopoverOpen: s.savePopoverOpen,
+      saveEditor: s.saveEditor,
+      copyCurl: s.copyCurl,
+      closeEditor: s.closeEditor,
+      set: s.set,
+    })),
+  );
+  if (!editor) return null;
+  const isAgentEdited = editor.meta?.updated_by === "agent";
+
+  return (
+    <>
+      <div className="flex h-[44px] shrink-0 items-center justify-between gap-2 border-b border-line-subtle bg-canvas px-3">
+        <IdentityPopover
+          open={savePopoverOpen}
+          onOpenChange={(open) => set({ savePopoverOpen: open })}
+          editorId={editor.id}
+          editorName={editor.name}
+          editorUrl={editor.url}
+          editorMethod={editor.method}
+          dirty={dirty}
+          saving={saving}
+          isAgentEdited={isAgentEdited}
+          onSave={saveEditor}
+        />
+
+        <div className="flex shrink-0 items-center gap-1.5">
+          <Button
+            size="xs"
+            variant={dirty ? "primary" : "ghost"}
+            disabled={saving}
+            onClick={() => void saveEditor()}
+            title="Save endpoint (⌘S)"
+            className="h-[26px] px-2.5 text-sm"
+          >
+            {saving ? <Spinner className="h-3 w-3" /> : <Save className="h-3 w-3" strokeWidth={2} />}
+            <SwapText value={saving ? "Saving…" : dirty ? "Save" : "Saved"} options={["Save", "Saved"]} />
+          </Button>
+
+          <DropdownMenu.Root>
+            <DropdownMenu.Trigger asChild>
+              <IconButton size="xs" title="More" className="h-[26px] w-[26px]">
+                <MoreHorizontal className="h-3.5 w-3.5" />
+              </IconButton>
+            </DropdownMenu.Trigger>
+            <DropdownMenu.Portal>
+              <DropdownMenu.Content align="end" sideOffset={6} className="popover-surface floating-pop z-50 min-w-[240px] rounded-lg p-1.5">
+                <DropdownMenu.Item
+                  onSelect={() => set({ curlModalOpen: true })}
+                  className="motion flex cursor-default items-center gap-2 rounded-md px-2 py-1.5 text-base text-ink outline-none data-[highlighted]:bg-subtle"
+                >
+                  <ArrowDownToLine className="h-3.5 w-3.5 text-ink3" />
+                  <span className="flex-1">Import cURL…</span>
+                  <Kbd>⌘V</Kbd>
+                </DropdownMenu.Item>
+                <DropdownMenu.Item
+                  onSelect={() => void copyCurl(false)}
+                  className="motion flex cursor-default items-center gap-2 rounded-md px-2 py-1.5 text-base text-ink outline-none data-[highlighted]:bg-subtle"
+                >
+                  <ArrowUpFromLine className="h-3.5 w-3.5 text-ink3" />
+                  <span className="flex-1">Copy as cURL</span>
+                  <Kbd>⌘⇧C</Kbd>
+                </DropdownMenu.Item>
+                <DropdownMenu.Item
+                  onSelect={() => void copyCurl(true)}
+                  className="motion flex cursor-default items-center gap-2 rounded-md px-2 py-1.5 text-base text-ink outline-none data-[highlighted]:bg-subtle"
+                >
+                  <ArrowUpFromLine className="h-3.5 w-3.5 text-ink3" />
+                  <span>Copy as cURL with values</span>
+                </DropdownMenu.Item>
+                <DropdownMenu.Item
+                  onSelect={() => set({ curlExportOpen: true })}
+                  className="motion flex cursor-default items-center gap-2 rounded-md px-2 py-1.5 text-base text-ink outline-none data-[highlighted]:bg-subtle"
+                >
+                  <ArrowUpFromLine className="h-3.5 w-3.5 text-ink3" />
+                  <span>Preview cURL…</span>
+                </DropdownMenu.Item>
+                <DropdownMenu.Separator className="my-1 h-px bg-line-subtle" />
+                <DropdownMenu.Item
+                  onSelect={() => set({ layout: layout === "split" ? "stack" : "split" })}
+                  className="motion flex cursor-default items-center gap-2 rounded-md px-2 py-1.5 text-base text-ink outline-none data-[highlighted]:bg-subtle"
+                >
+                  {layout === "split" ? (
+                    <Rows2 className="h-3.5 w-3.5 text-ink3" />
+                  ) : (
+                    <Columns2 className="h-3.5 w-3.5 text-ink3" />
+                  )}
+                  <span>{layout === "split" ? "Switch to stacked layout" : "Switch to side-by-side layout"}</span>
+                </DropdownMenu.Item>
+                <DropdownMenu.Item
+                  onSelect={closeEditor}
+                  className="motion flex cursor-default items-center gap-2 rounded-md px-2 py-1.5 text-base text-ink outline-none data-[highlighted]:bg-subtle"
+                >
+                  <LayoutGrid className="h-3.5 w-3.5 text-ink3" />
+                  <span>Back to workspace overview</span>
+                </DropdownMenu.Item>
+                {selectedId && (
+                  <>
+                    <DropdownMenu.Separator className="my-1 h-px bg-line" />
+                    <DropdownMenu.Item
+                      onSelect={() => set({ confirmDeleteId: selectedId })}
+                      className="motion flex cursor-default items-center gap-2 rounded-md px-2 py-1.5 text-base text-rose outline-none data-[highlighted]:bg-rose-soft"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                      <span>Delete endpoint…</span>
+                    </DropdownMenu.Item>
+                  </>
+                )}
+              </DropdownMenu.Content>
+            </DropdownMenu.Portal>
+          </DropdownMenu.Root>
+        </div>
+      </div>
+
+    </>
   );
 }

@@ -8,7 +8,7 @@ import { HttpCollectionModal } from "./components/HttpCollectionModal";
 import { SettingsModal } from "./components/SettingsModal";
 import { Navigator } from "./components/Navigator";
 import { cx, TooltipProvider } from "./components/Primitives";
-import { RequestWorkbench } from "./components/RequestWorkbench";
+import { RequestHeader, RequestWorkbench } from "./components/RequestWorkbench";
 import { ResponseInspector } from "./components/ResponseInspector";
 import { StatusBar } from "./components/StatusBar";
 import { ToastHost } from "./components/ToastHost";
@@ -216,6 +216,8 @@ export function App() {
               {!hasEditor ? (
                 <WorkspaceOverview />
               ) : (
+                <>
+                <RequestHeader />
                 <div ref={splitContainer} className="flex min-h-0 flex-1 overflow-hidden">
                   {sideBySide ? (
                     <div className="flex min-h-0 flex-1 overflow-hidden">
@@ -251,6 +253,7 @@ export function App() {
                     </div>
                   )}
                 </div>
+                </>
               )}
             </main>
           </div>
