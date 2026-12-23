@@ -50,6 +50,7 @@ func (o *Ops) Save(p SaveParams) (*SaveResult, error) {
 			Headers: parsed.Headers,
 			Body:    parsed.Body,
 			Auth:    parsed.Auth,
+			Resolve: parsed.Resolve,
 		}
 		res.Notes = append(res.Notes, parsed.Warnings...)
 	default:

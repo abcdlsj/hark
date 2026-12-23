@@ -36,6 +36,8 @@ export interface Api {
   query?: KV[];
   body: Body;
   auth: Auth;
+  /** cURL --resolve entries: host:port:addr[,addr] */
+  resolve?: string[];
   meta: Meta;
 }
 

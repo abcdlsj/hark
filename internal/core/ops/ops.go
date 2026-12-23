@@ -178,7 +178,7 @@ func (o *Ops) Delete(id string) error {
 func (o *Ops) ExportCurl(api *model.API, env string, resolve bool) (string, error) {
 	req := &curlx.Request{
 		Method: api.Method, URL: api.URL, Query: api.Query, Headers: api.Headers,
-		Body: api.Body, Auth: api.Auth,
+		Body: api.Body, Auth: api.Auth, Resolve: api.Resolve,
 	}
 	opts := curlx.ExportOptions{}
 	if resolve {

@@ -259,6 +259,7 @@ func MaskRequest(req *curlx.Request, r *vars.Resolver) (*curlx.Request, bool) {
 		Body:     model.Body{Type: req.Body.Type, Content: redactString(req.Body.Content, r)},
 		Auth:     req.Auth,
 		Insecure: req.Insecure,
+		Resolve:  req.Resolve,
 	}
 	if out.Method == "" {
 		out.Method = "GET"

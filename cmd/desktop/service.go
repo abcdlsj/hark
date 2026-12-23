@@ -599,6 +599,7 @@ func (s *AppService) ParseCurl(command string) (ParseOut, error) {
 		Headers: parsed.Headers,
 		Body:    parsed.Body,
 		Auth:    parsed.Auth,
+		Resolve: parsed.Resolve,
 	}
 	api.URL = curlx.ReplaceHardcodedValues(api.URL, table).Value
 	for i := range api.Headers {

@@ -3,6 +3,7 @@ package curlx
 import (
 	"encoding/json"
 	"fmt"
+	"net/url"
 	"strings"
 
 	"github.com/abcdlsj/hark/internal/core/model"
@@ -17,6 +18,9 @@ type Request struct {
 	Body     model.Body `json:"body"`
 	Auth     model.Auth `json:"auth"`
 	Insecure bool       `json:"insecure,omitempty"`
+	// Resolve holds cURL --resolve entries ("host:port:addr[,addr]") that pin
+	// a host:port to fixed addresses while TLS SNI and Host stay unchanged.
+	Resolve []string `json:"resolve,omitempty"`
 }
 
 // Parsed is the result of parsing a cURL command.
@@ -71,8 +75,7 @@ var valueFlags = map[string]bool{
 	"-x":                true, "--proxy": true,
 	"--url": true,
 	"-T":    true, "--upload-file": true,
-	"--resolve": true,
-	"-K":        true, "--config": true,
+	"-K": true, "--config": true,
 	"--retry": true,
 	"-w":      true, "--write-out": true,
 	"--cert": true, "-E": true,
@@ -104,7 +107,7 @@ func Parse(command string) (*Parsed, error) {
 	p := &Parsed{}
 	var (
 		method      string
-		url         string
+		rawURL      string
 		dataParts   []string
 		formParts   []model.KV
 		hasBody     bool
@@ -132,8 +135,8 @@ func Parse(command string) (*Parsed, error) {
 			continue
 		}
 		if !strings.HasPrefix(tok, "-") || tok == "-" {
-			if url == "" {
-				url = tok
+			if rawURL == "" {
+				rawURL = tok
 			} else {
 				p.Warnings = append(p.Warnings, fmt.Sprintf("ignored extra argument %q", tok))
 			}
@@ -239,8 +242,8 @@ func Parse(command string) (*Parsed, error) {
 			if err != nil {
 				return nil, err
 			}
-			if url == "" {
-				url = v
+			if rawURL == "" {
+				rawURL = v
 			}
 		case flag == "-G" || flag == "--get":
 			wantGET = true
@@ -248,6 +251,17 @@ func Parse(command string) (*Parsed, error) {
 			wantHead = true
 		case flag == "-k" || flag == "--insecure":
 			p.Insecure = true
+		case flag == "--resolve":
+			v, err := next(&i, flag, inline)
+			if err != nil {
+				return nil, err
+			}
+			v = strings.TrimSpace(v)
+			if _, err := ParseResolve(v); err != nil {
+				p.Warnings = append(p.Warnings, fmt.Sprintf("ignored --resolve %q: %v", v, err))
+				continue
+			}
+			p.Resolve = append(p.Resolve, v)
 		case noValueFlags[flag]:
 			// Accepted and ignored: transport-level options.
 		default:
@@ -268,12 +282,12 @@ func Parse(command string) (*Parsed, error) {
 		}
 	}
 
-	if url == "" {
+	if rawURL == "" {
 		return nil, fmt.Errorf("cURL command has no URL")
 	}
 
 	// Query string moves into its own table so the UI can edit it as rows.
-	base, query := splitQuery(url)
+	base, query := splitQuery(rawURL)
 	p.URL, p.Query = base, query
 
 	// Body assembly.
@@ -321,8 +335,10 @@ func Parse(command string) (*Parsed, error) {
 	return p, nil
 }
 
-// splitQuery separates the query string from the URL and protects {{var}}
-// placeholders from any form of escaping.
+// splitQuery separates the query string from the URL. Keys and values are
+// percent-decoded so the table holds the literal text; the executor and the
+// exporter encode them exactly once. A pair that is not valid percent-encoding
+// is kept verbatim. {{var}} placeholders contain no escapes and pass through.
 func splitQuery(raw string) (string, []model.KV) {
 	if i := strings.IndexByte(raw, '#'); i >= 0 {
 		raw = raw[:i]
@@ -337,7 +353,7 @@ func splitQuery(raw string) (string, []model.KV) {
 			continue
 		}
 		k, v, _ := strings.Cut(part, "=")
-		out = append(out, model.KV{Key: k, Value: v})
+		out = append(out, model.KV{Key: unescapeQuery(k), Value: unescapeQuery(v)})
 	}
 	return base, out
 }
@@ -378,4 +394,11 @@ func looksURLEncoded(s string) bool {
 		}
 	}
 	return true
+}
+
+func unescapeQuery(s string) string {
+	if d, err := url.QueryUnescape(s); err == nil {
+		return d
+	}
+	return s
 }

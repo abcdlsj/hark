@@ -25,6 +25,12 @@ export class Request {
     "auth": model$0.Auth;
     "insecure"?: boolean;
 
+    /**
+     * Resolve holds cURL --resolve entries ("host:port:addr[,addr]") that pin
+     * a host:port to fixed addresses while TLS SNI and Host stay unchanged.
+     */
+    "resolve"?: string[];
+
     /** Creates a new Request instance. */
     constructor($$source: Partial<Request> = {}) {
         if (!("method" in $$source)) {
@@ -51,6 +57,7 @@ export class Request {
         const $$createField3_0 = $$createType1;
         const $$createField4_0 = $$createType2;
         const $$createField5_0 = $$createType3;
+        const $$createField7_0 = $$createType4;
         let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
         if ("query" in $$parsedSource) {
             $$parsedSource["query"] = $$createField2_0($$parsedSource["query"]);
@@ -64,6 +71,9 @@ export class Request {
         if ("auth" in $$parsedSource) {
             $$parsedSource["auth"] = $$createField5_0($$parsedSource["auth"]);
         }
+        if ("resolve" in $$parsedSource) {
+            $$parsedSource["resolve"] = $$createField7_0($$parsedSource["resolve"]);
+        }
         return new Request($$parsedSource as Partial<Request>);
     }
 }
@@ -73,3 +83,4 @@ const $$createType0 = model$0.KV.createFrom;
 const $$createType1 = $Create.Array($$createType0);
 const $$createType2 = model$0.Body.createFrom;
 const $$createType3 = model$0.Auth.createFrom;
+const $$createType4 = $Create.Array($Create.Any);

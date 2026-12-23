@@ -233,3 +233,30 @@ func TestEventsEmitted(t *testing.T) {
 		t.Fatalf("events = %v", seen)
 	}
 }
+
+func TestSaveKeepsResolveAndDecodedQuery(t *testing.T) {
+	o := newOps(t)
+	if _, err := o.Save(SaveParams{
+		ID:   "bili/tab",
+		Curl: `curl --resolve 'pre-app.bilibili.com:443:10.154.200.48' 'https://pre-app.bilibili.com/x?s=%7B%22a%22%3A1%7D'`,
+	}); err != nil {
+		t.Fatal(err)
+	}
+	api, err := o.Store.Load("bili/tab")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(api.Resolve) != 1 || api.Resolve[0] != "pre-app.bilibili.com:443:10.154.200.48" {
+		t.Fatalf("resolve = %v", api.Resolve)
+	}
+	if len(api.Query) != 1 || api.Query[0].Value != `{"a":1}` {
+		t.Fatalf("query = %+v", api.Query)
+	}
+	curl, err := o.ExportCurl(api, "", false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(curl, "?s=%7B%22a%22%3A1%7D'") || !strings.Contains(curl, "--resolve 'pre-app.bilibili.com:443:10.154.200.48'") {
+		t.Fatalf("export = %s", curl)
+	}
+}

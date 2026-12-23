@@ -21,6 +21,11 @@ export class API {
     "query"?: KV[];
     "body": Body;
     "auth": Auth;
+
+    /**
+     * Resolve pins host:port to fixed IPs, same syntax as cURL --resolve.
+     */
+    "resolve"?: string[];
     "meta": Meta;
 
     /** Creates a new API instance. */
@@ -59,6 +64,7 @@ export class API {
         const $$createField7_0 = $$createType2;
         const $$createField8_0 = $$createType3;
         const $$createField9_0 = $$createType4;
+        const $$createField10_0 = $$createType5;
         let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
         if ("headers" in $$parsedSource) {
             $$parsedSource["headers"] = $$createField5_0($$parsedSource["headers"]);
@@ -72,8 +78,11 @@ export class API {
         if ("auth" in $$parsedSource) {
             $$parsedSource["auth"] = $$createField8_0($$parsedSource["auth"]);
         }
+        if ("resolve" in $$parsedSource) {
+            $$parsedSource["resolve"] = $$createField9_0($$parsedSource["resolve"]);
+        }
         if ("meta" in $$parsedSource) {
-            $$parsedSource["meta"] = $$createField9_0($$parsedSource["meta"]);
+            $$parsedSource["meta"] = $$createField10_0($$parsedSource["meta"]);
         }
         return new API($$parsedSource as Partial<API>);
     }
@@ -190,4 +199,5 @@ const $$createType0 = KV.createFrom;
 const $$createType1 = $Create.Array($$createType0);
 const $$createType2 = Body.createFrom;
 const $$createType3 = Auth.createFrom;
-const $$createType4 = Meta.createFrom;
+const $$createType4 = $Create.Array($Create.Any);
+const $$createType5 = Meta.createFrom;

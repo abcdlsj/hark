@@ -126,6 +126,6 @@ func (o *Ops) Run(ctx context.Context, p RunParams) (*RunOutput, error) {
 func RequestFromAPI(api *model.API) *curlx.Request {
 	return &curlx.Request{
 		Method: api.Method, URL: api.URL, Query: api.Query,
-		Headers: api.Headers, Body: api.Body, Auth: api.Auth,
+		Headers: api.Headers, Body: api.Body, Auth: api.Auth, Resolve: api.Resolve,
 	}
 }

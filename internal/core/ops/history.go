@@ -88,6 +88,7 @@ func (o *Ops) HistoryRerun(ctx context.Context, p RerunParams) (*RunOutput, erro
 		Headers: req.Headers,
 		Body:    req.Body,
 		Auth:    req.Auth,
+		Resolve: req.Resolve,
 	}
 	apiID := log.APIID
 	if apiID == "" {
@@ -126,6 +127,7 @@ func (o *Ops) HistorySave(p HistorySaveParams) (*SaveResult, error) {
 		Headers: req.Headers,
 		Body:    req.Body,
 		Auth:    req.Auth,
+		Resolve: req.Resolve,
 	}
 	return o.Save(SaveParams{
 		ID:      p.APIID,

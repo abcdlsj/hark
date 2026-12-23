@@ -1,6 +1,7 @@
 package curlx
 
 import (
+	"net/url"
 	"strings"
 
 	"github.com/abcdlsj/hark/internal/core/model"
@@ -22,24 +23,27 @@ func Export(r *Request, opts ExportOptions) string {
 		return RenderVars(s, opts.Resolve)
 	}
 
-	url := r.URL
 	var qs []string
 	for _, kv := range r.Query {
 		if !kv.IsEnabled() || kv.Key == "" {
 			continue
 		}
+		// Query rows hold literal text: resolve placeholders first, then
+		// percent-encode once, leaving any unresolved {{var}} readable.
+		k := escapeQueryKeepVars(resolve(kv.Key))
 		if kv.Value == "" {
-			qs = append(qs, kv.Key)
+			qs = append(qs, k)
 			continue
 		}
-		qs = append(qs, kv.Key+"="+kv.Value)
+		qs = append(qs, k+"="+escapeQueryKeepVars(resolve(kv.Value)))
 	}
+	fullURL := resolve(r.URL)
 	if len(qs) > 0 {
-		url += "?" + strings.Join(qs, "&")
+		fullURL += "?" + strings.Join(qs, "&")
 	}
 
 	var lines []string
-	lines = append(lines, "curl -X "+strings.ToUpper(r.Method)+" "+quote(resolve(url)))
+	lines = append(lines, "curl -X "+strings.ToUpper(r.Method)+" "+quote(fullURL))
 
 	headers := r.Headers
 	body := r.Body
@@ -61,6 +65,11 @@ func Export(r *Request, opts ExportOptions) string {
 	if r.Insecure {
 		lines = append(lines, "  --insecure")
 	}
+	for _, entry := range r.Resolve {
+		if strings.TrimSpace(entry) != "" {
+			lines = append(lines, "  --resolve "+quote(entry))
+		}
+	}
 
 	switch {
 	case body.Type == model.BodyForm:
@@ -76,6 +85,28 @@ func Export(r *Request, opts ExportOptions) string {
 		}
 	}
 	return strings.Join(lines, " \\\n")
+}
+
+// escapeQueryKeepVars percent-encodes s for a query string but copies {{var}}
+// placeholders through untouched.
+func escapeQueryKeepVars(s string) string {
+	var b strings.Builder
+	for {
+		start := strings.Index(s, "{{")
+		if start < 0 {
+			break
+		}
+		end := strings.Index(s[start+2:], "}}")
+		if end < 0 {
+			break
+		}
+		end += start + 4
+		b.WriteString(url.QueryEscape(s[:start]))
+		b.WriteString(s[start:end])
+		s = s[end:]
+	}
+	b.WriteString(url.QueryEscape(s))
+	return b.String()
 }
 
 // authHeader builds the Authorization header implied by Auth, unless the

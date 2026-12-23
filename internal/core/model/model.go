@@ -86,7 +86,9 @@ type API struct {
 	Query    []KV   `yaml:"query,omitempty" json:"query,omitempty"`
 	Body     Body   `yaml:"body,omitempty" json:"body"`
 	Auth     Auth   `yaml:"auth,omitempty" json:"auth"`
-	Meta     Meta   `yaml:"meta,omitempty" json:"meta"`
+	// Resolve pins host:port to fixed IPs, same syntax as cURL --resolve.
+	Resolve []string `yaml:"resolve,omitempty" json:"resolve,omitempty"`
+	Meta    Meta     `yaml:"meta,omitempty" json:"meta"`
 }
 
 // EffectiveProtocol returns the normalized protocol (http, sse, ws, or grpc).

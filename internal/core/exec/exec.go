@@ -140,6 +140,13 @@ func Do(ctx context.Context, opts Options) (*Result, error) {
 	if req.Insecure {
 		t.TLSClientConfig = &tls.Config{InsecureSkipVerify: true}
 	}
+	if len(req.Resolve) > 0 {
+		dial, err := ResolveDialer(req.Resolve, t.DialContext)
+		if err != nil {
+			return nil, err
+		}
+		t.DialContext = dial
+	}
 	client := &http.Client{Transport: t, Timeout: opts.Timeout}
 
 	var (
