@@ -36,7 +36,7 @@ export function Kbd({ children, className }: { children: ReactNode; className?: 
   return (
     <kbd
       className={cx(
-        "kbd-font inline-flex min-h-[17px] min-w-[17px] items-center justify-center rounded border border-line-strong bg-subtle px-1 py-[1px] text-[10px] font-medium leading-none text-ink2",
+        "kbd-font inline-flex min-h-[17px] min-w-[17px] items-center justify-center rounded bg-muted/70 px-1 py-[1px] text-[10px] font-medium leading-none text-ink2",
         className,
       )}
     >
@@ -104,9 +104,9 @@ export function IconButton({
         "motion inline-flex shrink-0 items-center justify-center rounded-md border",
         dims,
         active
-          ? "border-line-strong bg-subtle text-ink"
+          ? "border-transparent bg-muted text-ink"
           : variant === "secondary"
-            ? "border-line bg-canvas text-ink2 hover:border-line-strong hover:bg-subtle hover:text-ink"
+            ? "border-transparent bg-subtle text-ink2 hover:bg-muted hover:text-ink"
             : "border-transparent text-ink2 hover:bg-subtle hover:text-ink",
         disabled && "pointer-events-none opacity-40",
         className,
@@ -143,7 +143,7 @@ export function Button({
   };
   const variants = {
     primary: "border border-transparent bg-accent text-white font-semibold hover:bg-accent-hover",
-    secondary: "border border-line bg-canvas text-ink hover:border-line-strong hover:bg-subtle",
+    secondary: "border border-transparent bg-subtle text-ink hover:bg-muted",
     ghost: "border border-transparent text-ink2 hover:bg-subtle hover:text-ink",
     danger: "border border-rose/30 bg-rose-soft text-rose hover:border-rose/50",
   };
@@ -338,7 +338,7 @@ export function ActorTag({
   return (
     <span
       className={cx(
-        "inline-flex shrink-0 items-center rounded border border-line bg-subtle font-medium uppercase tracking-[0.05em] text-ink3",
+        "inline-flex shrink-0 items-center rounded bg-subtle font-medium uppercase tracking-[0.05em] text-ink3",
         sizing,
       )}
     >
@@ -362,10 +362,10 @@ export function EnvCapsule({
   const isProd = /prod|production|live/i.test(name);
   const isStaging = /stag|stage|dev|test/i.test(name);
   const style = isProd
-    ? "border-amber/35 bg-amber-soft text-amber"
+    ? "border-transparent bg-amber-soft text-amber"
     : isStaging
-      ? "border-line bg-canvas text-ink"
-      : "border-line bg-canvas text-ink";
+      ? "border-transparent text-ink"
+      : "border-transparent text-ink";
   const dot = isProd ? "bg-amber" : isStaging ? "bg-emerald" : "bg-accent";
 
   return (
@@ -374,7 +374,7 @@ export function EnvCapsule({
         "inline-flex shrink-0 items-center gap-1.5 rounded-md border font-medium",
         size === "xs" ? "h-[20px] px-1.5 text-[10.5px]" : "h-[28px] px-2.5 text-[11.5px]",
         style,
-        interactive && !isProd && "hover:border-line-strong hover:bg-subtle",
+        interactive && !isProd && "hover:bg-subtle",
       )}
     >
       <span className={cx("h-1.5 w-1.5 shrink-0 rounded-full", dot)} />
@@ -434,10 +434,10 @@ export function UnderlineTabs<T extends string>({
             {item.badge !== undefined && item.badge !== null && (
               <span
                 className={cx(
-                  "mono rounded border px-1 py-[0.5px] text-[10px] leading-tight",
+                  "mono rounded px-1 py-[0.5px] text-[10px] leading-tight",
                   active
-                    ? "border-line-strong bg-subtle text-ink"
-                    : "border-line bg-subtle/70 text-ink3",
+                    ? "bg-muted/80 text-ink"
+                    : "bg-subtle text-ink3",
                 )}
               >
                 {item.badge}

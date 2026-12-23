@@ -10,7 +10,7 @@ export function ToastHost() {
 
   useEffect(() => {
     if (!toast) return;
-    const ms = toast.action ? 6500 : 3200;
+    const ms = toast.action || toast.tone === "error" ? 6500 : 3200;
     const id = window.setTimeout(() => dismissToast(), ms);
     return () => window.clearTimeout(id);
   }, [toast, dismissToast]);
@@ -30,10 +30,13 @@ export function ToastHost() {
     <div
       key={toast.id}
       role="status"
-      className="popover-surface anim-toast fixed bottom-9 right-3 z-50 flex max-w-[460px] items-center gap-2.5 rounded-lg py-2 pl-3 pr-2.5"
+      className="popover-surface anim-toast fixed bottom-9 right-3 z-50 flex w-max max-w-[min(460px,calc(100vw-24px))] items-start gap-2.5 rounded-lg py-2 pl-3 pr-2.5"
+      title={toast.text}
     >
-      <span className={cx("h-2 w-2 shrink-0 rounded-full", dotColor)} />
-      <span className="text-[12px] font-medium text-ink">{toast.text}</span>
+      <span className={cx("mt-[5px] h-2 w-2 shrink-0 rounded-full", dotColor)} />
+      <span className="line-clamp-3 min-w-0 break-words text-[12px] font-medium text-ink [overflow-wrap:anywhere]">
+        {toast.text}
+      </span>
       {toast.action && (
         <Button
           size="xs"

@@ -156,6 +156,11 @@ export function CommandPalette() {
         },
       },
       {
+        id: "settings",
+        label: "Open settings",
+        run: () => set({ paletteOpen: false, settingsOpen: true }),
+      },
+      {
         id: "reload",
         label: "Reload workspace from disk",
         run: () => {

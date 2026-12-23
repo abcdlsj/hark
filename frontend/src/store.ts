@@ -86,6 +86,7 @@ interface State {
   curlModalOpen: boolean;
   curlExportOpen: boolean;
   httpModalOpen: boolean;
+  settingsOpen: boolean;
   confirmDeleteId: string | null;
   toast: ToastItem | null;
 
@@ -251,6 +252,7 @@ export const useStore = create<State>((set, get) => ({
   curlModalOpen: false,
   curlExportOpen: false,
   httpModalOpen: false,
+  settingsOpen: false,
   confirmDeleteId: null,
   toast: null,
 

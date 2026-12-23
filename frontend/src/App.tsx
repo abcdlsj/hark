@@ -5,6 +5,7 @@ import { ConfirmDeleteModal } from "./components/ConfirmDeleteModal";
 import { CurlExportModal } from "./components/CurlExportModal";
 import { CurlImportModal } from "./components/CurlImportModal";
 import { HttpCollectionModal } from "./components/HttpCollectionModal";
+import { SettingsModal } from "./components/SettingsModal";
 import { Navigator } from "./components/Navigator";
 import { cx, TooltipProvider } from "./components/Primitives";
 import { RequestWorkbench } from "./components/RequestWorkbench";
@@ -99,6 +100,11 @@ export function App() {
       if (mod && event.key.toLowerCase() === "s") {
         event.preventDefault();
         void saveEditor();
+        return;
+      }
+      if (mod && event.key === ",") {
+        event.preventDefault();
+        set({ settingsOpen: true });
         return;
       }
       if (mod && event.key.toLowerCase() === "k") {
@@ -257,6 +263,7 @@ export function App() {
         <CurlImportModal />
         <CurlExportModal />
         <HttpCollectionModal />
+        <SettingsModal />
         <ConfirmDeleteModal />
         <ToastHost />
       </div>

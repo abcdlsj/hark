@@ -1,6 +1,6 @@
 import ReactDOM from "react-dom/client";
 import { Events } from "@wailsio/runtime";
-import "@fontsource-variable/plus-jakarta-sans";
+import "@fontsource-variable/geist";
 import "@fontsource-variable/geist-mono";
 import "./styles.css";
 import { App } from "./App";

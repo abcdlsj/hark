@@ -146,7 +146,7 @@ export function Navigator() {
       </div>
 
       {/* Integrated Filter Input */}
-      <div className="flex h-[34px] shrink-0 items-center gap-2 border-b border-line bg-canvas px-2.5 focus-within:bg-canvas">
+      <div className="mx-2 mb-1 mt-2 flex h-[30px] shrink-0 items-center gap-2 rounded-md bg-muted/50 px-2 focus-within:bg-muted/80">
         <Search className="h-3.5 w-3.5 shrink-0 text-ink3" strokeWidth={1.85} />
         <input
           value={sidebarQuery}
@@ -491,7 +491,7 @@ function ActivityRow({
       {(isAdhoc || log.derived_from) && (
         <div className="flex items-center gap-1.5 text-[10px] text-ink3">
           {isAdhoc && (
-            <span className="rounded border border-line bg-canvas px-1 py-[0.5px] font-medium text-ink3">
+            <span className="rounded bg-subtle px-1 py-[0.5px] font-medium text-ink3">
               adhoc
             </span>
           )}

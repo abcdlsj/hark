@@ -68,7 +68,7 @@ export function WorkspaceOverview() {
     <section className="scroll flex min-h-0 flex-1 flex-col overflow-y-auto bg-canvas p-6">
       <div className="mx-auto flex w-full max-w-[960px] flex-col gap-5">
         {/* Workspace Header */}
-        <div className="flex flex-wrap items-start justify-between gap-4 border-b border-line pb-5">
+        <div className="flex flex-wrap items-start justify-between gap-4 pb-2">
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2.5">
               <h1 className="truncate text-[20px] font-bold tracking-[-0.02em] text-ink">
@@ -110,7 +110,7 @@ export function WorkspaceOverview() {
 
         {/* Telemetry Summary Strip */}
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-          <div className="rounded-lg border border-line bg-chrome/60 p-3.5">
+          <div className="rounded-lg bg-subtle/70 p-3.5">
             <div className="eyebrow">Endpoints</div>
             <div className="mt-2">
               <MetricDisplay num={apis.length} unit={apis.length === 1 ? "route" : "routes"} size="lg" />
@@ -121,7 +121,7 @@ export function WorkspaceOverview() {
           <button
             type="button"
             onClick={() => openVars()}
-            className="motion group rounded-lg border border-line bg-chrome/60 p-3.5 text-left hover:border-line-strong hover:bg-subtle/60"
+            className="motion group rounded-lg bg-subtle/70 p-3.5 text-left hover:bg-subtle"
           >
             <div className="flex items-center justify-between">
               <span className="eyebrow">Variables</span>
@@ -138,7 +138,7 @@ export function WorkspaceOverview() {
           <button
             type="button"
             onClick={() => openVars()}
-            className="motion group rounded-lg border border-line bg-chrome/60 p-3.5 text-left hover:border-line-strong hover:bg-subtle/60"
+            className="motion group rounded-lg bg-subtle/70 p-3.5 text-left hover:bg-subtle"
           >
             <div className="flex items-center justify-between">
               <span className="eyebrow">OS Keychain</span>
@@ -150,7 +150,7 @@ export function WorkspaceOverview() {
             <div className="mt-1.5 text-[11.5px] text-ink3">Redacted from logs & YAML</div>
           </button>
 
-          <div className="rounded-lg border border-line bg-chrome/60 p-3.5">
+          <div className="rounded-lg bg-subtle/70 p-3.5">
             <div className="flex items-center justify-between">
               <span className="eyebrow">2xx Health</span>
               <span className="mono text-[11px] font-medium text-ink2">
@@ -177,8 +177,8 @@ export function WorkspaceOverview() {
         {/* Lower Split: Saved Endpoints + Recent Activity */}
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           {/* Saved Endpoints */}
-          <div className="flex flex-col overflow-hidden rounded-lg border border-line bg-canvas">
-            <div className="flex h-[36px] items-center justify-between border-b border-line bg-chrome/60 px-3.5">
+          <div className="flex flex-col overflow-hidden">
+            <div className="flex h-[36px] items-center justify-between border-b border-line-subtle px-2">
               <span className="text-[12px] font-semibold text-ink">Saved Endpoints</span>
               <span className="mono text-[11px] text-ink3">{apis.length} total</span>
             </div>
@@ -196,7 +196,7 @@ export function WorkspaceOverview() {
                 </pre>
               </div>
             ) : (
-              <div className="divide-y divide-line-subtle">
+              <div className="pt-1">
                 {apis.slice(0, 8).map((item) => {
                   const sMeta = statusMeta(item.last_status);
                   return (
@@ -204,7 +204,7 @@ export function WorkspaceOverview() {
                       key={item.id}
                       type="button"
                       onClick={() => void selectApi(item.id)}
-                      className="motion group flex w-full items-center gap-2.5 px-3.5 py-2.5 text-left hover:bg-subtle/60"
+                      className="motion group flex w-full items-center gap-2.5 rounded-md px-2 py-2 text-left hover:bg-subtle/70"
                     >
                       <MethodBadge method={item.method} short className="w-[38px] shrink-0 text-[10.5px]" />
                       <div className="min-w-0 flex-1">
@@ -227,8 +227,8 @@ export function WorkspaceOverview() {
           </div>
 
           {/* Recent Activity */}
-          <div className="flex flex-col overflow-hidden rounded-lg border border-line bg-canvas">
-            <div className="flex h-[36px] items-center justify-between border-b border-line bg-chrome/60 px-3.5">
+          <div className="flex flex-col overflow-hidden">
+            <div className="flex h-[36px] items-center justify-between border-b border-line-subtle px-2">
               <span className="text-[12px] font-semibold text-ink">Recent Activity</span>
               <span className="mono text-[11px] text-ink3">Human & Agent runs</span>
             </div>
@@ -243,7 +243,7 @@ export function WorkspaceOverview() {
                 </span>
               </div>
             ) : (
-              <div className="divide-y divide-line-subtle">
+              <div className="pt-1">
                 {history.slice(0, 7).map((log) => {
                   const dur = splitDuration(log.duration_ms);
                   const sMeta = statusMeta(log.status);
@@ -252,7 +252,7 @@ export function WorkspaceOverview() {
                       key={log.id}
                       type="button"
                       onClick={() => void openSnapshot(log.id)}
-                      className="motion group flex w-full items-center gap-2.5 px-3.5 py-2.5 text-left hover:bg-subtle/60"
+                      className="motion group flex w-full items-center gap-2.5 rounded-md px-2 py-2 text-left hover:bg-subtle/70"
                     >
                       <ActorTag actor={log.actor} size="xs" />
                       <MethodBadge method={log.method} short className="w-[34px] shrink-0 text-[10px]" />
@@ -278,9 +278,9 @@ export function WorkspaceOverview() {
         </div>
 
         {/* AI Agent & CLI Briefing Strip */}
-        <div className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-line bg-chrome/60 px-4 py-3">
+        <div className="flex flex-wrap items-center justify-between gap-4 rounded-lg bg-subtle/70 px-4 py-3">
           <div className="flex min-w-0 items-center gap-3">
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-violet/25 bg-violet-soft text-violet">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-violet-soft text-violet">
               <Sparkles className="h-4 w-4" />
             </div>
             <div className="min-w-0">

@@ -156,7 +156,7 @@ export function ResponseInspector() {
       {/* Compact Hoppscotch-style Response Metadata Strip */}
       {view ? (
         <div className="shrink-0">
-          <div className="flex min-h-[38px] flex-wrap items-center justify-between gap-x-4 gap-y-1.5 border-b border-line bg-chrome/60 px-3 py-1.5">
+          <div className="flex min-h-[38px] flex-wrap items-center justify-between gap-x-4 gap-y-1.5 px-3 py-1.5">
             <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11.5px]">
               <div className="flex items-center gap-1.5">
                 <span className="text-ink3">Status:</span>
@@ -236,7 +236,7 @@ export function ResponseInspector() {
           )}
         </div>
       ) : (
-        <div className="flex h-[38px] shrink-0 items-center justify-between border-b border-line bg-chrome/60 px-3">
+        <div className="flex h-[38px] shrink-0 items-center justify-between px-3">
           <span className="text-[12px] font-semibold text-ink2">Response</span>
           <span className="mono text-[11px] text-ink3">Ready</span>
         </div>

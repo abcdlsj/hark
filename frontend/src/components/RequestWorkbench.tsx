@@ -147,7 +147,7 @@ export function RequestWorkbench() {
       )}
 
       {/* Compact Identity & Actions Header */}
-      <div className="flex h-[38px] shrink-0 items-center justify-between gap-2 border-b border-line bg-chrome/60 px-3">
+      <div className="flex h-[38px] shrink-0 items-center justify-between gap-2 bg-canvas px-3">
         <IdentityPopover
           open={savePopoverOpen}
           onOpenChange={(open) => set({ savePopoverOpen: open })}
@@ -175,12 +175,12 @@ export function RequestWorkbench() {
           </Button>
 
           {/* Unified Import / Export cURL control */}
-          <div className="inline-flex h-[26px] shrink-0 items-center divide-x divide-line overflow-hidden rounded border border-line bg-canvas">
+          <div className="inline-flex h-[26px] shrink-0 items-center gap-0.5">
             <Tip label="Import cURL command (⌘V)">
               <button
                 type="button"
                 onClick={() => set({ curlModalOpen: true })}
-                className="motion inline-flex h-full items-center gap-1 px-2 text-[11.5px] font-medium text-ink2 hover:bg-subtle hover:text-ink"
+                className="motion inline-flex h-full items-center gap-1 rounded px-2 text-[11.5px] font-medium text-ink2 hover:bg-subtle hover:text-ink"
               >
                 <ArrowDownToLine className="h-3 w-3 text-ink3" strokeWidth={1.9} />
                 <span>Import</span>
@@ -192,7 +192,7 @@ export function RequestWorkbench() {
                 <button
                   type="button"
                   title="Export as cURL (⌘⇧C)"
-                  className="motion inline-flex h-full items-center gap-1 px-2 text-[11.5px] font-medium text-ink2 hover:bg-subtle hover:text-ink"
+                  className="motion inline-flex h-full items-center gap-1 rounded px-2 text-[11.5px] font-medium text-ink2 hover:bg-subtle hover:text-ink"
                 >
                   <ArrowUpFromLine className="h-3 w-3 text-ink3" strokeWidth={1.9} />
                   <span>Export as cURL</span>

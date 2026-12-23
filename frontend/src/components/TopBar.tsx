@@ -12,6 +12,7 @@ import {
   Plus,
   RefreshCw,
   Search,
+  Settings,
   Sun,
 } from "lucide-react";
 import { useState } from "react";
@@ -225,7 +226,7 @@ export function TopBar() {
       <button
         type="button"
         onClick={() => set({ paletteOpen: true })}
-        className="motion flex h-[28px] min-w-[140px] max-w-[340px] flex-1 items-center gap-2 rounded-md border border-line bg-subtle/80 px-2.5 text-[12px] text-ink3 hover:border-line-strong hover:bg-canvas hover:text-ink2"
+        className="motion flex h-[28px] min-w-[140px] max-w-[340px] flex-1 items-center gap-2 rounded-md bg-muted/60 px-2.5 text-[12px] text-ink3 hover:bg-muted hover:text-ink2"
       >
         <Search className="h-3.5 w-3.5 shrink-0" strokeWidth={1.85} />
         <span className="truncate">Search endpoints or commands…</span>
@@ -306,6 +307,12 @@ export function TopBar() {
             ) : (
               <Moon className="h-[14px] w-[14px]" strokeWidth={1.85} />
             )}
+          </IconButton>
+        </Tip>
+
+        <Tip label="Settings (⌘,)">
+          <IconButton onClick={() => set({ settingsOpen: true })}>
+            <Settings className="h-[14px] w-[14px]" strokeWidth={1.85} />
           </IconButton>
         </Tip>
 

@@ -46,7 +46,7 @@ export function KVTable({
     <div className="flex h-full min-h-0 flex-col bg-canvas">
       {/* Hoppscotch-style section sub-header */}
       {title && (
-        <div className="flex h-[32px] shrink-0 items-center justify-between border-b border-line bg-chrome/60 px-3">
+        <div className="flex h-[34px] shrink-0 items-center justify-between px-3 pt-1">
           <span className="text-[11.5px] font-semibold text-ink2">{title}</span>
           <div className="flex items-center gap-0.5">
             {rows.length > 0 && (
@@ -66,10 +66,10 @@ export function KVTable({
       )}
 
       {/* Column Headers */}
-      <div className="grid h-[28px] shrink-0 grid-cols-[36px_36%_1fr_34px] items-center border-b border-line bg-subtle/40">
+      <div className="grid h-[28px] shrink-0 grid-cols-[36px_36%_1fr_34px] items-center border-b border-line-subtle">
         <span />
         <span className="eyebrow px-2.5">Key</span>
-        <span className="eyebrow border-l border-line px-2.5">Value</span>
+        <span className="eyebrow px-2.5">Value</span>
         <span />
       </div>
 
@@ -79,7 +79,7 @@ export function KVTable({
           row === null ? (
             <div
               key="__new"
-              className="grid h-[34px] grid-cols-[36px_36%_1fr_34px] items-center border-b border-line-subtle bg-chrome/30 focus-within:bg-canvas"
+              className="grid h-[34px] grid-cols-[36px_36%_1fr_34px] items-center focus-within:bg-subtle/45"
             >
               <span className="flex items-center justify-center text-ink3">
                 <Plus className="h-3 w-3" strokeWidth={1.8} />
@@ -91,7 +91,7 @@ export function KVTable({
                   placeholder={keyPlaceholder}
                 />
               </div>
-              <div className="flex h-full min-w-0 items-center border-l border-line-subtle">
+              <div className="flex h-full min-w-0 items-center">
                 <VarField
                   value=""
                   expandOnFocus
@@ -111,7 +111,7 @@ export function KVTable({
             <div
               key={index}
               className={cx(
-                "motion group grid h-[34px] grid-cols-[36px_36%_1fr_34px] items-center border-b border-line-subtle hover:bg-subtle/35 focus-within:bg-subtle/45",
+                "motion group grid h-[34px] grid-cols-[36px_36%_1fr_34px] items-center hover:bg-subtle/35 focus-within:bg-subtle/45",
                 !isOn(row) && "opacity-45",
               )}
             >
@@ -134,7 +134,7 @@ export function KVTable({
               <div className="flex h-full min-w-0 items-center">
                 <VarField value={row.key} onChange={(key) => update(index, { key })} placeholder="key" />
               </div>
-              <div className="flex h-full min-w-0 items-center border-l border-line-subtle">
+              <div className="flex h-full min-w-0 items-center">
                 <VarField
                   value={row.value}
                   expandOnFocus

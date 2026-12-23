@@ -268,7 +268,7 @@ export function OmniUrlBar() {
   const hoverVar = hover ? vars.find((v) => v.key === hover.key) : undefined;
 
   return (
-    <div className={cx("relative shrink-0 border-b border-line bg-canvas px-3 py-2.5", running && "inflight-bar")}>
+    <div className={cx("relative shrink-0 bg-canvas px-3 pb-1.5 pt-2.5", running && "inflight-bar")}>
       <div className="flex items-start gap-2">
         {/* Fixed-height anchor slot so expanding long URLs on focus never shifts layout below */}
         <div className="relative h-[36px] min-w-0 flex-1">
@@ -277,11 +277,11 @@ export function OmniUrlBar() {
               "absolute inset-x-0 top-0 flex min-h-[36px] items-stretch overflow-hidden rounded-md border transition-colors",
               focused
                 ? "z-30 border-accent bg-canvas shadow-[var(--shadow-pop)] ring-2 ring-accent/15"
-                : "h-[36px] border-line-strong bg-subtle/50 hover:border-ink3/50",
+                : "h-[36px] border-transparent bg-subtle hover:bg-muted/70",
             )}
           >
             {/* Protocol selector (HTTP / SSE / WS / gRPC) */}
-            <div className="flex shrink-0 items-start border-r border-line bg-chrome">
+            <div className="flex shrink-0 items-start">
               <DropdownMenu.Root>
                 <DropdownMenu.Trigger asChild>
                   <button
@@ -323,7 +323,7 @@ export function OmniUrlBar() {
 
             {/* Intrinsic-width Method selector (shown for HTTP and SSE) */}
             {(protocol === "http" || protocol === "sse") && (
-              <div className="flex shrink-0 items-start border-r border-line bg-chrome">
+              <div className="flex shrink-0 items-start">
                 <DropdownMenu.Root>
                   <DropdownMenu.Trigger asChild>
                     <button
