@@ -1,6 +1,6 @@
 import * as Tooltip from "@radix-ui/react-tooltip";
 import clsx from "clsx";
-import { ChevronDown, Sparkles } from "lucide-react";
+import { Bot, ChevronDown } from "lucide-react";
 import type { ReactNode } from "react";
 import { methodMeta, statusMeta } from "../lib/format";
 
@@ -336,7 +336,7 @@ export function ActorTag({
           sizing,
         )}
       >
-        <Sparkles className="h-2.5 w-2.5" strokeWidth={2.2} />
+        <Bot className="h-3 w-3" strokeWidth={2} />
         {normalized}
       </span>
     );

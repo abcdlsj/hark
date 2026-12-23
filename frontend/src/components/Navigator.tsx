@@ -10,7 +10,7 @@ import {
   Play,
   Plus,
   Search,
-  Sparkles,
+  Bot,
   Trash2,
   X,
 } from "lucide-react";
@@ -254,11 +254,8 @@ export function Navigator() {
                               <div className="flex shrink-0 items-center gap-1">
                                 {loadingApiId === item.id && <Spinner className="h-3 w-3 text-accent-text" />}
                                 {hasAgentDot && loadingApiId !== item.id && (
-                                  <span
-                                    title="Updated by AI agent"
-                                    className="inline-flex h-4 w-4 items-center justify-center rounded bg-violet-soft text-violet"
-                                  >
-                                    <Sparkles className="h-2.5 w-2.5" />
+                                  <span title="Updated by an agent" className="inline-flex text-violet">
+                                    <Bot className="h-3.5 w-3.5" strokeWidth={1.9} />
                                   </span>
                                 )}
                                 {item.last_status >= 400 && loadingApiId !== item.id && (

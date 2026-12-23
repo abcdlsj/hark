@@ -4,6 +4,7 @@ import {
   ArrowDownToLine,
   ArrowUpFromLine,
   BookmarkPlus,
+  Bot,
   Check,
   ChevronDown,
   Columns2,
@@ -445,6 +446,7 @@ function IdentityPopover({
       ? `${editorName} (${cleanId})`
       : cleanId
     : "Click to name & save endpoint";
+  const hint = isAgentEdited ? `${titleHint}\nLast edited by an agent` : titleHint;
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -456,9 +458,12 @@ function IdentityPopover({
       <Popover.Trigger asChild>
         <button
           type="button"
-          title={titleHint}
-          className="motion -ml-1.5 flex min-w-0 flex-1 items-center gap-2 rounded-md px-1.5 py-1 text-left hover:bg-subtle"
+          title={hint}
+          className="motion -ml-1.5 flex min-w-0 flex-1 items-center gap-1.5 rounded-md px-1.5 py-1 text-left hover:bg-subtle"
         >
+          {isAgentEdited && (
+            <Bot className="h-3.5 w-3.5 shrink-0 text-violet" strokeWidth={1.9} aria-label="Last edited by an agent" />
+          )}
           {cleanId.includes("/") && (
             <span className="shrink-0 text-base text-ink3">
               {cleanId.slice(0, cleanId.lastIndexOf("/"))}
@@ -473,13 +478,6 @@ function IdentityPopover({
           >
             {editorName || cleanId || "Untitled Request"}
           </span>
-          {dirty && (
-            <span
-              className="h-1.5 w-1.5 shrink-0 rounded-full bg-amber"
-              title="Unsaved changes"
-            />
-          )}
-          {isAgentEdited && <ActorTag actor="agent" size="xs" />}
         </button>
       </Popover.Trigger>
       <Popover.Portal>
@@ -770,17 +768,7 @@ export function RequestHeader() {
         />
 
         <div className="flex shrink-0 items-center gap-1.5">
-          <Button
-            size="xs"
-            variant={dirty ? "primary" : "ghost"}
-            disabled={saving}
-            onClick={() => void saveEditor()}
-            title="Save endpoint (⌘S)"
-            className="h-[26px] px-2.5 text-sm"
-          >
-            {saving ? <Spinner className="h-3 w-3" /> : <Save className="h-3 w-3" strokeWidth={2} />}
-            <SwapText value={saving ? "Saving…" : dirty ? "Save" : "Saved"} options={["Save", "Saved"]} />
-          </Button>
+          <SaveButton dirty={dirty} saving={saving} onSave={() => void saveEditor()} />
 
           <DropdownMenu.Root>
             <DropdownMenu.Trigger asChild>
@@ -858,5 +846,53 @@ export function RequestHeader() {
       </div>
 
     </>
+  );
+}
+
+/**
+ * Icon-only save control. Clean: muted icon. Dirty: accent dot on the icon.
+ * Saving: spinner. Just saved: a check for a moment, then back to idle.
+ */
+function SaveButton({ dirty, saving, onSave }: { dirty: boolean; saving: boolean; onSave: () => void }) {
+  const [justSaved, setJustSaved] = useState(false);
+  const [wasSaving, setWasSaving] = useState(false);
+  useEffect(() => {
+    if (saving) {
+      setWasSaving(true);
+      return;
+    }
+    if (!wasSaving) return;
+    setWasSaving(false);
+    if (dirty) return;
+    setJustSaved(true);
+    const id = window.setTimeout(() => setJustSaved(false), 1200);
+    return () => window.clearTimeout(id);
+  }, [saving, dirty, wasSaving]);
+
+  const label = saving ? "Saving…" : justSaved ? "Saved" : dirty ? "Save changes (⌘S)" : "No unsaved changes";
+  return (
+    <Tip label={label}>
+      <button
+        type="button"
+        aria-label={label}
+        disabled={saving}
+        onClick={onSave}
+        className={cx(
+          "motion relative inline-flex h-[26px] w-[26px] items-center justify-center rounded-md hover:bg-subtle",
+          dirty ? "text-ink" : "text-ink3 hover:text-ink2",
+        )}
+      >
+        {saving ? (
+          <Spinner className="h-3.5 w-3.5" />
+        ) : justSaved ? (
+          <Check className="h-3.5 w-3.5 text-emerald" strokeWidth={2.2} />
+        ) : (
+          <Save className="h-3.5 w-3.5" strokeWidth={1.85} />
+        )}
+        {dirty && !saving && (
+          <span className="absolute right-[3px] top-[3px] h-[7px] w-[7px] rounded-full bg-accent ring-2 ring-canvas" />
+        )}
+      </button>
+    </Tip>
   );
 }
