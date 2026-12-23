@@ -29,8 +29,8 @@ export class ErrorBoundary extends Component<Props, State> {
           <div className="mx-auto mb-3 flex h-9 w-9 items-center justify-center rounded-md border border-rose/25 bg-rose-soft text-rose">
             <AlertTriangle className="h-4 w-4" strokeWidth={1.9} />
           </div>
-          <div className="text-[14px] font-semibold text-ink">Something went wrong in the UI</div>
-          <p className="mt-1.5 break-words mono text-[11.5px] leading-relaxed text-ink3 select-text">
+          <div className="text-lg font-semibold text-ink">Something went wrong in the UI</div>
+          <p className="mt-1.5 break-words mono text-sm leading-relaxed text-ink3 select-text">
             {this.state.error.message || String(this.state.error)}
           </p>
           <div className="mt-4 flex items-center justify-center gap-2">

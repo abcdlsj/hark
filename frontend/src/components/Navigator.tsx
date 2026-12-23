@@ -4,7 +4,6 @@ import {
   ChevronDown,
   ChevronRight,
   Copy,
-  Folder,
   GitBranch,
   Lock,
   MoreHorizontal,
@@ -20,7 +19,7 @@ import { useShallow } from "zustand/react/shallow";
 import { relativeTime, splitDuration, statusMeta } from "../lib/format";
 import type { ListItem, Log, RequestDiff } from "../lib/types";
 import { useStore } from "../store";
-import { ActorTag, cx, EnvCapsule, IconButton, MethodBadge, Tip, UnderlineTabs } from "./Primitives";
+import { ActorTag, cx, IconButton, MethodBadge, Tip, UnderlineTabs } from "./Primitives";
 import { NavigatorEmptyState, Spinner } from "./VisualStates";
 
 interface Group {
@@ -153,7 +152,7 @@ export function Navigator() {
           onChange={(e) => set({ sidebarQuery: e.target.value })}
           placeholder={sidebarTab === "endpoints" ? "Filter endpoints…" : "Filter activity…"}
           spellCheck={false}
-          className="h-full w-full min-w-0 bg-transparent text-[12px] text-ink placeholder:text-ink3"
+          className="h-full w-full min-w-0 bg-transparent text-base text-ink placeholder:text-ink3"
         />
         {sidebarQuery && (
           <button
@@ -189,18 +188,14 @@ export function Navigator() {
                         onClick={() =>
                           setCollapsed((prev) => ({ ...prev, [group.name]: !prev[group.name] }))
                         }
-                        className="motion group flex h-[26px] w-full items-center gap-1.5 px-2.5 text-left text-ink2 hover:bg-subtle hover:text-ink"
+                        className="motion group mx-1.5 mt-1 flex h-[28px] w-[calc(100%-12px)] items-center gap-1.5 rounded-md px-1.5 text-left text-ink3 hover:text-ink2"
                       >
                         {isCollapsed ? (
                           <ChevronRight className="h-3 w-3 shrink-0 text-ink3" />
                         ) : (
                           <ChevronDown className="h-3 w-3 shrink-0 text-ink3" />
                         )}
-                        <Folder className="h-3 w-3 shrink-0 text-ink3" strokeWidth={1.8} />
-                        <span className="truncate text-[11.5px] font-semibold tracking-tight">
-                          {group.name}
-                        </span>
-                        <span className="ml-auto mono text-[10px] text-ink3">{group.items.length}</span>
+                        <span className="truncate text-sm font-medium">{group.name}</span>
                       </button>
                     )}
 
@@ -223,17 +218,15 @@ export function Navigator() {
                               }}
                               title={`${item.name && item.name !== item.id ? `${item.name} (${item.id})\n` : `${item.id}\n`}${item.method} ${item.url}`}
                               className={cx(
-                                "motion group relative flex h-[30px] cursor-default items-center gap-2 pr-2",
-                                group.name ? "pl-5" : "pl-3",
-                                active
-                                  ? "bg-subtle text-ink before:absolute before:inset-y-0 before:left-0 before:w-[2px] before:bg-accent"
-                                  : "text-ink2 hover:bg-subtle/70 hover:text-ink",
+                                "motion group relative mx-1.5 flex h-[30px] cursor-default items-center gap-2 rounded-md pr-1.5",
+                                group.name ? "pl-[22px]" : "pl-2",
+                                active ? "bg-muted/70 text-ink" : "text-ink2 hover:bg-subtle hover:text-ink",
                               )}
                             >
                               {item.protocol === "sse" || item.protocol === "ws" || item.protocol === "grpc" ? (
                                 <span
                                   className={cx(
-                                    "mono w-[34px] shrink-0 text-left text-[10px] font-bold uppercase",
+                                    "mono w-[34px] shrink-0 text-left text-xs font-semibold",
                                     item.protocol === "ws"
                                       ? "text-emerald"
                                       : item.protocol === "grpc"
@@ -247,13 +240,13 @@ export function Navigator() {
                                 <MethodBadge
                                   method={item.method}
                                   short
-                                  className="w-[34px] shrink-0 text-left text-[10px]"
+                                  className="w-[34px] shrink-0 text-left text-xs"
                                 />
                               )}
                               <span
                                 className={cx(
-                                  "min-w-0 flex-1 truncate text-[12px]",
-                                  active ? "font-semibold text-ink" : "font-normal",
+                                  "min-w-0 flex-1 truncate text-base",
+                                  active ? "font-medium text-ink" : "font-normal",
                                 )}
                               >
                                 {item.name && item.name !== item.id ? item.name : action}
@@ -269,8 +262,8 @@ export function Navigator() {
                                     <Sparkles className="h-2.5 w-2.5" />
                                   </span>
                                 )}
-                                {item.last_status > 0 && loadingApiId !== item.id && (
-                                  <span className={cx("mono text-[10px] font-semibold group-hover:hidden", sMeta.textClass)}>
+                                {item.last_status >= 400 && loadingApiId !== item.id && (
+                                  <span className={cx("mono text-xs font-medium group-hover:hidden", sMeta.textClass)}>
                                     {item.last_status}
                                   </span>
                                 )}
@@ -295,21 +288,21 @@ export function Navigator() {
                                     >
                                       <DropdownMenu.Item
                                         onSelect={() => void duplicateApi(item.id)}
-                                        className="motion flex cursor-default items-center gap-2 rounded-md px-2 py-1.5 text-[12px] text-ink outline-none data-[highlighted]:bg-subtle"
+                                        className="motion flex cursor-default items-center gap-2 rounded-md px-2 py-1.5 text-base text-ink outline-none data-[highlighted]:bg-subtle"
                                       >
                                         <Copy className="h-3.5 w-3.5 text-ink3" />
                                         <span>Duplicate…</span>
                                       </DropdownMenu.Item>
                                       <DropdownMenu.Item
                                         onSelect={() => void copyCurl(false, item.id)}
-                                        className="motion flex cursor-default items-center gap-2 rounded-md px-2 py-1.5 text-[12px] text-ink outline-none data-[highlighted]:bg-subtle"
+                                        className="motion flex cursor-default items-center gap-2 rounded-md px-2 py-1.5 text-base text-ink outline-none data-[highlighted]:bg-subtle"
                                       >
                                         <ArrowUpFromLine className="h-3.5 w-3.5 text-ink3" />
                                         <span>Export as cURL ({"{{vars}}"})</span>
                                       </DropdownMenu.Item>
                                       <DropdownMenu.Item
                                         onSelect={() => void copyCurl(true, item.id)}
-                                        className="motion flex cursor-default items-center gap-2 rounded-md px-2 py-1.5 text-[12px] text-ink2 outline-none data-[highlighted]:bg-subtle data-[highlighted]:text-ink"
+                                        className="motion flex cursor-default items-center gap-2 rounded-md px-2 py-1.5 text-base text-ink2 outline-none data-[highlighted]:bg-subtle data-[highlighted]:text-ink"
                                       >
                                         <ArrowUpFromLine className="h-3.5 w-3.5 text-ink3" />
                                         <span>Export as cURL (resolved)</span>
@@ -317,7 +310,7 @@ export function Navigator() {
                                       <DropdownMenu.Separator className="my-1 h-px bg-line" />
                                       <DropdownMenu.Item
                                         onSelect={() => set({ confirmDeleteId: item.id })}
-                                        className="motion flex cursor-default items-center gap-2 rounded-md px-2 py-1.5 text-[12px] text-rose outline-none data-[highlighted]:bg-rose-soft"
+                                        className="motion flex cursor-default items-center gap-2 rounded-md px-2 py-1.5 text-base text-rose outline-none data-[highlighted]:bg-rose-soft"
                                       >
                                         <Trash2 className="h-3.5 w-3.5" />
                                         <span>Delete…</span>
@@ -421,15 +414,13 @@ function ActivityRow({
       }}
       title={`#${log.id} · ${log.method} ${log.url}`}
       className={cx(
-        "motion group relative flex w-full cursor-default flex-col gap-1 px-3 py-2 text-left",
-        active
-          ? "bg-subtle before:absolute before:inset-y-0 before:left-0 before:w-[2px] before:bg-accent"
-          : "hover:bg-subtle/70",
+        "motion group relative mx-1.5 flex w-[calc(100%-12px)] cursor-default flex-col gap-0.5 rounded-md px-2 py-1.5 text-left",
+        active ? "bg-muted/70" : "hover:bg-subtle",
       )}
     >
       <div className="flex items-center gap-1.5">
-        <MethodBadge method={log.method} short className="w-[34px] shrink-0 text-[10px]" />
-        <span className="min-w-0 flex-1 truncate text-[12px] font-medium text-ink">{name}</span>
+        <MethodBadge method={log.method} short className="w-[34px] shrink-0 text-xs" />
+        <span className="min-w-0 flex-1 truncate text-base text-ink">{name}</span>
         {log.has_secrets && (
           <span title="Contains masked secrets (stored encrypted)" className="shrink-0 text-ink3">
             <Lock className="h-2.5 w-2.5" />
@@ -438,7 +429,7 @@ function ActivityRow({
         {loading ? (
           <Spinner className="h-3 w-3 text-accent-text" />
         ) : (
-          <span className={cx("mono text-[11px] font-semibold group-hover:hidden", sMeta.textClass)}>
+          <span className={cx("mono text-xs font-medium group-hover:hidden", sMeta.textClass)}>
             {log.status || (log.error ? "ERR" : "—")}
           </span>
         )}
@@ -462,14 +453,14 @@ function ActivityRow({
             >
               <DropdownMenu.Item
                 onSelect={onRerun}
-                className="motion flex cursor-default items-center gap-2 rounded-md px-2 py-1.5 text-[12px] text-ink outline-none data-[highlighted]:bg-subtle"
+                className="motion flex cursor-default items-center gap-2 rounded-md px-2 py-1.5 text-base text-ink outline-none data-[highlighted]:bg-subtle"
               >
                 <Play className="h-3.5 w-3.5 text-ink3" />
                 <span>Rerun #{log.id}</span>
               </DropdownMenu.Item>
               <DropdownMenu.Item
                 onSelect={() => onCopyCurl(false)}
-                className="motion flex cursor-default items-center gap-2 rounded-md px-2 py-1.5 text-[12px] text-ink outline-none data-[highlighted]:bg-subtle"
+                className="motion flex cursor-default items-center gap-2 rounded-md px-2 py-1.5 text-base text-ink outline-none data-[highlighted]:bg-subtle"
               >
                 <ArrowUpFromLine className="h-3.5 w-3.5 text-ink3" />
                 <span>Copy cURL (masked)</span>
@@ -477,7 +468,7 @@ function ActivityRow({
               {log.has_secrets && (
                 <DropdownMenu.Item
                   onSelect={() => onCopyCurl(true)}
-                  className="motion flex cursor-default items-center gap-2 rounded-md px-2 py-1.5 text-[12px] text-ink2 outline-none data-[highlighted]:bg-subtle data-[highlighted]:text-ink"
+                  className="motion flex cursor-default items-center gap-2 rounded-md px-2 py-1.5 text-base text-ink2 outline-none data-[highlighted]:bg-subtle data-[highlighted]:text-ink"
                 >
                   <Lock className="h-3.5 w-3.5 text-ink3" />
                   <span>Copy cURL (with secrets)</span>
@@ -488,13 +479,8 @@ function ActivityRow({
         </DropdownMenu.Root>
       </div>
 
-      {(isAdhoc || log.derived_from) && (
-        <div className="flex items-center gap-1.5 text-[10px] text-ink3">
-          {isAdhoc && (
-            <span className="rounded bg-subtle px-1 py-[0.5px] font-medium text-ink3">
-              adhoc
-            </span>
-          )}
+      {log.derived_from && (
+        <div className="flex items-center gap-1.5 pl-[40px] text-xs text-ink3">
           {log.derived_from && (
             <span className="inline-flex min-w-0 items-center gap-1 truncate text-violet">
               <GitBranch className="h-2.5 w-2.5 shrink-0" />
@@ -507,16 +493,20 @@ function ActivityRow({
         </div>
       )}
 
-      <div className="flex items-center justify-between gap-2 text-[10.5px] text-ink3">
-        <div className="flex min-w-0 items-center gap-1.5">
-          <ActorTag actor={log.actor} size="xs" />
-          <EnvCapsule env={log.env} size="xs" />
-          <span className="truncate">{relativeTime(log.ts, now)}</span>
-        </div>
-        <span className="mono shrink-0 text-ink2">
+      <div className="flex items-center gap-1.5 pl-[40px] text-xs tabular-nums text-ink3">
+        {log.actor && log.actor !== "human" && <ActorTag actor={log.actor} size="xs" />}
+        <span className="truncate">{relativeTime(log.ts, now)}</span>
+        <span aria-hidden>·</span>
+        <span className="shrink-0">
           {dur.num}
-          <span className="ml-0.5 text-ink3">{dur.unit}</span>
+          {dur.unit}
         </span>
+        {log.env && log.env !== "default" && (
+          <>
+            <span aria-hidden>·</span>
+            <span className="truncate">{log.env}</span>
+          </>
+        )}
       </div>
     </div>
   );

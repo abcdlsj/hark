@@ -168,81 +168,54 @@ export function RequestWorkbench() {
             disabled={saving}
             onClick={() => void saveEditor()}
             title="Save endpoint (⌘S)"
-            className="h-[26px] px-2.5 text-[11.5px]"
+            className="h-[26px] px-2.5 text-sm"
           >
             {saving ? <Spinner className="h-3 w-3" /> : <Save className="h-3 w-3" strokeWidth={2} />}
             <SwapText value={saving ? "Saving…" : dirty ? "Save" : "Saved"} options={["Save", "Saved"]} />
           </Button>
 
-          {/* Unified Import / Export cURL control */}
-          <div className="inline-flex h-[26px] shrink-0 items-center gap-0.5">
-            <Tip label="Import cURL command (⌘V)">
-              <button
-                type="button"
-                onClick={() => set({ curlModalOpen: true })}
-                className="motion inline-flex h-full items-center gap-1 rounded px-2 text-[11.5px] font-medium text-ink2 hover:bg-subtle hover:text-ink"
-              >
-                <ArrowDownToLine className="h-3 w-3 text-ink3" strokeWidth={1.9} />
-                <span>Import</span>
-              </button>
-            </Tip>
-
-            <DropdownMenu.Root>
-              <DropdownMenu.Trigger asChild>
-                <button
-                  type="button"
-                  title="Export as cURL (⌘⇧C)"
-                  className="motion inline-flex h-full items-center gap-1 rounded px-2 text-[11.5px] font-medium text-ink2 hover:bg-subtle hover:text-ink"
-                >
-                  <ArrowUpFromLine className="h-3 w-3 text-ink3" strokeWidth={1.9} />
-                  <span>Export as cURL</span>
-                  <ChevronDown className="h-3 w-3 text-ink3" strokeWidth={2} />
-                </button>
-              </DropdownMenu.Trigger>
-              <DropdownMenu.Portal>
-                <DropdownMenu.Content align="end" sideOffset={6} className="popover-surface floating-pop z-50 min-w-[250px] rounded-lg p-1.5">
-                  <DropdownMenu.Label className="eyebrow px-2 py-1">Export as cURL</DropdownMenu.Label>
-                  <DropdownMenu.Item
-                    onSelect={() => void copyCurl(false)}
-                    className="motion flex cursor-default items-center justify-between gap-2 rounded-md px-2 py-1.5 text-[12px] font-medium text-ink outline-none data-[highlighted]:bg-subtle"
-                  >
-                    <span className="inline-flex items-center gap-2">
-                      <ArrowUpFromLine className="h-3.5 w-3.5 text-ink3" />
-                      <span>Copy cURL ({"{{placeholders}}"})</span>
-                    </span>
-                    <Kbd>⌘⇧C</Kbd>
-                  </DropdownMenu.Item>
-                  <DropdownMenu.Item
-                    onSelect={() => void copyCurl(true)}
-                    className="motion flex cursor-default items-center gap-2 rounded-md px-2 py-1.5 text-[12px] text-ink2 outline-none data-[highlighted]:bg-subtle data-[highlighted]:text-ink"
-                  >
-                    <ArrowUpFromLine className="h-3.5 w-3.5 text-ink3" />
-                    <span>Copy cURL (resolved values)</span>
-                  </DropdownMenu.Item>
-                  <DropdownMenu.Separator className="my-1 h-px bg-line" />
-                  <DropdownMenu.Item
-                    onSelect={() => set({ curlExportOpen: true })}
-                    className="motion flex cursor-default items-center gap-2 rounded-md px-2 py-1.5 text-[12px] text-ink2 outline-none data-[highlighted]:bg-subtle data-[highlighted]:text-ink"
-                  >
-                    <ArrowUpFromLine className="h-3.5 w-3.5 text-ink3" />
-                    <span>Preview cURL…</span>
-                  </DropdownMenu.Item>
-                </DropdownMenu.Content>
-              </DropdownMenu.Portal>
-            </DropdownMenu.Root>
-          </div>
-
           <DropdownMenu.Root>
             <DropdownMenu.Trigger asChild>
-              <IconButton size="xs" variant="secondary" title="More options" className="h-[26px] w-[26px]">
+              <IconButton size="xs" title="More" className="h-[26px] w-[26px]">
                 <MoreHorizontal className="h-3.5 w-3.5" />
               </IconButton>
             </DropdownMenu.Trigger>
             <DropdownMenu.Portal>
-              <DropdownMenu.Content align="end" sideOffset={6} className="popover-surface floating-pop z-50 min-w-[205px] rounded-lg p-1.5">
+              <DropdownMenu.Content align="end" sideOffset={6} className="popover-surface floating-pop z-50 min-w-[240px] rounded-lg p-1.5">
+                <DropdownMenu.Item
+                  onSelect={() => set({ curlModalOpen: true })}
+                  className="motion flex cursor-default items-center gap-2 rounded-md px-2 py-1.5 text-base text-ink outline-none data-[highlighted]:bg-subtle"
+                >
+                  <ArrowDownToLine className="h-3.5 w-3.5 text-ink3" />
+                  <span className="flex-1">Import cURL…</span>
+                  <Kbd>⌘V</Kbd>
+                </DropdownMenu.Item>
+                <DropdownMenu.Item
+                  onSelect={() => void copyCurl(false)}
+                  className="motion flex cursor-default items-center gap-2 rounded-md px-2 py-1.5 text-base text-ink outline-none data-[highlighted]:bg-subtle"
+                >
+                  <ArrowUpFromLine className="h-3.5 w-3.5 text-ink3" />
+                  <span className="flex-1">Copy as cURL</span>
+                  <Kbd>⌘⇧C</Kbd>
+                </DropdownMenu.Item>
+                <DropdownMenu.Item
+                  onSelect={() => void copyCurl(true)}
+                  className="motion flex cursor-default items-center gap-2 rounded-md px-2 py-1.5 text-base text-ink outline-none data-[highlighted]:bg-subtle"
+                >
+                  <ArrowUpFromLine className="h-3.5 w-3.5 text-ink3" />
+                  <span>Copy as cURL with values</span>
+                </DropdownMenu.Item>
+                <DropdownMenu.Item
+                  onSelect={() => set({ curlExportOpen: true })}
+                  className="motion flex cursor-default items-center gap-2 rounded-md px-2 py-1.5 text-base text-ink outline-none data-[highlighted]:bg-subtle"
+                >
+                  <ArrowUpFromLine className="h-3.5 w-3.5 text-ink3" />
+                  <span>Preview cURL…</span>
+                </DropdownMenu.Item>
+                <DropdownMenu.Separator className="my-1 h-px bg-line-subtle" />
                 <DropdownMenu.Item
                   onSelect={() => set({ layout: layout === "split" ? "stack" : "split" })}
-                  className="motion flex cursor-default items-center gap-2 rounded-md px-2 py-1.5 text-[12px] text-ink outline-none data-[highlighted]:bg-subtle"
+                  className="motion flex cursor-default items-center gap-2 rounded-md px-2 py-1.5 text-base text-ink outline-none data-[highlighted]:bg-subtle"
                 >
                   {layout === "split" ? (
                     <Rows2 className="h-3.5 w-3.5 text-ink3" />
@@ -253,7 +226,7 @@ export function RequestWorkbench() {
                 </DropdownMenu.Item>
                 <DropdownMenu.Item
                   onSelect={closeEditor}
-                  className="motion flex cursor-default items-center gap-2 rounded-md px-2 py-1.5 text-[12px] text-ink outline-none data-[highlighted]:bg-subtle"
+                  className="motion flex cursor-default items-center gap-2 rounded-md px-2 py-1.5 text-base text-ink outline-none data-[highlighted]:bg-subtle"
                 >
                   <LayoutGrid className="h-3.5 w-3.5 text-ink3" />
                   <span>Back to workspace overview</span>
@@ -263,7 +236,7 @@ export function RequestWorkbench() {
                     <DropdownMenu.Separator className="my-1 h-px bg-line" />
                     <DropdownMenu.Item
                       onSelect={() => set({ confirmDeleteId: selectedId })}
-                      className="motion flex cursor-default items-center gap-2 rounded-md px-2 py-1.5 text-[12px] text-rose outline-none data-[highlighted]:bg-rose-soft"
+                      className="motion flex cursor-default items-center gap-2 rounded-md px-2 py-1.5 text-base text-rose outline-none data-[highlighted]:bg-rose-soft"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                       <span>Delete endpoint…</span>
@@ -330,14 +303,14 @@ export function RequestWorkbench() {
             {/* Hoppscotch-style compact Content-Type dropdown toolbar (never overflows in narrow split panes) */}
             <div className="flex h-[32px] shrink-0 items-center justify-between gap-2 border-b border-line bg-chrome/60 px-3">
               <div className="flex min-w-0 items-center gap-2">
-                <span className="shrink-0 text-[11.5px] font-semibold text-ink2">Content Type</span>
+                <span className="shrink-0 text-sm font-semibold text-ink2">Content Type</span>
                 <DropdownMenu.Root>
                   <DropdownMenu.Trigger asChild>
                     <button
                       type="button"
-                      className="motion inline-flex h-[22px] max-w-[230px] items-center gap-1.5 rounded border border-line bg-canvas px-2 text-[11.5px] font-medium text-ink hover:border-line-strong hover:bg-subtle"
+                      className="motion inline-flex h-[22px] max-w-[230px] items-center gap-1.5 rounded border border-line bg-canvas px-2 text-sm font-medium text-ink hover:border-line-strong hover:bg-subtle"
                     >
-                      <span className="truncate mono text-[11px]">{currentBodyType.label}</span>
+                      <span className="truncate mono text-xs">{currentBodyType.label}</span>
                       <ChevronDown className="h-3 w-3 shrink-0 text-ink3" strokeWidth={2} />
                     </button>
                   </DropdownMenu.Trigger>
@@ -355,11 +328,11 @@ export function RequestWorkbench() {
                               }))
                             }
                             className={cx(
-                              "motion flex cursor-default items-center justify-between gap-3 rounded-md px-2.5 py-1.5 text-[12px] outline-none data-[highlighted]:bg-subtle",
+                              "motion flex cursor-default items-center justify-between gap-3 rounded-md px-2.5 py-1.5 text-base outline-none data-[highlighted]:bg-subtle",
                               active ? "font-semibold text-ink" : "text-ink2",
                             )}
                           >
-                            <span className="mono text-[11.5px]">{t.label}</span>
+                            <span className="mono text-sm">{t.label}</span>
                             {active && <Check className="h-3.5 w-3.5 shrink-0 text-accent-text" strokeWidth={2.2} />}
                           </DropdownMenu.Item>
                         );
@@ -436,12 +409,12 @@ export function RequestWorkbench() {
         {composerTab === "auth" && (
           <div className="flex min-h-0 flex-1 flex-col">
             <div className="flex h-[32px] shrink-0 items-center gap-2 border-b border-line bg-chrome/60 px-3">
-              <span className="shrink-0 text-[11.5px] font-semibold text-ink2">Auth Type</span>
+              <span className="shrink-0 text-sm font-semibold text-ink2">Auth Type</span>
               <DropdownMenu.Root>
                 <DropdownMenu.Trigger asChild>
                   <button
                     type="button"
-                    className="motion inline-flex h-[22px] items-center gap-1.5 rounded border border-line bg-canvas px-2 text-[11.5px] font-medium text-ink hover:border-line-strong hover:bg-subtle"
+                    className="motion inline-flex h-[22px] items-center gap-1.5 rounded border border-line bg-canvas px-2 text-sm font-medium text-ink hover:border-line-strong hover:bg-subtle"
                   >
                     <span>{currentAuthType.label}</span>
                     <ChevronDown className="h-3 w-3 shrink-0 text-ink3" strokeWidth={2} />
@@ -470,7 +443,7 @@ export function RequestWorkbench() {
                             }))
                           }
                           className={cx(
-                            "motion flex cursor-default items-center justify-between gap-2 rounded-md px-2.5 py-1.5 text-[12px] outline-none data-[highlighted]:bg-subtle",
+                            "motion flex cursor-default items-center justify-between gap-2 rounded-md px-2.5 py-1.5 text-base outline-none data-[highlighted]:bg-subtle",
                             active ? "font-semibold text-ink" : "text-ink2",
                           )}
                         >
@@ -487,8 +460,8 @@ export function RequestWorkbench() {
             <div className="scroll flex min-h-0 flex-1 flex-col overflow-y-auto">
               {auth.type === "none" && (
                 <div className="flex flex-1 flex-col items-center justify-center p-6 text-center">
-                  <div className="text-[12.5px] font-medium text-ink2">This request does not use authorization</div>
-                  <p className="mt-1 max-w-[300px] text-[11.5px] text-ink3">
+                  <div className="text-base font-medium text-ink2">This request does not use authorization</div>
+                  <p className="mt-1 max-w-[300px] text-sm text-ink3">
                     Select Bearer Token or Basic Auth above to generate an <span className="mono">Authorization</span> header at runtime.
                   </p>
                 </div>
@@ -497,7 +470,7 @@ export function RequestWorkbench() {
               {auth.type === "bearer" && (
                 <div className="border-b border-line-subtle">
                   <div className="flex h-[36px] items-center border-b border-line-subtle px-3">
-                    <label className="flex w-[104px] shrink-0 items-center gap-1.5 text-[12px] font-medium text-ink2">
+                    <label className="flex w-[104px] shrink-0 items-center gap-1.5 text-base font-medium text-ink2">
                       <KeyRound className="h-3.5 w-3.5 text-violet" />
                       <span>Token</span>
                     </label>
@@ -518,7 +491,7 @@ export function RequestWorkbench() {
               {auth.type === "basic" && (
                 <div className="border-b border-line-subtle">
                   <div className="flex h-[36px] items-center border-b border-line-subtle px-3">
-                    <label className="w-[104px] shrink-0 text-[12px] font-medium text-ink2">Username</label>
+                    <label className="w-[104px] shrink-0 text-base font-medium text-ink2">Username</label>
                     <div className="flex h-full min-w-0 flex-1 items-center border-l border-line-subtle">
                       <VarField
                         value={auth.username ?? ""}
@@ -531,7 +504,7 @@ export function RequestWorkbench() {
                     </div>
                   </div>
                   <div className="flex h-[36px] items-center px-3">
-                    <label className="w-[104px] shrink-0 text-[12px] font-medium text-ink2">Password</label>
+                    <label className="w-[104px] shrink-0 text-base font-medium text-ink2">Password</label>
                     <div className="flex h-full min-w-0 flex-1 items-center border-l border-line-subtle">
                       <VarField
                         value={auth.password ?? ""}
@@ -547,7 +520,7 @@ export function RequestWorkbench() {
               )}
 
               {auth.type !== "none" && (
-                <p className="max-w-[520px] px-3.5 py-3 text-[11.5px] leading-relaxed text-ink3">
+                <p className="max-w-[520px] px-3.5 py-3 text-sm leading-relaxed text-ink3">
                   Authorization is injected as a request header at execution time. Store credentials in the OS keychain via{" "}
                   <span className="mono text-ink2">{"{{api_key}}"}</span> so secrets stay redacted in YAML files and logs.
                 </p>
@@ -614,7 +587,7 @@ function IdentityPopover({
         >
           <span
             className={cx(
-              "truncate text-[12.5px] font-semibold tracking-[-0.01em]",
+              "truncate text-base font-semibold tracking-[-0.01em]",
               editorName || cleanId ? "text-ink" : "text-ink3",
             )}
           >
@@ -627,7 +600,7 @@ function IdentityPopover({
             />
           )}
           {cleanId && editorName && editorName !== cleanId && (
-            <span className="hidden truncate mono text-[11px] text-ink3 sm:inline">
+            <span className="hidden truncate mono text-xs text-ink3 sm:inline">
               {cleanId}
             </span>
           )}
@@ -645,7 +618,7 @@ function IdentityPopover({
                 onChange={(e) => setDraftId(e.target.value)}
                 placeholder="orders/refund"
                 spellCheck={false}
-                className="h-[32px] w-full rounded-md border border-line-strong bg-subtle px-2.5 mono text-[12px] text-ink placeholder:text-ink3 focus:border-accent focus:bg-canvas"
+                className="h-[32px] w-full rounded-md border border-line-strong bg-subtle px-2.5 mono text-base text-ink placeholder:text-ink3 focus:border-accent focus:bg-canvas"
               />
             </div>
 
@@ -656,11 +629,11 @@ function IdentityPopover({
                 onChange={(e) => setDraftName(e.target.value)}
                 placeholder="Refund an order"
                 spellCheck={false}
-                className="h-[32px] w-full rounded-md border border-line-strong bg-subtle px-2.5 text-[12.5px] text-ink placeholder:text-ink3 focus:border-accent focus:bg-canvas"
+                className="h-[32px] w-full rounded-md border border-line-strong bg-subtle px-2.5 text-base text-ink placeholder:text-ink3 focus:border-accent focus:bg-canvas"
               />
             </div>
 
-            <p className="text-[11px] leading-relaxed text-ink3">
+            <p className="text-xs leading-relaxed text-ink3">
               Saved as <span className="mono text-ink2">collections/{draftId.trim() || "module/action"}.yaml</span>
             </p>
 
@@ -743,7 +716,7 @@ function SnapshotBanner({
   const isAdhoc = !snapshot.api_id || snapshot.api_id === "_adhoc";
 
   return (
-    <div className="flex shrink-0 flex-col gap-1.5 border-b border-violet/25 bg-violet-soft px-3 py-1.5 text-[11.5px]">
+    <div className="flex shrink-0 flex-col gap-1.5 border-b border-violet/25 bg-violet-soft px-3 py-1.5 text-sm">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2">
           <span className="mono font-semibold text-violet">#{snapshot.id}</span>
@@ -758,7 +731,7 @@ function SnapshotBanner({
             ) : null}
           </span>
           {snapshot.derived_from && (
-            <span className="inline-flex items-center gap-1 rounded border border-violet/30 bg-canvas px-1.5 py-[1px] text-[10.5px] text-violet">
+            <span className="inline-flex items-center gap-1 rounded border border-violet/30 bg-canvas px-1.5 py-[1px] text-xs text-violet">
               <GitBranch className="h-2.5 w-2.5" />
               <span>derived from</span>
               <span className="mono font-semibold">{snapshot.derived_from}</span>
@@ -814,11 +787,11 @@ function SnapshotBanner({
                     }}
                     className="space-y-2.5"
                   >
-                    <div className="text-[12px] font-semibold text-ink">
+                    <div className="text-base font-semibold text-ink">
                       Save Run #{snapshot.id} as API
                     </div>
                     <div>
-                      <label className="mb-1 block text-[10.5px] font-semibold uppercase tracking-[0.06em] text-ink3">
+                      <label className="mb-1 block text-xs font-semibold uppercase tracking-[0.06em] text-ink3">
                         Endpoint ID
                       </label>
                       <input
@@ -827,21 +800,21 @@ function SnapshotBanner({
                         onChange={(e) => setDraftId(e.target.value)}
                         placeholder="module/action"
                         spellCheck={false}
-                        className="mono h-8 w-full rounded-md border border-line bg-canvas px-2.5 text-[12px] text-ink placeholder:text-ink3 focus:border-accent"
+                        className="mono h-8 w-full rounded-md border border-line bg-canvas px-2.5 text-base text-ink placeholder:text-ink3 focus:border-accent"
                       />
                     </div>
                     <div>
-                      <label className="mb-1 block text-[10.5px] font-semibold uppercase tracking-[0.06em] text-ink3">
+                      <label className="mb-1 block text-xs font-semibold uppercase tracking-[0.06em] text-ink3">
                         Display Name (optional)
                       </label>
                       <input
                         value={draftName}
                         onChange={(e) => setDraftName(e.target.value)}
                         placeholder="Human readable title"
-                        className="h-8 w-full rounded-md border border-line bg-canvas px-2.5 text-[12px] text-ink placeholder:text-ink3 focus:border-accent"
+                        className="h-8 w-full rounded-md border border-line bg-canvas px-2.5 text-base text-ink placeholder:text-ink3 focus:border-accent"
                       />
                     </div>
-                    <p className="text-[11px] text-ink3">
+                    <p className="text-xs text-ink3">
                       Saves to <span className="mono text-ink2">collections/{draftId.trim() || "module/action"}.yaml</span>
                     </p>
                     <div className="flex items-center justify-end gap-1.5">
@@ -870,7 +843,7 @@ function SnapshotBanner({
       </div>
 
       {chips.length > 0 && (
-        <div className="flex flex-wrap items-center gap-1.5 text-[10.5px]">
+        <div className="flex flex-wrap items-center gap-1.5 text-xs">
           <span className="text-ink3">Changes:</span>
           {chips.map((chip, idx) => (
             <span

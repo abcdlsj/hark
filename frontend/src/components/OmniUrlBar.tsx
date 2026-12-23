@@ -289,7 +289,7 @@ export function OmniUrlBar() {
                     title="Switch protocol (HTTP / SSE / WebSocket / gRPC)"
                     className="motion flex h-[34px] shrink-0 items-center gap-1 px-2 hover:bg-subtle"
                   >
-                    <span className={cx("mono text-[10.5px] font-bold tracking-[0.03em]", protoMeta.colorClass)}>
+                    <span className={cx("mono text-xs font-bold tracking-[0.03em]", protoMeta.colorClass)}>
                       {protoMeta.label}
                     </span>
                     <ChevronDown className="h-2.5 w-2.5 shrink-0 text-ink3" strokeWidth={2} />
@@ -308,7 +308,7 @@ export function OmniUrlBar() {
                           }))
                         }
                         className={cx(
-                          "motion mono flex cursor-default items-center justify-between rounded-md px-2.5 py-1.5 text-[11.5px] font-semibold outline-none data-[highlighted]:bg-subtle",
+                          "motion mono flex cursor-default items-center justify-between rounded-md px-2.5 py-1.5 text-sm font-semibold outline-none data-[highlighted]:bg-subtle",
                           p.colorClass,
                         )}
                       >
@@ -330,7 +330,7 @@ export function OmniUrlBar() {
                       type="button"
                       className="motion flex h-[34px] min-w-[60px] shrink-0 items-center justify-between gap-1.5 px-2.5 hover:bg-subtle"
                     >
-                      <span className={cx("mono text-[11.5px] font-bold tracking-[0.02em]", mMeta.textClass)}>
+                      <span className={cx("mono text-sm font-bold tracking-[0.02em]", mMeta.textClass)}>
                         {mMeta.label}
                       </span>
                       <ChevronDown className="h-3 w-3 shrink-0 text-ink3" strokeWidth={2} />
@@ -345,7 +345,7 @@ export function OmniUrlBar() {
                             key={item}
                             onSelect={() => patchEditor((doc) => ({ ...doc, method: item }))}
                             className={cx(
-                              "motion mono flex cursor-default items-center justify-between rounded-md px-2.5 py-1.5 text-[11.5px] font-semibold outline-none data-[highlighted]:bg-subtle",
+                              "motion mono flex cursor-default items-center justify-between rounded-md px-2.5 py-1.5 text-sm font-semibold outline-none data-[highlighted]:bg-subtle",
                               itemMeta.textClass,
                             )}
                           >
@@ -372,7 +372,7 @@ export function OmniUrlBar() {
             >
               <div ref={host} className="min-w-0 flex-1" />
               {!url && (
-                <span className="pointer-events-none absolute left-2.5 top-[7px] mono text-[12px] text-ink3">
+                <span className="pointer-events-none absolute left-2.5 top-[7px] mono text-base text-ink3">
                   {protoMeta.placeholder}
                 </span>
               )}
@@ -393,7 +393,7 @@ export function OmniUrlBar() {
               type="button"
               onClick={() => void cancelRequest()}
               title={isStreamProto ? "Disconnect stream (Esc)" : "Cancel request (Esc)"}
-              className="motion flex h-[36px] w-full items-center justify-center gap-1.5 rounded-md border border-rose/35 bg-rose-soft px-2.5 text-[12px] font-semibold text-rose hover:border-rose/55"
+              className="motion flex h-[36px] w-full items-center justify-center gap-1.5 rounded-md border border-rose/35 bg-rose-soft px-2.5 text-base font-semibold text-rose hover:border-rose/55"
             >
               <Square className="h-3 w-3 fill-current" />
               <span>{isStreamProto ? "Stop" : "Cancel"}</span>
@@ -403,10 +403,10 @@ export function OmniUrlBar() {
               type="button"
               onClick={() => void sendRequest()}
               title="Run request (⌘↵)"
-              className="motion flex h-[36px] w-full items-center justify-center gap-1.5 rounded-md bg-accent px-2.5 text-[12px] font-semibold text-white hover:bg-accent-hover"
+              className="motion flex h-[36px] w-full items-center justify-center gap-1.5 rounded-md bg-accent px-2.5 text-base font-semibold text-white hover:bg-accent-hover"
             >
               <span>{protocol === "ws" ? "Connect" : isStreamProto ? "Stream" : "Send"}</span>
-              <kbd className="kbd-font inline-flex items-center rounded bg-white/15 px-1 py-[1px] text-[10px] font-medium leading-none text-white/90">
+              <kbd className="kbd-font inline-flex items-center rounded bg-white/15 px-1 py-[1px] text-xs font-medium leading-none text-white/90">
                 ⌘↵
               </kbd>
             </button>
@@ -424,13 +424,13 @@ export function OmniUrlBar() {
           onMouseLeave={() => setHover(null)}
         >
           <div className="flex items-center justify-between gap-2">
-            <span className="mono truncate text-[12px] font-semibold text-ink">{hover.key}</span>
-            <span className="mono inline-flex shrink-0 items-center gap-1 rounded border border-line bg-subtle px-1.5 py-[1px] text-[10px] text-ink2">
+            <span className="mono truncate text-base font-semibold text-ink">{hover.key}</span>
+            <span className="mono inline-flex shrink-0 items-center gap-1 rounded border border-line bg-subtle px-1.5 py-[1px] text-xs text-ink2">
               {hoverVar?.secret && <KeyRound className="h-2.5 w-2.5 text-violet" />}
               {hoverVar?.scope ?? "undefined"}
             </span>
           </div>
-          <div className="scroll mt-1.5 max-h-[84px] overflow-y-auto break-all rounded border border-line bg-subtle px-2 py-1 mono text-[11px] leading-relaxed text-ink2">
+          <div className="scroll mt-1.5 max-h-[84px] overflow-y-auto break-all rounded border border-line bg-subtle px-2 py-1 mono text-xs leading-relaxed text-ink2">
             {hoverVar?.secret ? "[KEYCHAIN_SECRET]" : hoverVar?.value || "Not defined"}
           </div>
           <button
@@ -439,7 +439,7 @@ export function OmniUrlBar() {
               setHover(null);
               openVars(hover.key);
             }}
-            className="motion mt-2 w-full rounded-md border border-line bg-canvas px-2.5 py-1 text-[11.5px] font-medium text-ink hover:border-line-strong hover:bg-subtle"
+            className="motion mt-2 w-full rounded-md border border-line bg-canvas px-2.5 py-1 text-sm font-medium text-ink hover:border-line-strong hover:bg-subtle"
           >
             {hoverVar?.secret ? "Update keychain secret…" : "Edit variable…"}
           </button>

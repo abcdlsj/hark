@@ -47,7 +47,7 @@ export function KVTable({
       {/* Hoppscotch-style section sub-header */}
       {title && (
         <div className="flex h-[34px] shrink-0 items-center justify-between px-3 pt-1">
-          <span className="text-[11.5px] font-semibold text-ink2">{title}</span>
+          <span className="text-sm font-semibold text-ink2">{title}</span>
           <div className="flex items-center gap-0.5">
             {rows.length > 0 && (
               <Tip label="Clear all rows">
@@ -166,7 +166,7 @@ export function KVTable({
         )}
 
         {filledCount === 0 && (
-          <div className="px-3.5 py-3 text-[11.5px] leading-relaxed text-ink3">{emptyHint}</div>
+          <div className="px-3.5 py-3 text-sm leading-relaxed text-ink3">{emptyHint}</div>
         )}
       </div>
     </div>

@@ -34,7 +34,7 @@ export function ToastHost() {
       title={toast.text}
     >
       <span className={cx("mt-[5px] h-2 w-2 shrink-0 rounded-full", dotColor)} />
-      <span className="line-clamp-3 min-w-0 break-words text-[12px] font-medium text-ink [overflow-wrap:anywhere]">
+      <span className="line-clamp-3 min-w-0 break-words text-base font-medium text-ink [overflow-wrap:anywhere]">
         {toast.text}
       </span>
       {toast.action && (

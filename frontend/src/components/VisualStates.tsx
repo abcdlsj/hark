@@ -102,10 +102,10 @@ export function InspectorLoadingState({
   return (
     <div className="flex min-h-0 flex-1 flex-col bg-canvas">
       <div className="inflight-bar flex h-[38px] shrink-0 items-center justify-between border-b border-line bg-chrome/60 px-3">
-        <div className="flex items-center gap-2 text-[12px]">
+        <div className="flex items-center gap-2 text-base">
           <Spinner className="h-3.5 w-3.5 text-accent-text" />
           <span className="font-medium text-ink">Sending request…</span>
-          <span className="mono text-[11.5px] text-ink3">
+          <span className="mono text-sm text-ink3">
             {split.num} {split.unit}
           </span>
         </div>
@@ -119,8 +119,8 @@ export function InspectorLoadingState({
 
       <div className="flex flex-1 flex-col items-center justify-center p-6 text-center">
         <Spinner className="h-5 w-5 text-accent-text" />
-        <div className="mt-3 text-[12.5px] font-medium text-ink">Waiting for response…</div>
-        <div className="mt-1 mono text-[11.5px] text-ink3">
+        <div className="mt-3 text-base font-medium text-ink">Waiting for response…</div>
+        <div className="mt-1 mono text-sm text-ink3">
           Elapsed {split.num} {split.unit} · Go httptrace active
         </div>
       </div>
@@ -140,7 +140,7 @@ export function InspectorEmptyState() {
 
   return (
     <div className="flex h-full flex-col items-center justify-center overflow-y-auto p-6">
-      <div className="grid grid-cols-[auto_auto] items-center gap-x-5 gap-y-2.5 text-[12px]">
+      <div className="grid grid-cols-[auto_auto] items-center gap-x-5 gap-y-2.5 text-base">
         {rows.map((row) => (
           <div key={row.label} className="contents">
             <span className="text-right text-ink3">{row.label}</span>
@@ -177,8 +177,8 @@ export function BodyNoneState({
     <div className="flex h-full flex-col items-center justify-center overflow-y-auto p-5 text-center">
       <EmptyMark icon={<Braces className="h-4 w-4" strokeWidth={1.8} />} />
 
-      <div className="text-[12.5px] font-semibold text-ink">This request does not have a body</div>
-      <p className="mt-1 max-w-[270px] text-[11.5px] leading-relaxed text-ink3">
+      <div className="text-base font-semibold text-ink">This request does not have a body</div>
+      <p className="mt-1 max-w-[270px] text-sm leading-relaxed text-ink3">
         Choose a content type above or start with a JSON payload or multipart form fields.
       </p>
 
@@ -219,14 +219,14 @@ export function NavigatorEmptyState({
     <div className="flex flex-col items-center px-4 py-8 text-center">
       <EmptyMark icon={icon} />
 
-      <div className="text-[12px] font-semibold text-ink">
+      <div className="text-base font-semibold text-ink">
         {filtered
           ? "No matching items"
           : mode === "endpoints"
             ? "No saved endpoints"
             : "No activity yet"}
       </div>
-      <p className="mt-1 text-[11.5px] leading-relaxed text-ink3">
+      <p className="mt-1 text-sm leading-relaxed text-ink3">
         {filtered
           ? "Try a different keyword or clear the filter."
           : mode === "endpoints"

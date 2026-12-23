@@ -35,7 +35,7 @@ export function CurlImportModal() {
           <div className="flex h-[46px] items-center justify-between border-b border-line px-4">
             <div className="flex items-center gap-2">
               <ArrowDownToLine className="h-4 w-4 text-accent-text" strokeWidth={1.9} />
-              <Dialog.Title className="text-[13.5px] font-semibold tracking-tight text-ink">
+              <Dialog.Title className="text-lg font-semibold tracking-tight text-ink">
                 Import cURL Command
               </Dialog.Title>
             </div>
@@ -58,10 +58,10 @@ export function CurlImportModal() {
               placeholder={"curl -X POST 'https://api.example.com/v1/orders' \\\n  -H 'Authorization: Bearer {{api_key}}' \\\n  -H 'Content-Type: application/json' \\\n  --data-raw '{\"order_id\":\"ord_123\"}'"}
               spellCheck={false}
               rows={8}
-              className="scroll w-full resize-none rounded-md border border-line-strong bg-subtle p-3 mono text-[12px] leading-relaxed text-ink placeholder:text-ink3 focus:border-accent focus:bg-canvas"
+              className="scroll w-full resize-none rounded-md border border-line-strong bg-subtle p-3 mono text-base leading-relaxed text-ink placeholder:text-ink3 focus:border-accent focus:bg-canvas"
             />
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-[11px] text-ink3">
+              <span className="text-xs text-ink3">
                 Known base URLs and tokens match workspace variables automatically.
               </span>
               <div className="flex items-center gap-2">

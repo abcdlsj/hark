@@ -39,7 +39,7 @@ export function SettingsModal() {
         <Dialog.Overlay className="dialog-overlay fixed inset-0 z-40 bg-black/35" />
         <Dialog.Content className="modal-surface dialog-content fixed left-1/2 top-1/2 z-50 flex max-h-[84vh] w-[92vw] max-w-[540px] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-[12px]">
           <div className="flex h-[48px] shrink-0 items-center justify-between px-5">
-            <Dialog.Title className="text-[14px] font-semibold text-ink">Settings</Dialog.Title>
+            <Dialog.Title className="text-lg font-semibold text-ink">Settings</Dialog.Title>
             <IconButton size="xs" onClick={() => s.set({ settingsOpen: false })}>
               <X className="h-3.5 w-3.5" />
             </IconButton>
@@ -113,7 +113,7 @@ export function SettingsModal() {
             </Section>
           </div>
 
-          <div className="flex h-[36px] shrink-0 items-center justify-end gap-1.5 bg-chrome px-5 text-[11px] text-ink3">
+          <div className="flex h-[36px] shrink-0 items-center justify-end gap-1.5 bg-chrome px-5 text-xs text-ink3">
             <span>Open settings</span>
             <Kbd>⌘</Kbd>
             <Kbd>,</Kbd>
@@ -137,8 +137,8 @@ function Row({ label, hint, children }: { label: ReactNode; hint?: ReactNode; ch
   return (
     <div className="flex min-h-[44px] items-center justify-between gap-6 py-2">
       <div className="min-w-0">
-        <div className="text-[12.5px] font-medium text-ink">{label}</div>
-        {hint && <div className="mt-0.5 text-[11.5px] leading-snug text-ink3">{hint}</div>}
+        <div className="text-base font-medium text-ink">{label}</div>
+        {hint && <div className="mt-0.5 text-sm leading-snug text-ink3">{hint}</div>}
       </div>
       <div className="shrink-0">{children}</div>
     </div>
@@ -162,7 +162,7 @@ function Segmented<T extends string>({
           type="button"
           onClick={() => onChange(o.id)}
           className={cx(
-            "motion h-full rounded-[5px] px-2.5 text-[11.5px] font-medium",
+            "motion h-full rounded-[5px] px-2.5 text-sm font-medium",
             o.id === value ? "bg-elevated text-ink shadow-[0_1px_2px_rgba(0,0,0,0.08)]" : "text-ink2 hover:text-ink",
           )}
         >

@@ -114,7 +114,7 @@ export function TopBar() {
               className="motion flex h-[28px] min-w-0 max-w-[230px] shrink items-center gap-2 rounded-md border border-transparent px-1.5 hover:border-line hover:bg-canvas"
             >
               <BrandMark />
-              <span className="truncate text-[12.5px] font-semibold tracking-[-0.01em] text-ink">
+              <span className="truncate text-base font-semibold tracking-[-0.01em] text-ink">
                 {workspaceLabel(workspace)}
               </span>
               <ChevronDown className="h-3 w-3 shrink-0 text-ink3" strokeWidth={2} />
@@ -124,14 +124,14 @@ export function TopBar() {
             <DropdownMenu.Content align="start" sideOffset={6} className="popover-surface floating-pop z-50 w-[330px] rounded-lg p-1.5">
               <div className="px-2 py-1.5">
                 <div className="eyebrow">Active Workspace</div>
-                <div className="mt-1 break-all mono text-[11px] leading-relaxed text-ink2">{root || "—"}</div>
+                <div className="mt-1 break-all mono text-xs leading-relaxed text-ink2">{root || "—"}</div>
               </div>
 
               <DropdownMenu.Separator className="my-1 h-px bg-line" />
 
               <DropdownMenu.Item
                 onSelect={() => void switchWorkspace()}
-                className="motion flex cursor-default items-center gap-2 rounded-md px-2 py-1.5 text-[12px] font-medium text-ink outline-none data-[highlighted]:bg-subtle"
+                className="motion flex cursor-default items-center gap-2 rounded-md px-2 py-1.5 text-base font-medium text-ink outline-none data-[highlighted]:bg-subtle"
               >
                 <FolderOpen className="h-3.5 w-3.5 text-ink2" strokeWidth={1.8} />
                 <span>Open workspace folder…</span>
@@ -151,11 +151,11 @@ export function TopBar() {
                     onChange={(e) => setCustomPath(e.target.value)}
                     placeholder="Switch to path…"
                     spellCheck={false}
-                    className="h-[28px] min-w-0 flex-1 rounded-md border border-line bg-subtle px-2 mono text-[11px] text-ink placeholder:text-ink3 focus:border-accent focus:bg-canvas"
+                    className="h-[28px] min-w-0 flex-1 rounded-md border border-line bg-subtle px-2 mono text-xs text-ink placeholder:text-ink3 focus:border-accent focus:bg-canvas"
                   />
                   <button
                     type="submit"
-                    className="motion h-[28px] rounded-md border border-line bg-canvas px-2 text-[11px] font-medium text-ink hover:border-line-strong hover:bg-subtle"
+                    className="motion h-[28px] rounded-md border border-line bg-canvas px-2 text-xs font-medium text-ink hover:border-line-strong hover:bg-subtle"
                   >
                     Open
                   </button>
@@ -171,7 +171,7 @@ export function TopBar() {
                       key={path}
                       title={path}
                       onSelect={() => void switchWorkspace(path)}
-                      className="motion cursor-default truncate rounded-md px-2 py-1.5 mono text-[11px] text-ink2 outline-none data-[highlighted]:bg-subtle data-[highlighted]:text-ink"
+                      className="motion cursor-default truncate rounded-md px-2 py-1.5 mono text-xs text-ink2 outline-none data-[highlighted]:bg-subtle data-[highlighted]:text-ink"
                     >
                       {path}
                     </DropdownMenu.Item>
@@ -182,21 +182,21 @@ export function TopBar() {
               <DropdownMenu.Separator className="my-1 h-px bg-line" />
               <DropdownMenu.Item
                 onSelect={() => void pruneHistory(500)}
-                className="motion flex cursor-default items-center gap-2 rounded-md px-2 py-1.5 text-[11.5px] text-ink2 outline-none data-[highlighted]:bg-subtle data-[highlighted]:text-ink"
+                className="motion flex cursor-default items-center gap-2 rounded-md px-2 py-1.5 text-sm text-ink2 outline-none data-[highlighted]:bg-subtle data-[highlighted]:text-ink"
               >
                 <History className="h-3.5 w-3.5 text-ink3" strokeWidth={1.8} />
                 <span>Trim history to 500 runs</span>
               </DropdownMenu.Item>
               <DropdownMenu.Item
                 onSelect={() => void checkForUpdatesManual()}
-                className="motion flex cursor-default items-center justify-between gap-2 rounded-md px-2 py-1.5 text-[11.5px] text-ink2 outline-none data-[highlighted]:bg-subtle data-[highlighted]:text-ink"
+                className="motion flex cursor-default items-center justify-between gap-2 rounded-md px-2 py-1.5 text-sm text-ink2 outline-none data-[highlighted]:bg-subtle data-[highlighted]:text-ink"
               >
                 <span className="inline-flex items-center gap-2">
                   <ArrowUpCircle className="h-3.5 w-3.5 text-ink3" strokeWidth={1.8} />
                   <span>Check for updates…</span>
                 </span>
                 {currentVersion && (
-                  <span className="mono text-[10.5px] text-ink3">
+                  <span className="mono text-xs text-ink3">
                     {currentVersion === "dev" ? "dev" : `v${currentVersion}`}
                   </span>
                 )}
@@ -226,7 +226,7 @@ export function TopBar() {
       <button
         type="button"
         onClick={() => set({ paletteOpen: true })}
-        className="motion flex h-[28px] min-w-[140px] max-w-[340px] flex-1 items-center gap-2 rounded-md bg-muted/60 px-2.5 text-[12px] text-ink3 hover:bg-muted hover:text-ink2"
+        className="motion flex h-[28px] min-w-[140px] max-w-[340px] flex-1 items-center gap-2 rounded-md bg-muted/60 px-2.5 text-base text-ink3 hover:bg-muted hover:text-ink2"
       >
         <Search className="h-3.5 w-3.5 shrink-0" strokeWidth={1.85} />
         <span className="truncate">Search endpoints or commands…</span>
@@ -253,14 +253,14 @@ export function TopBar() {
             <DropdownMenu.Content align="end" sideOffset={6} className="popover-surface floating-pop z-50 min-w-[210px] rounded-lg p-1.5">
               <DropdownMenu.Label className="eyebrow px-2 py-1">Environment</DropdownMenu.Label>
               {environments.length === 0 && (
-                <div className="px-2 py-1.5 text-[11.5px] text-ink3">Default workspace scope</div>
+                <div className="px-2 py-1.5 text-sm text-ink3">Default workspace scope</div>
               )}
               {environments.map((name) => (
                 <DropdownMenu.Item
                   key={name}
                   onSelect={() => void switchEnv(name)}
                   className={cx(
-                    "motion flex cursor-default items-center gap-2 rounded-md px-2 py-1.5 text-[12px] outline-none data-[highlighted]:bg-subtle",
+                    "motion flex cursor-default items-center gap-2 rounded-md px-2 py-1.5 text-base outline-none data-[highlighted]:bg-subtle",
                     name === env ? "font-semibold text-ink" : "text-ink2",
                   )}
                 >
@@ -272,7 +272,7 @@ export function TopBar() {
               <DropdownMenu.Separator className="my-1 h-px bg-line" />
               <DropdownMenu.Item
                 onSelect={() => openVars()}
-                className="motion flex cursor-default items-center gap-2 rounded-md px-2 py-1.5 text-[12px] text-ink2 outline-none data-[highlighted]:bg-subtle data-[highlighted]:text-ink"
+                className="motion flex cursor-default items-center gap-2 rounded-md px-2 py-1.5 text-base text-ink2 outline-none data-[highlighted]:bg-subtle data-[highlighted]:text-ink"
               >
                 <KeyRound className="h-3.5 w-3.5 text-ink3" strokeWidth={1.8} />
                 <span>Manage variables & keychain…</span>
@@ -285,10 +285,10 @@ export function TopBar() {
           <button
             type="button"
             onClick={() => openVars()}
-            className="motion inline-flex h-[28px] items-center gap-1.5 rounded-md border border-transparent px-2 text-[11.5px] font-medium text-ink2 hover:border-line hover:bg-canvas hover:text-ink"
+            className="motion inline-flex h-[28px] items-center gap-1.5 rounded-md border border-transparent px-2 text-sm font-medium text-ink2 hover:border-line hover:bg-canvas hover:text-ink"
           >
             <KeyRound className="h-[13.5px] w-[13.5px]" strokeWidth={1.85} />
-            <span className="mono text-[11px] text-ink3">{varsCount}</span>
+            <span className="mono text-xs text-ink3">{varsCount}</span>
           </button>
         </Tip>
 

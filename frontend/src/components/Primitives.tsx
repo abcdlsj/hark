@@ -23,7 +23,7 @@ export function Tip({
         <Tooltip.Content
           side={side}
           sideOffset={6}
-          className="popover-surface floating-pop z-50 rounded-md px-2 py-1 text-[11px] font-medium text-ink"
+          className="popover-surface floating-pop z-50 rounded-md px-2 py-1 text-xs font-medium text-ink"
         >
           {label}
         </Tooltip.Content>
@@ -36,7 +36,7 @@ export function Kbd({ children, className }: { children: ReactNode; className?: 
   return (
     <kbd
       className={cx(
-        "kbd-font inline-flex min-h-[17px] min-w-[17px] items-center justify-center rounded bg-muted/70 px-1 py-[1px] text-[10px] font-medium leading-none text-ink2",
+        "kbd-font inline-flex min-h-[17px] min-w-[17px] items-center justify-center rounded bg-muted/70 px-1 py-[1px] text-xs font-medium leading-none text-ink2",
         className,
       )}
     >
@@ -137,9 +137,9 @@ export function Button({
   type?: "button" | "submit";
 }) {
   const sizes = {
-    xs: "h-[24px] px-2 text-[11px] rounded",
-    sm: "h-[28px] px-2.5 text-[12px] rounded-md",
-    md: "h-[32px] px-3.5 text-[12.5px] rounded-md",
+    xs: "h-[24px] px-2 text-xs rounded",
+    sm: "h-[28px] px-2.5 text-base rounded-md",
+    md: "h-[32px] px-3.5 text-base rounded-md",
   };
   const variants = {
     primary: "border border-transparent bg-accent text-white font-semibold hover:bg-accent-hover",
@@ -237,10 +237,10 @@ export function MetricDisplay({
   size?: "sm" | "md" | "lg";
   className?: string;
 }) {
-  const numSize = size === "lg" ? "text-[20px]" : size === "sm" ? "text-[12px]" : "text-[15px]";
-  const unitSize = size === "lg" ? "text-[11.5px]" : size === "sm" ? "text-[10.5px]" : "text-[11px]";
+  const numSize = size === "lg" ? "text-xl" : size === "sm" ? "text-base" : "text-lg";
+  const unitSize = size === "lg" ? "text-sm" : size === "sm" ? "text-xs" : "text-xs";
   return (
-    <span className={cx("inline-flex items-baseline mono tabular leading-none", className)}>
+    <span className={cx("inline-flex items-baseline tabular-nums leading-none", className)}>
       <span className={cx("font-semibold tracking-[-0.02em] text-ink", numSize)}>{num}</span>
       {unit && <span className={cx("ml-1 font-normal text-ink3", unitSize)}>{unit}</span>}
     </span>
@@ -261,7 +261,7 @@ export function MethodBadge({
   const meta = methodMeta(method);
   if (!pill) {
     return (
-      <span className={cx("mono text-[10.5px] font-semibold tracking-[0.02em]", meta.textClass, className)}>
+      <span className={cx("mono text-xs font-semibold tracking-[0.02em]", meta.textClass, className)}>
         {short ? meta.short : meta.label}
       </span>
     );
@@ -269,7 +269,7 @@ export function MethodBadge({
   return (
     <span
       className={cx(
-        "mono inline-flex items-center justify-center rounded px-1.5 py-[1px] text-[10px] font-semibold tracking-[0.02em]",
+        "mono inline-flex items-center justify-center rounded px-1.5 py-[1px] text-xs font-semibold tracking-[0.02em]",
         meta.pillClass,
         className,
       )}
@@ -290,7 +290,7 @@ export function StatusCapsule({
 }) {
   if (!status && hasError) {
     return (
-      <span className="mono inline-flex items-center gap-1.5 rounded border border-rose/25 bg-rose-soft px-2 py-[2px] text-[11.5px] font-semibold text-rose">
+      <span className="mono inline-flex items-center gap-1.5 rounded border border-rose/25 bg-rose-soft px-2 py-[2px] text-sm font-semibold text-rose">
         <span className="h-1.5 w-1.5 rounded-full bg-rose" />
         ERR
       </span>
@@ -300,7 +300,7 @@ export function StatusCapsule({
   return (
     <span
       className={cx(
-        "mono inline-flex items-center gap-1.5 rounded border border-current/15 px-2 py-[2px] text-[11.5px] font-semibold",
+        "mono inline-flex items-center gap-1.5 rounded border border-current/15 px-2 py-[2px] text-sm font-semibold",
         meta.pillClass,
       )}
     >
@@ -321,12 +321,12 @@ export function ActorTag({
 }) {
   const normalized = (actor || "human").trim();
   const isHuman = normalized.toLowerCase() === "human";
-  const sizing = size === "xs" ? "px-1.5 py-[1px] text-[9.5px]" : "px-1.5 py-[2px] text-[10px]";
+  const sizing = size === "xs" ? "px-1.5 py-[1px] text-xs" : "px-1.5 py-[2px] text-xs";
   if (!isHuman) {
     return (
       <span
         className={cx(
-          "inline-flex shrink-0 items-center gap-1 rounded border border-violet/25 bg-violet-soft font-semibold uppercase tracking-[0.04em] text-violet",
+          "inline-flex shrink-0 items-center gap-1 rounded bg-violet-soft font-medium capitalize text-violet",
           sizing,
         )}
       >
@@ -372,13 +372,13 @@ export function EnvCapsule({
     <span
       className={cx(
         "inline-flex shrink-0 items-center gap-1.5 rounded-md border font-medium",
-        size === "xs" ? "h-[20px] px-1.5 text-[10.5px]" : "h-[28px] px-2.5 text-[11.5px]",
+        size === "xs" ? "h-[20px] px-1.5 text-xs" : "h-[28px] px-2.5 text-sm",
         style,
         interactive && !isProd && "hover:bg-subtle",
       )}
     >
       <span className={cx("h-1.5 w-1.5 shrink-0 rounded-full", dot)} />
-      <span className="mono truncate max-w-[120px]">{name}</span>
+      <span className="truncate max-w-[120px]">{name}</span>
       {busy ? (
         <span className="h-3 w-3 animate-spin rounded-full border-[1.5px] border-current/25 border-t-current" />
       ) : interactive ? (
@@ -423,7 +423,7 @@ export function UnderlineTabs<T extends string>({
             type="button"
             onClick={() => onChange(item.id)}
             className={cx(
-              "motion relative inline-flex items-center gap-1.5 whitespace-nowrap border-b-2 text-[12px]",
+              "motion relative inline-flex items-center gap-1.5 whitespace-nowrap border-b-2 text-base",
               compact ? "px-2" : "px-2.5",
               active
                 ? "border-accent font-semibold text-ink"
@@ -434,7 +434,7 @@ export function UnderlineTabs<T extends string>({
             {item.badge !== undefined && item.badge !== null && (
               <span
                 className={cx(
-                  "mono rounded px-1 py-[0.5px] text-[10px] leading-tight",
+                  "mono rounded px-1 py-[0.5px] text-xs leading-tight",
                   active
                     ? "bg-muted/80 text-ink"
                     : "bg-subtle text-ink3",

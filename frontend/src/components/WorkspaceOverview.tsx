@@ -2,11 +2,9 @@ import {
   Activity,
   ArrowDownToLine,
   ArrowUpRight,
-  Copy,
   FileBraces,
   Plus,
   RefreshCw,
-  Sparkles,
 } from "lucide-react";
 import { useShallow } from "zustand/react/shallow";
 import { isDefaultWorkspace, relativeTime, splitDuration, statusMeta, workspaceLabel } from "../lib/format";
@@ -35,7 +33,6 @@ export function WorkspaceOverview() {
     selectApi,
     openSnapshot,
     openVars,
-    copyGuide,
     reloadWorkspace,
     set,
   } = useStore(
@@ -51,7 +48,6 @@ export function WorkspaceOverview() {
       selectApi: s.selectApi,
       openSnapshot: s.openSnapshot,
       openVars: s.openVars,
-      copyGuide: s.copyGuide,
       reloadWorkspace: s.reloadWorkspace,
       set: s.set,
     })),
@@ -71,14 +67,16 @@ export function WorkspaceOverview() {
         <div className="flex flex-wrap items-start justify-between gap-4 pb-2">
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2.5">
-              <h1 className="truncate text-[20px] font-bold tracking-[-0.02em] text-ink">
+              <h1 className="truncate text-xl font-bold tracking-[-0.02em] text-ink">
                 {workspaceLabel(workspace)}
               </h1>
               <EnvCapsule env={env} size="sm" />
             </div>
-            <p className="mt-1 truncate mono text-[11.5px] text-ink3" title={root}>
-              {isDefaultWorkspace(workspace) ? "Default workspace" : root || "Resolving workspace…"}
-            </p>
+            {!isDefaultWorkspace(workspace) && root && (
+              <p className="mt-1 truncate text-sm text-ink3" title={root}>
+                {root}
+              </p>
+            )}
           </div>
 
           <div className="flex shrink-0 items-center gap-2">
@@ -99,7 +97,7 @@ export function WorkspaceOverview() {
 
         {/* Boot error diagnostic if present */}
         {bootError && (
-          <div className="flex items-center justify-between gap-3 rounded-lg border border-rose/30 bg-rose-soft px-3.5 py-2.5 text-[12px] text-rose">
+          <div className="flex items-center justify-between gap-3 rounded-lg border border-rose/30 bg-rose-soft px-3.5 py-2.5 text-base text-rose">
             <span className="mono break-all">{bootError}</span>
             <Button variant="secondary" size="xs" onClick={() => void reloadWorkspace()}>
               <RefreshCw className="h-3 w-3" />
@@ -115,52 +113,44 @@ export function WorkspaceOverview() {
             <div className="mt-2">
               <MetricDisplay num={apis.length} unit={apis.length === 1 ? "route" : "routes"} size="lg" />
             </div>
-            <div className="mt-1.5 text-[11.5px] text-ink3">YAML definitions on disk</div>
           </div>
 
           <button
             type="button"
             onClick={() => openVars()}
-            className="motion group rounded-lg bg-subtle/70 p-3.5 text-left hover:bg-subtle"
+            className="motion group flex flex-col rounded-lg bg-subtle/70 p-3.5 text-left hover:bg-subtle"
           >
-            <div className="flex items-center justify-between">
+            <div className="flex w-full items-center justify-between">
               <span className="eyebrow">Variables</span>
               <ArrowUpRight className="h-3.5 w-3.5 text-ink3 opacity-0 transition-opacity group-hover:opacity-100" />
             </div>
             <div className="mt-2">
               <MetricDisplay num={vars.length} unit="keys" size="lg" />
             </div>
-            <div className="mt-1.5 text-[11.5px] text-ink3">
-              Scope <span className="mono text-ink2">{env || "global"}</span>
-            </div>
           </button>
 
           <button
             type="button"
             onClick={() => openVars()}
-            className="motion group rounded-lg bg-subtle/70 p-3.5 text-left hover:bg-subtle"
+            className="motion group flex flex-col rounded-lg bg-subtle/70 p-3.5 text-left hover:bg-subtle"
           >
-            <div className="flex items-center justify-between">
-              <span className="eyebrow">OS Keychain</span>
+            <div className="flex w-full items-center justify-between">
+              <span className="eyebrow">Keychain secrets</span>
               <ArrowUpRight className="h-3.5 w-3.5 text-ink3 opacity-0 transition-opacity group-hover:opacity-100" />
             </div>
             <div className="mt-2">
               <MetricDisplay num={secretsCount} unit={secretsCount === 1 ? "secret" : "secrets"} size="lg" />
             </div>
-            <div className="mt-1.5 text-[11.5px] text-ink3">Redacted from logs & YAML</div>
           </button>
 
           <div className="rounded-lg bg-subtle/70 p-3.5">
-            <div className="flex items-center justify-between">
-              <span className="eyebrow">2xx Health</span>
-              <span className="mono text-[11px] font-medium text-ink2">
-                {recentWithStatus.length > 0 ? `${okCount}/${recentWithStatus.length}` : "—"}
-              </span>
+            <div className="flex w-full items-center justify-between">
+              <span className="eyebrow">Success rate</span>
             </div>
             <div className="mt-2">
               <MetricDisplay
                 num={recentWithStatus.length > 0 ? okRate : "—"}
-                unit={recentWithStatus.length > 0 ? "% ok" : ""}
+                unit={recentWithStatus.length > 0 ? "%" : ""}
                 size="lg"
               />
             </div>
@@ -179,19 +169,18 @@ export function WorkspaceOverview() {
           {/* Saved Endpoints */}
           <div className="flex flex-col overflow-hidden">
             <div className="flex h-[36px] items-center justify-between border-b border-line-subtle px-2">
-              <span className="text-[12px] font-semibold text-ink">Saved Endpoints</span>
-              <span className="mono text-[11px] text-ink3">{apis.length} total</span>
+              <span className="text-base font-semibold text-ink">Saved endpoints</span>
             </div>
             {apis.length === 0 ? (
               <div className="flex flex-1 flex-col justify-between gap-2.5 p-4">
                 <div className="flex items-center gap-2">
                   <FileBraces className="h-4 w-4 text-ink3" strokeWidth={1.8} />
-                  <span className="text-[12px] font-semibold text-ink">Nothing saved yet</span>
+                  <span className="text-base font-semibold text-ink">Nothing saved yet</span>
                 </div>
-                <p className="text-[12px] leading-relaxed text-ink2">
+                <p className="text-base leading-relaxed text-ink2">
                   Save requests from the UI or drive this workspace from your terminal or coding agent:
                 </p>
-                <pre className="overflow-x-auto rounded-md border border-line bg-chrome p-2.5 mono text-[11px] leading-relaxed text-ink">
+                <pre className="overflow-x-auto rounded-md border border-line bg-chrome p-2.5 mono text-xs leading-relaxed text-ink">
                   {`hark save orders/refund --stdin <<'EOF'\ncurl -X POST '{{base_url}}/v1/orders/refund' \\\n  -H 'Authorization: Bearer {{api_key}}'\nEOF`}
                 </pre>
               </div>
@@ -204,17 +193,19 @@ export function WorkspaceOverview() {
                       key={item.id}
                       type="button"
                       onClick={() => void selectApi(item.id)}
-                      className="motion group flex w-full items-center gap-2.5 rounded-md px-2 py-2 text-left hover:bg-subtle/70"
+                      className="motion group flex min-h-[40px] w-full items-center gap-2.5 rounded-md px-2 py-1.5 text-left hover:bg-subtle/70"
                     >
-                      <MethodBadge method={item.method} short className="w-[38px] shrink-0 text-[10.5px]" />
+                      <MethodBadge method={item.method} short className="w-[38px] shrink-0 text-xs" />
                       <div className="min-w-0 flex-1">
-                        <div className="truncate text-[12.5px] font-medium text-ink group-hover:text-accent-text">
+                        <div className="truncate text-base font-medium text-ink group-hover:text-accent-text">
                           {item.name || item.id}
                         </div>
-                        <div className="truncate mono text-[11px] text-ink3">{item.id}</div>
+                        {item.name && item.name !== item.id && (
+                          <div className="truncate text-xs text-ink3">{item.id}</div>
+                        )}
                       </div>
-                      {item.last_status > 0 && (
-                        <span className={cx("mono text-[11px] font-semibold", sMeta.textClass)}>
+                      {item.last_status >= 400 && (
+                        <span className={cx("mono text-xs font-medium", sMeta.textClass)}>
                           {item.last_status}
                         </span>
                       )}
@@ -229,16 +220,15 @@ export function WorkspaceOverview() {
           {/* Recent Activity */}
           <div className="flex flex-col overflow-hidden">
             <div className="flex h-[36px] items-center justify-between border-b border-line-subtle px-2">
-              <span className="text-[12px] font-semibold text-ink">Recent Activity</span>
-              <span className="mono text-[11px] text-ink3">Human & Agent runs</span>
+              <span className="text-base font-semibold text-ink">Recent activity</span>
             </div>
             {history.length === 0 ? (
-              <div className="flex flex-1 flex-col justify-center p-4 text-[12px] text-ink2">
+              <div className="flex flex-1 flex-col justify-center p-4 text-base text-ink2">
                 <div className="mb-1.5 flex items-center gap-2">
                   <Activity className="h-4 w-4 text-ink3" strokeWidth={1.8} />
                   <span className="font-semibold text-ink">No requests executed yet</span>
                 </div>
-                <span className="text-[11.5px] text-ink3">
+                <span className="text-sm text-ink3">
                   Runs from both the desktop window and <span className="mono text-ink2">hark run</span> stream here live.
                 </span>
               </div>
@@ -254,19 +244,19 @@ export function WorkspaceOverview() {
                       onClick={() => void openSnapshot(log.id)}
                       className="motion group flex w-full items-center gap-2.5 rounded-md px-2 py-2 text-left hover:bg-subtle/70"
                     >
-                      <ActorTag actor={log.actor} size="xs" />
-                      <MethodBadge method={log.method} short className="w-[34px] shrink-0 text-[10px]" />
-                      <span className="min-w-0 flex-1 truncate text-[12px] font-medium text-ink">
+                      <MethodBadge method={log.method} short className="w-[34px] shrink-0 text-xs" />
+                      <span className="min-w-0 flex-1 truncate text-base text-ink">
                         {log.api_id === "_adhoc" ? log.url : log.api_id}
                       </span>
-                      <span className={cx("mono text-[11px] font-semibold", sMeta.textClass)}>
+                      {log.actor && log.actor !== "human" && <ActorTag actor={log.actor} size="xs" />}
+                      <span className={cx("mono text-xs font-medium", sMeta.textClass)}>
                         {log.status || "ERR"}
                       </span>
-                      <span className="mono text-[11px] text-ink2">
+                      <span className="w-[52px] text-right text-xs tabular-nums text-ink3">
                         {dur.num}
-                        <span className="ml-0.5 text-ink3">{dur.unit}</span>
+                        {dur.unit}
                       </span>
-                      <span className="mono hidden text-[10.5px] text-ink3 sm:inline">
+                      <span className="hidden w-[56px] text-right text-xs text-ink3 sm:inline">
                         {relativeTime(log.ts)}
                       </span>
                     </button>
@@ -277,26 +267,6 @@ export function WorkspaceOverview() {
           </div>
         </div>
 
-        {/* AI Agent & CLI Briefing Strip */}
-        <div className="flex flex-wrap items-center justify-between gap-4 rounded-lg bg-subtle/70 px-4 py-3">
-          <div className="flex min-w-0 items-center gap-3">
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-violet-soft text-violet">
-              <Sparkles className="h-4 w-4" />
-            </div>
-            <div className="min-w-0">
-              <div className="text-[12.5px] font-semibold text-ink">Shared Workspace for AI Agents & CLI</div>
-              <div className="truncate text-[11.5px] text-ink3">
-                Let coding agents inspect endpoints and run requests via <span className="mono text-ink2">hark guide</span>,{" "}
-                <span className="mono text-ink2">hark ls</span>, and <span className="mono text-ink2">hark run</span>.
-              </div>
-            </div>
-          </div>
-
-          <Button variant="secondary" size="sm" onClick={() => void copyGuide()}>
-            <Copy className="h-3.5 w-3.5 text-ink3" />
-            <span>Copy Agent Guide</span>
-          </Button>
-        </div>
       </div>
     </section>
   );

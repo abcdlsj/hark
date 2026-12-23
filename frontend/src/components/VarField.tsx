@@ -46,7 +46,7 @@ export function VarField({
           <div
             aria-hidden
             className={cx(
-              "pointer-events-none absolute inset-0 flex items-center overflow-hidden whitespace-pre px-2.5 text-[12px] leading-[32px] text-ink",
+              "pointer-events-none absolute inset-0 flex items-center overflow-hidden whitespace-pre px-2.5 text-base leading-[32px] text-ink",
               mono && "mono",
             )}
           >
@@ -89,7 +89,7 @@ export function VarField({
             }
           }}
           className={cx(
-            "w-full min-w-0 resize-none text-[12px] outline-none placeholder:text-ink3",
+            "w-full min-w-0 resize-none text-base outline-none placeholder:text-ink3",
             mono && "mono",
             focused
               ? "scroll absolute inset-x-0 top-0 z-20 min-h-[32px] max-h-[140px] overflow-y-auto whitespace-pre-wrap break-all rounded-[4px] border border-accent bg-canvas px-2.5 py-[6px] leading-[1.5] text-ink caret-accent-text shadow-[var(--shadow-pop)]"
@@ -109,7 +109,7 @@ export function VarField({
         <div
           aria-hidden
           className={cx(
-            "pointer-events-none absolute inset-0 flex items-center overflow-hidden whitespace-pre px-2.5 text-[12px] leading-[32px] text-ink",
+            "pointer-events-none absolute inset-0 flex items-center overflow-hidden whitespace-pre px-2.5 text-base leading-[32px] text-ink",
             mono && "mono",
           )}
         >
@@ -136,7 +136,7 @@ export function VarField({
           if (onPasteBlob(raw)) e.preventDefault();
         }}
         className={cx(
-          "relative h-[32px] w-full min-w-0 bg-transparent px-2.5 text-[12px] leading-[32px] outline-none placeholder:text-ink3",
+          "relative h-[32px] w-full min-w-0 bg-transparent px-2.5 text-base leading-[32px] outline-none placeholder:text-ink3",
           mono && "mono",
           focused || !value ? "text-ink caret-accent-text" : "text-transparent caret-transparent",
         )}

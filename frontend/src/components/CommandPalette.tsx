@@ -329,13 +329,13 @@ export function CommandPalette() {
               onChange={(e) => setQuery(e.target.value)}
               onKeyDown={onKeyDown}
               placeholder="Search endpoints or type > for actions…"
-              className="h-full w-full bg-transparent text-[13px] text-ink placeholder:text-ink3"
+              className="h-full w-full bg-transparent text-base text-ink placeholder:text-ink3"
             />
           </div>
 
           <div className="scroll max-h-[320px] overflow-y-auto p-1.5">
             {results.length === 0 ? (
-              <div className="px-3 py-6 text-center text-[12px] text-ink3">No matching endpoints or commands.</div>
+              <div className="px-3 py-6 text-center text-base text-ink3">No matching endpoints or commands.</div>
             ) : (
               results.map((result, index) => (
                 <button
@@ -345,12 +345,12 @@ export function CommandPalette() {
                   onMouseEnter={() => setActive(index)}
                   onClick={() => result.run()}
                   className={cx(
-                    "motion flex h-[34px] w-full items-center gap-2.5 rounded-md px-2.5 text-left text-[12.5px]",
+                    "motion flex h-[34px] w-full items-center gap-2.5 rounded-md px-2.5 text-left text-base",
                     index === active ? "bg-subtle text-ink" : "text-ink2 hover:bg-subtle/60",
                   )}
                 >
                   {result.method ? (
-                    <MethodBadge method={result.method} short className="w-[38px] shrink-0 text-[10.5px]" />
+                    <MethodBadge method={result.method} short className="w-[38px] shrink-0 text-xs" />
                   ) : (
                     <span className="flex w-[38px] shrink-0 items-center justify-center text-ink3">
                       <CornerDownLeft className={cx("h-3.5 w-3.5", index !== active && "opacity-40")} />
@@ -360,14 +360,14 @@ export function CommandPalette() {
                     {result.label}
                   </span>
                   {result.hint && (
-                    <span className="mono shrink-0 text-[10.5px] text-ink3">{result.hint}</span>
+                    <span className="mono shrink-0 text-xs text-ink3">{result.hint}</span>
                   )}
                 </button>
               ))
             )}
           </div>
 
-          <div className="flex h-[30px] items-center gap-4 border-t border-line bg-chrome px-3.5 text-[11px] text-ink3">
+          <div className="flex h-[30px] items-center gap-4 border-t border-line bg-chrome px-3.5 text-xs text-ink3">
             <span className="inline-flex items-center gap-1">
               <Kbd>↑</Kbd>
               <Kbd>↓</Kbd> navigate

@@ -38,7 +38,7 @@ export function StatusBar() {
   }, []);
 
   return (
-    <footer className="flex h-[26px] shrink-0 items-center justify-between gap-3 border-t border-line bg-chrome px-2 text-[11px] text-ink3">
+    <footer className="flex h-[26px] shrink-0 items-center justify-between gap-3 border-t border-line bg-chrome px-2 text-xs text-ink3">
       {/* Left: Sidebar toggle + IPC sync state + Agent notifications */}
       <div className="flex min-w-0 items-center gap-2">
         <Tip label={sidebarOpen ? "Hide sidebar (⌘B)" : "Show sidebar (⌘B)"} side="top">
@@ -89,7 +89,7 @@ export function StatusBar() {
         {root && (
           <span
             title={root}
-            className="hidden max-w-[320px] truncate mono text-[10.5px] text-ink3 md:inline"
+            className="hidden max-w-[320px] truncate mono text-xs text-ink3 md:inline"
           >
             {root}
           </span>
@@ -142,7 +142,7 @@ export function StatusBar() {
           className="motion inline-flex h-[20px] items-center gap-1 rounded px-1 text-ink3 hover:bg-subtle hover:text-ink2"
         >
           <span>Commands</span>
-          <Kbd className="min-h-[15px] min-w-[15px] px-1 text-[9.5px]">⌘K</Kbd>
+          <Kbd className="min-h-[15px] min-w-[15px] px-1 text-xs">⌘K</Kbd>
         </button>
       </div>
     </footer>

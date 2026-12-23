@@ -66,7 +66,7 @@ export function VariablesModal() {
           <div className="flex h-[46px] items-center justify-between border-b border-line px-4">
             <div className="flex items-center gap-2.5">
               <KeyRound className="h-4 w-4 text-violet" strokeWidth={1.9} />
-              <Dialog.Title className="text-[13.5px] font-semibold tracking-tight text-ink">
+              <Dialog.Title className="text-lg font-semibold tracking-tight text-ink">
                 Variables & Keychain Vault
               </Dialog.Title>
               <EnvCapsule env={env} size="xs" />
@@ -84,7 +84,7 @@ export function VariablesModal() {
                 type="button"
                 onClick={() => setFilterScope(s)}
                 className={cx(
-                  "motion rounded px-2 py-0.5 text-[11.5px]",
+                  "motion rounded px-2 py-0.5 text-sm",
                   filterScope === s
                     ? "bg-subtle font-semibold text-ink ring-1 ring-line-strong"
                     : "font-medium text-ink3 hover:bg-subtle/60 hover:text-ink",
@@ -106,8 +106,8 @@ export function VariablesModal() {
             {filteredVars.length === 0 ? (
               <div className="flex flex-col items-center justify-center px-4 py-7 text-center">
                 <Lock className="mb-2 h-4 w-4 text-ink3" strokeWidth={1.8} />
-                <div className="text-[12px] font-medium text-ink2">No variables in this scope yet</div>
-                <div className="mt-0.5 text-[11px] text-ink3">Add a plain variable or keychain secret below.</div>
+                <div className="text-base font-medium text-ink2">No variables in this scope yet</div>
+                <div className="mt-0.5 text-xs text-ink3">Add a plain variable or keychain secret below.</div>
               </div>
             ) : (
               filteredVars.map((item: VarItem) => (
@@ -122,7 +122,7 @@ export function VariablesModal() {
                     set({ varFocus: item.key });
                   }}
                   className={cx(
-                    "motion grid h-[34px] w-full grid-cols-[1.2fr_1.3fr_92px_84px] items-center border-b border-line-subtle px-4 text-left text-[12px] hover:bg-subtle/60",
+                    "motion grid h-[34px] w-full grid-cols-[1.2fr_1.3fr_92px_84px] items-center border-b border-line-subtle px-4 text-left text-base hover:bg-subtle/60",
                     varFocus === item.key ? "bg-accent-soft text-ink" : "text-ink2",
                   )}
                 >
@@ -131,7 +131,7 @@ export function VariablesModal() {
                   </span>
                   <span
                     title={item.secret ? "Stored in OS keychain" : item.value || undefined}
-                    className="truncate pr-2 mono text-[11.5px]"
+                    className="truncate pr-2 mono text-sm"
                   >
                     {item.secret ? (
                       <span className="inline-flex items-center gap-1 text-violet">
@@ -142,11 +142,11 @@ export function VariablesModal() {
                       item.value || "—"
                     )}
                   </span>
-                  <span className="mono text-[11px] text-ink3">{item.scope}</span>
+                  <span className="mono text-xs text-ink3">{item.scope}</span>
                   <span>
                     <span
                       className={cx(
-                        "rounded border px-1.5 py-[1px] text-[10px] font-semibold",
+                        "rounded border px-1.5 py-[1px] text-xs font-semibold",
                         item.secret
                           ? "border-violet/25 bg-violet-soft text-violet"
                           : "border-line bg-subtle text-ink2",
@@ -168,7 +168,7 @@ export function VariablesModal() {
                 onChange={(e) => setKey(e.target.value)}
                 placeholder="base_url"
                 spellCheck={false}
-                className="h-[32px] w-[170px] rounded-md border border-line-strong bg-canvas px-2.5 mono text-[12px] text-ink placeholder:text-ink3 focus:border-accent"
+                className="h-[32px] w-[170px] rounded-md border border-line-strong bg-canvas px-2.5 mono text-base text-ink placeholder:text-ink3 focus:border-accent"
               />
               <span className="mono text-ink3">=</span>
               <input
@@ -177,7 +177,7 @@ export function VariablesModal() {
                 placeholder={secret ? "Enter secret (stored only in OS keychain)" : "Variable value"}
                 type={secret ? "password" : "text"}
                 spellCheck={false}
-                className="h-[32px] min-w-[180px] flex-1 rounded-md border border-line-strong bg-canvas px-2.5 mono text-[12px] text-ink placeholder:text-ink3 focus:border-accent"
+                className="h-[32px] min-w-[180px] flex-1 rounded-md border border-line-strong bg-canvas px-2.5 mono text-base text-ink placeholder:text-ink3 focus:border-accent"
               />
             </div>
 
@@ -186,7 +186,7 @@ export function VariablesModal() {
                 <DropdownMenu.Trigger asChild>
                   <button
                     type="button"
-                    className="motion inline-flex h-[28px] items-center gap-2 rounded-md border border-line bg-canvas px-2.5 text-[12px] font-medium text-ink hover:border-line-strong hover:bg-subtle"
+                    className="motion inline-flex h-[28px] items-center gap-2 rounded-md border border-line bg-canvas px-2.5 text-base font-medium text-ink hover:border-line-strong hover:bg-subtle"
                   >
                     <span className="text-ink3">Scope:</span>
                     <span className="mono">{scope}</span>
@@ -200,7 +200,7 @@ export function VariablesModal() {
                         key={name}
                         onSelect={() => setScope(name)}
                         className={cx(
-                          "motion flex cursor-default items-center justify-between rounded-md px-2 py-1.5 mono text-[12px] outline-none data-[highlighted]:bg-subtle",
+                          "motion flex cursor-default items-center justify-between rounded-md px-2 py-1.5 mono text-base outline-none data-[highlighted]:bg-subtle",
                           scope === name ? "font-semibold text-ink" : "text-ink2",
                         )}
                       >
@@ -216,7 +216,7 @@ export function VariablesModal() {
                 type="button"
                 onClick={() => setSecret((v) => !v)}
                 className={cx(
-                  "motion inline-flex h-[28px] items-center gap-1.5 rounded-md border px-2.5 text-[12px] font-medium",
+                  "motion inline-flex h-[28px] items-center gap-1.5 rounded-md border px-2.5 text-base font-medium",
                   secret
                     ? "border-violet/40 bg-violet-soft text-violet"
                     : "border-line bg-canvas text-ink2 hover:border-line-strong hover:text-ink",
@@ -237,7 +237,7 @@ export function VariablesModal() {
               </div>
             </div>
 
-            <p className="text-[11px] leading-relaxed text-ink3">
+            <p className="text-xs leading-relaxed text-ink3">
               Secret values are stored exclusively in the OS keychain. <span className="mono text-ink2">envs.yaml</span> commits
               only the key name and <span className="mono text-ink2">secret: true</span>.
             </p>

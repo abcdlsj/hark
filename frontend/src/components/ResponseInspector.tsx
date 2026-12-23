@@ -157,7 +157,7 @@ export function ResponseInspector() {
       {view ? (
         <div className="shrink-0">
           <div className="flex min-h-[38px] flex-wrap items-center justify-between gap-x-4 gap-y-1.5 px-3 py-1.5">
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11.5px]">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
               <div className="flex items-center gap-1.5">
                 <span className="text-ink3">Status:</span>
                 <StatusCapsule status={view.status} text={view.status_text} hasError={Boolean(view.error)} />
@@ -182,7 +182,7 @@ export function ResponseInspector() {
               )}
 
               {view.truncated && (
-                <span className="mono rounded border border-amber/30 bg-amber-soft px-1.5 py-[1px] text-[10px] font-semibold text-amber">
+                <span className="mono rounded border border-amber/30 bg-amber-soft px-1.5 py-[1px] text-xs font-semibold text-amber">
                   8 MB cap
                 </span>
               )}
@@ -192,7 +192,7 @@ export function ResponseInspector() {
               <EnvCapsule env={view.env} size="xs" />
               <ActorTag actor={view.actor} size="xs" />
               {snapshot && (
-                <span className="inline-flex items-center gap-1 text-[10.5px] font-medium text-violet">
+                <span className="inline-flex items-center gap-1 text-xs font-medium text-violet">
                   <Sparkles className="h-3 w-3" />
                   <span>Snapshot</span>
                 </span>
@@ -209,7 +209,7 @@ export function ResponseInspector() {
               className="motion group flex w-full items-center gap-3 border-b border-line bg-canvas px-3 py-1.5 text-left hover:bg-subtle/50"
             >
               <SegmentedBar segments={timingSegments} heightClass="h-[5px]" className="max-w-[180px] flex-1" />
-              <div className="hidden min-w-0 flex-1 items-center gap-2.5 overflow-hidden text-[10.5px] text-ink3 sm:flex">
+              <div className="hidden min-w-0 flex-1 items-center gap-2.5 overflow-hidden text-xs text-ink3 sm:flex">
                 {PHASES.map((p) => {
                   const val = view.timings?.[p.key] ?? 0;
                   if (val <= 0) return null;
@@ -222,7 +222,7 @@ export function ResponseInspector() {
                   );
                 })}
               </div>
-              <span className="ml-auto inline-flex shrink-0 items-center gap-1 text-[10.5px] font-medium text-ink3 group-hover:text-accent-text">
+              <span className="ml-auto inline-flex shrink-0 items-center gap-1 text-xs font-medium text-ink3 group-hover:text-accent-text">
                 <span>Timing</span>
                 <ArrowRight size={11} strokeWidth={2} aria-hidden="true" />
               </span>
@@ -230,15 +230,15 @@ export function ResponseInspector() {
           )}
 
           {view.error && (
-            <div className="select-text cursor-text break-words border-b border-rose/25 bg-rose-soft px-3 py-2 mono text-[11.5px] text-rose">
+            <div className="select-text cursor-text break-words border-b border-rose/25 bg-rose-soft px-3 py-2 mono text-sm text-rose">
               {view.error}
             </div>
           )}
         </div>
       ) : (
         <div className="flex h-[38px] shrink-0 items-center justify-between px-3">
-          <span className="text-[12px] font-semibold text-ink2">Response</span>
-          <span className="mono text-[11px] text-ink3">Ready</span>
+          <span className="text-base font-semibold text-ink2">Response</span>
+          <span className="mono text-xs text-ink3">Ready</span>
         </div>
       )}
 
@@ -263,7 +263,7 @@ export function ResponseInspector() {
           {ctype && (
             <span
               title={ctype}
-              className="hidden max-w-[170px] truncate rounded border border-line bg-subtle px-1.5 py-[1px] mono text-[10.5px] text-ink2 sm:inline"
+              className="hidden max-w-[170px] truncate rounded border border-line bg-subtle px-1.5 py-[1px] mono text-xs text-ink2 sm:inline"
             >
               {ctype.split(";")[0]}
             </span>
@@ -305,7 +305,7 @@ export function ResponseInspector() {
 
       {/* Bottom Response Timestamp Bar */}
       {view && Number.isFinite(returnedAtMs) && (
-        <div className="flex h-[26px] shrink-0 items-center justify-between gap-3 border-t border-line bg-chrome/60 px-3 text-[11px] text-ink3">
+        <div className="flex h-[26px] shrink-0 items-center justify-between gap-3 border-t border-line bg-chrome/60 px-3 text-xs text-ink3">
           <span
             title={`${snapshot ? "Recorded" : "Returned"} ${new Date(returnedAtMs).toLocaleString()}`}
             className="inline-flex min-w-0 items-center gap-1.5 truncate"
@@ -349,7 +349,7 @@ function PrettyView({ view, wrap }: { view: RunView; wrap: boolean }) {
 
   if (!view.body) {
     return (
-      <div className="flex h-full items-center justify-center p-6 text-[12px] text-ink3">
+      <div className="flex h-full items-center justify-center p-6 text-base text-ink3">
         Empty response body.
       </div>
     );
@@ -363,7 +363,7 @@ function PrettyView({ view, wrap }: { view: RunView; wrap: boolean }) {
       data-handoff-scroll="response"
       onKeyDown={selectAllInPre}
       className={cx(
-        "scroll select-text cursor-text h-full overflow-auto px-3.5 py-2.5 mono text-[12px] leading-[1.6] text-ink",
+        "scroll select-text cursor-text h-full overflow-auto px-3.5 py-2.5 mono text-base leading-[1.6] text-ink",
         wrap ? "whitespace-pre-wrap break-words" : "whitespace-pre",
       )}
     >
@@ -394,7 +394,7 @@ function RawView({ view, wrap }: { view: RunView; wrap: boolean }) {
       tabIndex={0}
       onKeyDown={selectAllInPre}
       className={cx(
-        "scroll select-text cursor-text h-full overflow-auto px-3.5 py-2.5 mono text-[12px] leading-[1.6] text-ink2",
+        "scroll select-text cursor-text h-full overflow-auto px-3.5 py-2.5 mono text-base leading-[1.6] text-ink2",
         wrap ? "whitespace-pre-wrap break-words" : "whitespace-pre",
       )}
     >
@@ -409,7 +409,7 @@ function HeadersView({ view }: { view: RunView }) {
 
   if (resRows.length === 0 && reqRows.length === 0) {
     return (
-      <div className="flex h-full items-center justify-center p-6 text-[12px] text-ink3">
+      <div className="flex h-full items-center justify-center p-6 text-base text-ink3">
         No headers recorded.
       </div>
     );
@@ -443,14 +443,14 @@ function HeaderGroup({ title, rows }: { title: string; rows: [string, string[]][
   return (
     <div className="border-b border-line">
       <div className="flex h-[30px] items-center justify-between border-b border-line bg-chrome/60 px-3">
-        <span className="text-[11.5px] font-semibold text-ink2">{title}</span>
-        <span className="mono text-[10.5px] text-ink3">{rows.length}</span>
+        <span className="text-sm font-semibold text-ink2">{title}</span>
+        <span className="mono text-xs text-ink3">{rows.length}</span>
       </div>
       <div className="divide-y divide-line-subtle">
         {rows.map(([key, values]) => {
           const joined = values.join(", ");
           return (
-            <div key={key} className="group grid grid-cols-[36%_1fr_30px] items-start text-[12px] hover:bg-subtle/35">
+            <div key={key} className="group grid grid-cols-[36%_1fr_30px] items-start text-base hover:bg-subtle/35">
               <span className="select-text cursor-text px-3 py-1.5 mono font-medium text-ink2 break-all">{key}</span>
               <span className="select-text cursor-text border-l border-line-subtle px-3 py-1.5 mono break-all text-ink">
                 {joined}
@@ -486,7 +486,7 @@ function TimingView({ timings, totalMS }: { timings: Timings; totalMS: number })
       <div className="flex items-center justify-between rounded-lg border border-line bg-chrome/60 px-3.5 py-2.5">
         <div>
           <div className="eyebrow">Total Round-Trip</div>
-          <p className="mt-0.5 text-[11.5px] text-ink3">Measured via Go httptrace</p>
+          <p className="mt-0.5 text-sm text-ink3">Measured via Go httptrace</p>
         </div>
         <MetricDisplay num={totalSplit.num} unit={totalSplit.unit} size="lg" />
       </div>
@@ -499,8 +499,8 @@ function TimingView({ timings, totalMS }: { timings: Timings; totalMS: number })
               <div className="mb-1.5 flex items-center justify-between gap-3">
                 <div className="flex items-center gap-2">
                   <span className={cx("h-2 w-2 rounded-full", phase.dotClass)} />
-                  <span className="text-[12px] font-medium text-ink">{phase.label}</span>
-                  <span className="mono text-[10.5px] text-ink3">{share}%</span>
+                  <span className="text-base font-medium text-ink">{phase.label}</span>
+                  <span className="mono text-xs text-ink3">{share}%</span>
                 </div>
                 <MetricDisplay num={phase.ms.toFixed(1)} unit="ms" size="sm" />
               </div>

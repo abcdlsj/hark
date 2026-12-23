@@ -71,7 +71,7 @@ export function CurlExportModal() {
           <div className="flex h-[46px] items-center justify-between border-b border-line px-4">
             <div className="flex items-center gap-2">
               <ArrowUpFromLine className="h-4 w-4 text-accent-text" strokeWidth={1.9} />
-              <Dialog.Title className="text-[13.5px] font-semibold tracking-tight text-ink">
+              <Dialog.Title className="text-lg font-semibold tracking-tight text-ink">
                 Export as cURL
               </Dialog.Title>
             </div>
@@ -82,7 +82,7 @@ export function CurlExportModal() {
 
           <div className="space-y-3 p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="inline-flex items-center rounded-md border border-line bg-chrome p-0.5 text-[11.5px]">
+              <div className="inline-flex items-center rounded-md border border-line bg-chrome p-0.5 text-sm">
                 <button
                   type="button"
                   onClick={() => setResolve(false)}
@@ -105,14 +105,14 @@ export function CurlExportModal() {
                 </button>
               </div>
               {resolve && env && (
-                <span className="mono text-[11px] text-ink3">
+                <span className="mono text-xs text-ink3">
                   env: <span className="text-ink2">{env}</span>
                 </span>
               )}
             </div>
 
             {error ? (
-              <div className="select-text cursor-text break-words rounded-md border border-rose/30 bg-rose-soft p-3 mono text-[12px] text-rose">
+              <div className="select-text cursor-text break-words rounded-md border border-rose/30 bg-rose-soft p-3 mono text-base text-rose">
                 {error}
               </div>
             ) : (
@@ -129,7 +129,7 @@ export function CurlExportModal() {
                       }
                     }
                   }}
-                  className="scroll select-text cursor-text max-h-[280px] min-h-[120px] overflow-auto whitespace-pre-wrap break-all rounded-md border border-line-strong bg-subtle p-3 mono text-[12px] leading-relaxed text-ink focus:border-accent"
+                  className="scroll select-text cursor-text max-h-[280px] min-h-[120px] overflow-auto whitespace-pre-wrap break-all rounded-md border border-line-strong bg-subtle p-3 mono text-base leading-relaxed text-ink focus:border-accent"
                 >
                   {loading ? "" : curl}
                 </pre>
@@ -142,7 +142,7 @@ export function CurlExportModal() {
             )}
 
             <div className="flex items-center justify-between gap-2">
-              <span className="text-[11px] text-ink3">
+              <span className="text-xs text-ink3">
                 {resolve
                   ? "Resolved with active environment variables and keychain values."
                   : "Safe to share: keeps {{variable}} placeholders intact."}

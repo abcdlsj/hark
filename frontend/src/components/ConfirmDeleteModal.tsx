@@ -42,7 +42,7 @@ export function ConfirmDeleteModal() {
           <div className="flex h-[44px] items-center justify-between border-b border-line px-4">
             <div className="flex items-center gap-2">
               <Trash2 className="h-4 w-4 text-rose" strokeWidth={1.9} />
-              <Dialog.Title className="text-[13px] font-semibold text-ink">
+              <Dialog.Title className="text-base font-semibold text-ink">
                 Delete endpoint
               </Dialog.Title>
             </div>
@@ -52,7 +52,7 @@ export function ConfirmDeleteModal() {
           </div>
 
           <div className="space-y-3 p-4">
-            <Dialog.Description className="text-[12.5px] leading-relaxed text-ink2">
+            <Dialog.Description className="text-base leading-relaxed text-ink2">
               Remove <span className="mono font-semibold text-ink">{confirmDeleteId}</span> from this workspace? Its
               YAML file under <span className="mono text-ink2">collections/</span> will be deleted from disk.
             </Dialog.Description>

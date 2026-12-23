@@ -103,6 +103,17 @@
 }
 
 @theme {
+  /* Type scale: four UI steps + one display size. Use only these. */
+  --text-xs: 11px;
+  --text-xs--line-height: 16px;
+  --text-sm: 12px;
+  --text-sm--line-height: 18px;
+  --text-base: 13px;
+  --text-base--line-height: 20px;
+  --text-lg: 14px;
+  --text-lg--line-height: 20px;
+  --text-xl: 20px;
+  --text-xl--line-height: 28px;
   --color-canvas: var(--bg-canvas);
   --color-chrome: var(--bg-chrome);
   --color-subtle: var(--bg-subtle);
@@ -148,7 +159,7 @@ body {
   background: var(--bg-canvas);
   color: var(--ink-1);
   font-family: var(--font-sans);
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 400;
   line-height: 1.45;
   font-variant-numeric: tabular-nums;
@@ -255,10 +266,9 @@ kbd,
 }
 
 .eyebrow {
-  font-size: 10.5px;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
   color: var(--ink-3);
 }
 

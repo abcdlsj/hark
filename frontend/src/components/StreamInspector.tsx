@@ -57,25 +57,25 @@ function EventRow({ evt, expanded, onToggle }: { evt: StreamEvent; expanded: boo
         onClick={onToggle}
         className="motion flex w-full items-center gap-2.5 px-3.5 py-2 text-left hover:bg-subtle/60"
       >
-        <span className={cx("mono inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider shrink-0", badge.cls)}>
+        <span className={cx("mono inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-xs font-semibold uppercase tracking-wider shrink-0", badge.cls)}>
           <Icon className="h-2.5 w-2.5" />
           {badge.label}
         </span>
         {evt.event_id && (
-          <span className="mono text-[10px] text-ink3 shrink-0">#{evt.event_id}</span>
+          <span className="mono text-xs text-ink3 shrink-0">#{evt.event_id}</span>
         )}
-        <span className="mono min-w-0 flex-1 truncate text-[12px] text-ink">
+        <span className="mono min-w-0 flex-1 truncate text-base text-ink">
           {preview || "—"}
         </span>
-        <span className="mono text-[10.5px] text-ink3 shrink-0">{formatSize(evt.size)}</span>
-        <span className="mono text-[10.5px] text-ink3 w-[58px] text-right shrink-0">
+        <span className="mono text-xs text-ink3 shrink-0">{formatSize(evt.size)}</span>
+        <span className="mono text-xs text-ink3 w-[58px] text-right shrink-0">
           {formatElapsed(evt.elapsed_ms)}
         </span>
       </button>
 
       {expanded && (
         <div className="border-t border-line/50 bg-subtle/40 px-4 py-2.5">
-          <pre className="scroll mono max-h-[260px] overflow-auto whitespace-pre-wrap break-all text-[11.5px] leading-relaxed text-ink">
+          <pre className="scroll mono max-h-[260px] overflow-auto whitespace-pre-wrap break-all text-sm leading-relaxed text-ink">
             {formatted.text || "(empty frame)"}
           </pre>
         </div>
@@ -154,10 +154,10 @@ export function StreamInspector() {
               streamActive ? "bg-emerald animate-pulse" : "bg-ink3/50",
             )}
           />
-          <span className="mono text-[11px] font-bold uppercase tracking-wider text-ink">
+          <span className="mono text-xs font-bold uppercase tracking-wider text-ink">
             {proto.toUpperCase()}
           </span>
-          <span className="text-[11.5px] text-ink3">
+          <span className="text-sm text-ink3">
             {streamActive ? "Live" : "Idle"} · {streamEvents.length} frame{streamEvents.length === 1 ? "" : "s"}
           </span>
         </div>
@@ -170,7 +170,7 @@ export function StreamInspector() {
               value={filter}
               onChange={(e) => setFilter(e.target.value)}
               placeholder="Filter frames…"
-              className="h-6 w-[148px] rounded-md border border-line bg-canvas pl-6 pr-2 text-[11.5px] text-ink placeholder:text-ink3 focus:border-accent focus:outline-none"
+              className="h-6 w-[148px] rounded-md border border-line bg-canvas pl-6 pr-2 text-sm text-ink placeholder:text-ink3 focus:border-accent focus:outline-none"
             />
           </div>
 
@@ -179,7 +179,7 @@ export function StreamInspector() {
             onClick={clearStreamEvents}
             disabled={streamEvents.length === 0}
             title="Clear timeline"
-            className="motion inline-flex h-6 items-center gap-1 rounded-md px-2 text-[11.5px] text-ink2 hover:bg-subtle hover:text-ink disabled:opacity-40"
+            className="motion inline-flex h-6 items-center gap-1 rounded-md px-2 text-sm text-ink2 hover:bg-subtle hover:text-ink disabled:opacity-40"
           >
             <Trash2 className="h-3 w-3" />
             Clear
@@ -189,7 +189,7 @@ export function StreamInspector() {
             <button
               type="button"
               onClick={() => void stopStream()}
-              className="motion inline-flex h-6 items-center gap-1 rounded-md border border-rose/35 bg-rose-soft px-2 text-[11.5px] font-medium text-rose hover:border-rose/55"
+              className="motion inline-flex h-6 items-center gap-1 rounded-md border border-rose/35 bg-rose-soft px-2 text-sm font-medium text-rose hover:border-rose/55"
             >
               <Square className="h-2.5 w-2.5 fill-current" />
               Stop
@@ -198,7 +198,7 @@ export function StreamInspector() {
             <button
               type="button"
               onClick={() => void startStream()}
-              className="motion inline-flex h-6 items-center gap-1 rounded-md border border-line-strong bg-canvas px-2 text-[11.5px] font-medium text-ink hover:bg-subtle"
+              className="motion inline-flex h-6 items-center gap-1 rounded-md border border-line-strong bg-canvas px-2 text-sm font-medium text-ink hover:bg-subtle"
             >
               <Radio className="h-3 w-3" />
               {proto === "ws" ? "Connect" : "Stream"}
@@ -212,14 +212,14 @@ export function StreamInspector() {
         {filtered.length === 0 ? (
           <div className="flex h-full flex-col items-center justify-center gap-2 px-6 text-center">
             <Radio className="h-5 w-5 text-ink3/60" />
-            <div className="text-[12.5px] font-medium text-ink2">
+            <div className="text-base font-medium text-ink2">
               {streamActive
                 ? "Listening for incoming frames…"
                 : `Ready to ${proto === "ws" ? "connect WebSocket" : proto === "grpc" ? "invoke gRPC stream" : "subscribe SSE"}`}
             </div>
-            <div className="max-w-[320px] text-[11.5px] text-ink3">
+            <div className="max-w-[320px] text-sm text-ink3">
               Press{" "}
-              <kbd className="kbd-font inline-flex items-center rounded border border-line bg-subtle px-1 py-[1px] text-[10px] text-ink2">
+              <kbd className="kbd-font inline-flex items-center rounded border border-line bg-subtle px-1 py-[1px] text-xs text-ink2">
                 ⌘↵
               </kbd>{" "}
               to {streamActive ? "disconnect" : "start"} · click any frame to inspect formatted JSON.
@@ -253,13 +253,13 @@ export function StreamInspector() {
               }}
               placeholder={streamActive ? "Send text or JSON frame… (⌘↵)" : "Connect first to send WebSocket frames"}
               disabled={!streamActive}
-              className="mono min-h-[48px] flex-1 resize-none rounded-md border border-line-strong bg-canvas px-2.5 py-1.5 text-[12px] text-ink placeholder:text-ink3 focus:border-accent focus:outline-none disabled:opacity-50"
+              className="mono min-h-[48px] flex-1 resize-none rounded-md border border-line-strong bg-canvas px-2.5 py-1.5 text-base text-ink placeholder:text-ink3 focus:border-accent focus:outline-none disabled:opacity-50"
             />
             <button
               type="button"
               disabled={!streamActive || !wsDraft.trim() || sending}
               onClick={() => void handleSendWs()}
-              className="motion inline-flex h-8 shrink-0 items-center gap-1.5 rounded-md bg-accent px-3 text-[12px] font-semibold text-white hover:bg-accent-hover disabled:opacity-40"
+              className="motion inline-flex h-8 shrink-0 items-center gap-1.5 rounded-md bg-accent px-3 text-base font-semibold text-white hover:bg-accent-hover disabled:opacity-40"
             >
               <Send className="h-3 w-3" />
               Send
