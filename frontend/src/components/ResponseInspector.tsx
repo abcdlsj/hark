@@ -8,15 +8,11 @@ import { CodeBlockEditor } from "./CodeBlockEditor";
 import { StreamInspector } from "./StreamInspector";
 import {
   ActorTag,
-  type BarSegment,
-  Button,
   cx,
   EnvCapsule,
   IconButton,
   MetricDisplay,
-  SegmentedBar,
   StatusCapsule,
-  SwapText,
   Tip,
   UnderlineTabs,
 } from "./Primitives";
@@ -111,17 +107,7 @@ export function ResponseInspector() {
     return () => window.clearInterval(id);
   }, [returnedAtMs]);
 
-  const timingSegments: BarSegment[] = useMemo(() => {
-    if (!view?.timings) return [];
-    return PHASES.map((p) => ({
-      key: p.key,
-      label: p.short,
-      value: Math.max(0, view.timings[p.key] ?? 0),
-      colorClass: p.colorClass,
-    }));
-  }, [view]);
 
-  const hasTimings = timingSegments.some((s) => s.value > 0);
 
   const copyBody = async () => {
     if (!view?.body) return;
@@ -179,16 +165,6 @@ export function ResponseInspector() {
                   {relativeTime(returnedAtMs, now)}
                 </span>
               )}
-              {hasTimings && (
-                <button
-                  type="button"
-                  onClick={() => set({ inspectorTab: "timing" })}
-                  title="Timing breakdown"
-                  className="motion rounded px-1 py-1 hover:bg-subtle"
-                >
-                  <SegmentedBar segments={timingSegments} heightClass="h-[4px]" className="w-[72px]" />
-                </button>
-              )}
               {view.env && view.env !== "default" && <EnvCapsule env={view.env} size="xs" />}
               {view.actor && view.actor !== "human" && <ActorTag actor={view.actor} size="xs" />}
             </div>
@@ -235,10 +211,15 @@ export function ResponseInspector() {
             </Tip>
           )}
           {view?.body && (
-            <Button size="xs" variant="secondary" onClick={() => void copyBody()}>
-              {copied ? <Check className="h-3 w-3 text-emerald" /> : <Copy className="h-3 w-3" />}
-              <SwapText value={copied ? "Copied" : "Copy"} options={["Copy", "Copied"]} />
-            </Button>
+            <Tip label={copied ? "Copied" : "Copy body"}>
+              <IconButton size="xs" onClick={() => void copyBody()}>
+                {copied ? (
+                  <Check className="h-3.5 w-3.5 text-emerald" strokeWidth={2.2} />
+                ) : (
+                  <Copy className="h-3.5 w-3.5" strokeWidth={1.85} />
+                )}
+              </IconButton>
+            </Tip>
           )}
         </div>
       </div>
