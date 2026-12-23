@@ -350,7 +350,7 @@ export function CommandPalette() {
                   )}
                 >
                   {result.method ? (
-                    <MethodBadge method={result.method} short className="w-[38px] shrink-0 text-xs" />
+                    <MethodBadge method={result.method} short />
                   ) : (
                     <span className="flex w-[38px] shrink-0 items-center justify-center text-ink3">
                       <CornerDownLeft className={cx("h-3.5 w-3.5", index !== active && "opacity-40")} />

@@ -261,7 +261,13 @@ export function MethodBadge({
   const meta = methodMeta(method);
   if (!pill) {
     return (
-      <span className={cx("mono text-xs font-semibold tracking-[0.02em]", meta.textClass, className)}>
+      <span
+        className={cx(
+          "mono inline-flex h-[18px] w-[38px] shrink-0 items-center justify-center rounded-[4px] border border-current/25 text-xs font-medium leading-none tracking-[0.02em]",
+          meta.textClass,
+          className,
+        )}
+      >
         {short ? meta.short : meta.label}
       </span>
     );

@@ -218,7 +218,7 @@ export function Navigator() {
                               }}
                               title={`${item.name && item.name !== item.id ? `${item.name} (${item.id})\n` : `${item.id}\n`}${item.method} ${item.url}`}
                               className={cx(
-                                "motion group relative mx-1.5 flex h-[30px] cursor-default items-center gap-2 rounded-md pr-1.5",
+                                "motion group relative mx-1.5 flex h-[30px] cursor-default items-center gap-1.5 rounded-md pr-1.5",
                                 group.name ? "pl-[22px]" : "pl-2",
                                 active ? "bg-muted/70 text-ink" : "text-ink2 hover:bg-subtle hover:text-ink",
                               )}
@@ -226,7 +226,7 @@ export function Navigator() {
                               {item.protocol === "sse" || item.protocol === "ws" || item.protocol === "grpc" ? (
                                 <span
                                   className={cx(
-                                    "mono w-[34px] shrink-0 text-left text-xs font-semibold",
+                                    "mono inline-flex h-[18px] w-[38px] shrink-0 items-center justify-center rounded-[4px] border border-current/25 text-xs font-medium leading-none",
                                     item.protocol === "ws"
                                       ? "text-emerald"
                                       : item.protocol === "grpc"
@@ -240,7 +240,6 @@ export function Navigator() {
                                 <MethodBadge
                                   method={item.method}
                                   short
-                                  className="w-[34px] shrink-0 text-left text-xs"
                                 />
                               )}
                               <span
@@ -419,7 +418,7 @@ function ActivityRow({
       )}
     >
       <div className="flex items-center gap-1.5">
-        <MethodBadge method={log.method} short className="w-[34px] shrink-0 text-xs" />
+        <MethodBadge method={log.method} short />
         <span className="min-w-0 flex-1 truncate text-base text-ink">{name}</span>
         {log.has_secrets && (
           <span title="Contains masked secrets (stored encrypted)" className="shrink-0 text-ink3">
@@ -480,7 +479,7 @@ function ActivityRow({
       </div>
 
       {log.derived_from && (
-        <div className="flex items-center gap-1.5 pl-[40px] text-xs text-ink3">
+        <div className="flex items-center gap-1.5 pl-[44px] text-xs text-ink3">
           {log.derived_from && (
             <span className="inline-flex min-w-0 items-center gap-1 truncate text-violet">
               <GitBranch className="h-2.5 w-2.5 shrink-0" />
@@ -493,7 +492,7 @@ function ActivityRow({
         </div>
       )}
 
-      <div className="flex items-center gap-1.5 pl-[40px] text-xs tabular-nums text-ink3">
+      <div className="flex items-center gap-1.5 pl-[44px] text-xs tabular-nums text-ink3">
         {log.actor && log.actor !== "human" && <ActorTag actor={log.actor} size="xs" />}
         <span className="truncate">{relativeTime(log.ts, now)}</span>
         <span aria-hidden>·</span>

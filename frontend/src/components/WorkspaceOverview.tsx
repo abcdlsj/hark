@@ -195,7 +195,7 @@ export function WorkspaceOverview() {
                       onClick={() => void selectApi(item.id)}
                       className="motion group flex min-h-[40px] w-full items-center gap-2.5 rounded-md px-2 py-1.5 text-left hover:bg-subtle/70"
                     >
-                      <MethodBadge method={item.method} short className="w-[38px] shrink-0 text-xs" />
+                      <MethodBadge method={item.method} short />
                       <div className="min-w-0 flex-1">
                         <div className="truncate text-base font-medium text-ink group-hover:text-accent-text">
                           {item.name || item.id}
@@ -244,7 +244,7 @@ export function WorkspaceOverview() {
                       onClick={() => void openSnapshot(log.id)}
                       className="motion group flex w-full items-center gap-2.5 rounded-md px-2 py-2 text-left hover:bg-subtle/70"
                     >
-                      <MethodBadge method={log.method} short className="w-[34px] shrink-0 text-xs" />
+                      <MethodBadge method={log.method} short />
                       <span className="min-w-0 flex-1 truncate text-base text-ink">
                         {log.api_id === "_adhoc" ? log.url : log.api_id}
                       </span>
