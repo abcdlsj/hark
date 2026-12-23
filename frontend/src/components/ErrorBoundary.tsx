@@ -25,8 +25,8 @@ export class ErrorBoundary extends Component<Props, State> {
     if (!this.state.error) return this.props.children;
     return (
       <div className="flex h-full w-full flex-col items-center justify-center bg-canvas p-6 text-center text-ink">
-        <div className="max-w-[420px] rounded-lg border border-line bg-chrome p-5">
-          <div className="mx-auto mb-3 flex h-9 w-9 items-center justify-center rounded-md border border-rose/25 bg-rose-soft text-rose">
+        <div className="max-w-[420px] rounded-lg bg-subtle p-5">
+          <div className="mx-auto mb-3 flex h-9 w-9 items-center justify-center rounded-md bg-rose-soft text-rose">
             <AlertTriangle className="h-4 w-4" strokeWidth={1.9} />
           </div>
           <div className="text-lg font-semibold text-ink">Something went wrong in the UI</div>

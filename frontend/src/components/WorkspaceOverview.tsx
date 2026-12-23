@@ -180,7 +180,7 @@ export function WorkspaceOverview() {
                 <p className="text-base leading-relaxed text-ink2">
                   Save requests from the UI or drive this workspace from your terminal or coding agent:
                 </p>
-                <pre className="overflow-x-auto rounded-md border border-line bg-chrome p-2.5 mono text-xs leading-relaxed text-ink">
+                <pre className="overflow-x-auto rounded-md bg-subtle p-2.5 mono text-xs leading-relaxed text-ink">
                   {`hark save orders/refund --stdin <<'EOF'\ncurl -X POST '{{base_url}}/v1/orders/refund' \\\n  -H 'Authorization: Bearer {{api_key}}'\nEOF`}
                 </pre>
               </div>

@@ -77,7 +77,7 @@ export function HttpCollectionModal() {
           <div className="flex items-center gap-2.5">
             <FileCode2 className="h-4 w-4 text-ink2" />
             <span className="text-lg font-semibold">Plain-Text .http Collection</span>
-            <div className="ml-1 inline-flex rounded-md border border-line bg-subtle p-0.5">
+            <div className="ml-1 inline-flex rounded-md bg-subtle p-0.5">
               {(["import", "export"] as const).map((k) => (
                 <button
                   key={k}
@@ -113,7 +113,7 @@ export function HttpCollectionModal() {
                     value={moduleName}
                     onChange={(e) => setModuleName(e.target.value)}
                     placeholder="imported"
-                    className="mono h-7 w-[150px] rounded-md border border-line-strong bg-canvas px-2 text-base text-ink focus:border-accent focus:outline-none"
+                    className="field mono h-7 w-[150px] px-2"
                   />
                 </label>
                 <span className="text-xs text-ink3">
@@ -125,17 +125,17 @@ export function HttpCollectionModal() {
                 value={importText}
                 onChange={(e) => setImportText(e.target.value)}
                 placeholder={"### List Users (users/list)\nGET {{base_url}}/v1/users\nAccept: application/json\n\n### Live Events\n# @protocol: sse\nGET {{base_url}}/v1/events"}
-                className="mono w-full resize-none rounded-lg border border-line-strong bg-canvas p-3 text-base leading-relaxed text-ink placeholder:text-ink3/70 focus:border-accent focus:outline-none"
+                className="field mono w-full resize-none rounded-lg p-3"
               />
             </>
           ) : (
-            <pre className="scroll mono min-h-[260px] max-h-[380px] overflow-auto whitespace-pre-wrap rounded-lg border border-line bg-canvas p-3 text-base leading-relaxed text-ink">
+            <pre className="scroll mono min-h-[260px] max-h-[380px] overflow-auto whitespace-pre-wrap rounded-lg bg-subtle p-3 text-base leading-relaxed text-ink">
               {busy ? "Exporting workspace…" : exportText || "# Workspace has no saved requests yet."}
             </pre>
           )}
         </div>
 
-        <div className="flex items-center justify-between border-t border-line bg-chrome/60 px-4 py-2.5">
+        <div className="flex items-center justify-between border-t border-line-subtle px-4 py-2.5">
           <span className="text-xs text-ink3">
             Saved as Git-friendly YAML under collections/ (.gitignore excludes history.db)
           </span>

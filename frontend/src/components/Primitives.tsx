@@ -145,7 +145,7 @@ export function Button({
     primary: "border border-transparent bg-accent text-white font-semibold hover:bg-accent-hover",
     secondary: "border border-transparent bg-subtle text-ink hover:bg-muted",
     ghost: "border border-transparent text-ink2 hover:bg-subtle hover:text-ink",
-    danger: "border border-rose/30 bg-rose-soft text-rose hover:border-rose/50",
+    danger: "border border-transparent bg-rose-soft text-rose hover:brightness-95",
   };
   return (
     <button
@@ -296,7 +296,7 @@ export function StatusCapsule({
 }) {
   if (!status && hasError) {
     return (
-      <span className="mono inline-flex items-center gap-1.5 rounded border border-rose/25 bg-rose-soft px-2 py-[2px] text-sm font-semibold text-rose">
+      <span className="mono inline-flex items-center gap-1.5 rounded bg-rose-soft px-2 py-[2px] text-sm font-medium text-rose">
         <span className="h-1.5 w-1.5 rounded-full bg-rose" />
         ERR
       </span>
@@ -306,7 +306,7 @@ export function StatusCapsule({
   return (
     <span
       className={cx(
-        "mono inline-flex items-center gap-1.5 rounded border border-current/15 px-2 py-[2px] text-sm font-semibold",
+        "mono inline-flex items-center gap-1.5 rounded border border-current/25 px-2 py-[2px] text-sm font-medium",
         meta.pillClass,
       )}
     >
@@ -344,7 +344,7 @@ export function ActorTag({
   return (
     <span
       className={cx(
-        "inline-flex shrink-0 items-center rounded bg-subtle font-medium uppercase tracking-[0.05em] text-ink3",
+        "inline-flex shrink-0 items-center rounded bg-subtle font-medium capitalize text-ink3",
         sizing,
       )}
     >

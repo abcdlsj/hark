@@ -82,7 +82,7 @@ export function CurlExportModal() {
 
           <div className="space-y-3 p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="inline-flex items-center rounded-md border border-line bg-chrome p-0.5 text-sm">
+              <div className="inline-flex items-center rounded-md bg-subtle p-0.5 text-sm">
                 <button
                   type="button"
                   onClick={() => setResolve(false)}
@@ -112,7 +112,7 @@ export function CurlExportModal() {
             </div>
 
             {error ? (
-              <div className="select-text cursor-text break-words rounded-md border border-rose/30 bg-rose-soft p-3 mono text-base text-rose">
+              <div className="select-text cursor-text break-words rounded-md bg-rose-soft p-3 mono text-base text-rose">
                 {error}
               </div>
             ) : (
@@ -129,7 +129,7 @@ export function CurlExportModal() {
                       }
                     }
                   }}
-                  className="scroll select-text cursor-text max-h-[280px] min-h-[120px] overflow-auto whitespace-pre-wrap break-all rounded-md border border-line-strong bg-subtle p-3 mono text-base leading-relaxed text-ink focus:border-accent"
+                  className="scroll select-text cursor-text max-h-[280px] min-h-[120px] overflow-auto whitespace-pre-wrap break-all rounded-md bg-subtle p-3 mono text-base leading-relaxed text-ink"
                 >
                   {loading ? "" : curl}
                 </pre>

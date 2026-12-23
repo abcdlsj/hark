@@ -97,7 +97,7 @@ export function VariablesModal() {
 
           {/* Variable list */}
           <div className="scroll max-h-[250px] overflow-y-auto bg-canvas">
-            <div className="grid h-[28px] grid-cols-[1.2fr_1.3fr_92px_84px] items-center border-b border-line bg-subtle/40 px-4">
+            <div className="grid h-[32px] grid-cols-[1.2fr_1.3fr_92px_84px] items-center border-b border-line-subtle px-4">
               <span className="eyebrow">Key</span>
               <span className="eyebrow">Value</span>
               <span className="eyebrow">Scope</span>
@@ -146,10 +146,8 @@ export function VariablesModal() {
                   <span>
                     <span
                       className={cx(
-                        "rounded border px-1.5 py-[1px] text-xs font-semibold",
-                        item.secret
-                          ? "border-violet/25 bg-violet-soft text-violet"
-                          : "border-line bg-subtle text-ink2",
+                        "rounded px-1.5 py-[1px] text-xs font-medium",
+                        item.secret ? "bg-violet-soft text-violet" : "bg-subtle text-ink2",
                       )}
                     >
                       {item.secret ? "Keychain" : "Plain"}
@@ -161,14 +159,14 @@ export function VariablesModal() {
           </div>
 
           {/* Add / Edit Form */}
-          <form onSubmit={commit} className="space-y-3 border-t border-line bg-chrome p-4">
+          <form onSubmit={commit} className="space-y-3 border-t border-line-subtle bg-chrome p-4">
             <div className="flex flex-wrap items-center gap-2">
               <input
                 value={key}
                 onChange={(e) => setKey(e.target.value)}
                 placeholder="base_url"
                 spellCheck={false}
-                className="h-[32px] w-[170px] rounded-md border border-line-strong bg-canvas px-2.5 mono text-base text-ink placeholder:text-ink3 focus:border-accent"
+                className="field mono w-[170px]"
               />
               <span className="mono text-ink3">=</span>
               <input
@@ -177,7 +175,7 @@ export function VariablesModal() {
                 placeholder={secret ? "Enter secret (stored only in OS keychain)" : "Variable value"}
                 type={secret ? "password" : "text"}
                 spellCheck={false}
-                className="h-[32px] min-w-[180px] flex-1 rounded-md border border-line-strong bg-canvas px-2.5 mono text-base text-ink placeholder:text-ink3 focus:border-accent"
+                className="field mono min-w-[180px] flex-1"
               />
             </div>
 
@@ -186,7 +184,7 @@ export function VariablesModal() {
                 <DropdownMenu.Trigger asChild>
                   <button
                     type="button"
-                    className="motion inline-flex h-[28px] items-center gap-2 rounded-md border border-line bg-canvas px-2.5 text-base font-medium text-ink hover:border-line-strong hover:bg-subtle"
+                    className="motion inline-flex h-[30px] items-center gap-2 rounded-md bg-subtle px-2.5 text-base font-medium text-ink hover:bg-muted"
                   >
                     <span className="text-ink3">Scope:</span>
                     <span className="mono">{scope}</span>
@@ -216,10 +214,8 @@ export function VariablesModal() {
                 type="button"
                 onClick={() => setSecret((v) => !v)}
                 className={cx(
-                  "motion inline-flex h-[28px] items-center gap-1.5 rounded-md border px-2.5 text-base font-medium",
-                  secret
-                    ? "border-violet/40 bg-violet-soft text-violet"
-                    : "border-line bg-canvas text-ink2 hover:border-line-strong hover:text-ink",
+                  "motion inline-flex h-[30px] items-center gap-1.5 rounded-md px-2.5 text-base font-medium",
+                  secret ? "bg-violet-soft text-violet" : "bg-subtle text-ink2 hover:bg-muted hover:text-ink",
                 )}
               >
                 <ShieldCheck className="h-3.5 w-3.5" />

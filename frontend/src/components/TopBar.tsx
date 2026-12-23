@@ -95,7 +95,7 @@ export function TopBar() {
             <button
               type="button"
               title={root}
-              className="motion flex h-[28px] min-w-0 max-w-[230px] shrink items-center gap-2 rounded-md border border-transparent px-1.5 hover:border-line hover:bg-canvas"
+              className="motion flex h-[28px] min-w-0 max-w-[230px] shrink items-center gap-2 rounded-md px-1.5 hover:bg-subtle"
             >
               <BrandMark />
               <span className="truncate text-base font-semibold tracking-[-0.01em] text-ink">
@@ -135,11 +135,11 @@ export function TopBar() {
                     onChange={(e) => setCustomPath(e.target.value)}
                     placeholder="Switch to path…"
                     spellCheck={false}
-                    className="h-[28px] min-w-0 flex-1 rounded-md border border-line bg-subtle px-2 mono text-xs text-ink placeholder:text-ink3 focus:border-accent focus:bg-canvas"
+                    className="field mono h-[28px] min-w-0 flex-1 px-2 text-sm"
                   />
                   <button
                     type="submit"
-                    className="motion h-[28px] rounded-md border border-line bg-canvas px-2 text-xs font-medium text-ink hover:border-line-strong hover:bg-subtle"
+                    className="motion h-[28px] rounded-md bg-subtle px-2.5 text-sm font-medium text-ink hover:bg-muted"
                   >
                     Open
                   </button>
@@ -269,7 +269,7 @@ export function TopBar() {
           <button
             type="button"
             onClick={() => openVars()}
-            className="motion inline-flex h-[28px] items-center gap-1.5 rounded-md border border-transparent px-2 text-sm font-medium text-ink2 hover:border-line hover:bg-canvas hover:text-ink"
+            className="motion inline-flex h-[28px] items-center gap-1.5 rounded-md px-2 text-sm font-medium text-ink2 hover:bg-subtle hover:text-ink"
           >
             <KeyRound className="h-[13.5px] w-[13.5px]" strokeWidth={1.85} />
             <span className="mono text-xs text-ink3">{varsCount}</span>

@@ -58,7 +58,7 @@ export function CurlImportModal() {
               placeholder={"curl -X POST 'https://api.example.com/v1/orders' \\\n  -H 'Authorization: Bearer {{api_key}}' \\\n  -H 'Content-Type: application/json' \\\n  --data-raw '{\"order_id\":\"ord_123\"}'"}
               spellCheck={false}
               rows={8}
-              className="scroll w-full resize-none rounded-md border border-line-strong bg-subtle p-3 mono text-base leading-relaxed text-ink placeholder:text-ink3 focus:border-accent focus:bg-canvas"
+              className="field scroll mono w-full resize-none p-3"
             />
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="text-xs text-ink3">

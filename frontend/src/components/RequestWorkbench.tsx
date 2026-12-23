@@ -11,6 +11,7 @@ import {
   Eye,
   EyeOff,
   GitBranch,
+  History,
   KeyRound,
   LayoutGrid,
   MoreHorizontal,
@@ -70,34 +71,14 @@ const formContent = (rows: KV[]): string =>
 export function RequestWorkbench() {
   const {
     editor,
-    snapshot,
-    revealedSnapshotReq,
-    revealingSnapshot,
-    savingSnapshot,
     composerTab,
     patchEditor,
-    closeSnapshot,
-    revealSnapshotSecrets,
-    hideSnapshotSecrets,
-    applySnapshotToEditor,
-    rerunSnapshot,
-    saveSnapshotAsApi,
     set,
   } = useStore(
     useShallow((s) => ({
       editor: s.editor,
-      snapshot: s.snapshot,
-      revealedSnapshotReq: s.revealedSnapshotReq,
-      revealingSnapshot: s.revealingSnapshot,
-      savingSnapshot: s.savingSnapshot,
       composerTab: s.composerTab,
       patchEditor: s.patchEditor,
-      closeSnapshot: s.closeSnapshot,
-      revealSnapshotSecrets: s.revealSnapshotSecrets,
-      hideSnapshotSecrets: s.hideSnapshotSecrets,
-      applySnapshotToEditor: s.applySnapshotToEditor,
-      rerunSnapshot: s.rerunSnapshot,
-      saveSnapshotAsApi: s.saveSnapshotAsApi,
       set: s.set,
     })),
   );
@@ -113,22 +94,6 @@ export function RequestWorkbench() {
 
   return (
     <section className="flex min-h-0 flex-1 flex-col overflow-hidden bg-canvas">
-      {/* Snapshot Banner when inspecting historical execution */}
-      {snapshot && (
-        <SnapshotBanner
-          snapshot={snapshot}
-          revealed={Boolean(revealedSnapshotReq)}
-          revealing={revealingSnapshot}
-          saving={savingSnapshot}
-          onReveal={() => void revealSnapshotSecrets()}
-          onHide={hideSnapshotSecrets}
-          onRerun={() => void rerunSnapshot(snapshot.id)}
-          onApply={() => applySnapshotToEditor()}
-          onSaveAsApi={(apiId, name) => saveSnapshotAsApi(snapshot.id, apiId, name)}
-          onClose={closeSnapshot}
-        />
-      )}
-
       {/* Unified Request Bar */}
       <OmniUrlBar />
 
@@ -177,14 +142,14 @@ export function RequestWorkbench() {
         {composerTab === "body" && (
           <div className="flex min-h-0 flex-1 flex-col">
             {/* Hoppscotch-style compact Content-Type dropdown toolbar (never overflows in narrow split panes) */}
-            <div className="flex h-[32px] shrink-0 items-center justify-between gap-2 border-b border-line bg-chrome/60 px-3">
+            <div className="flex h-[36px] shrink-0 items-center justify-between gap-2 border-b border-line-subtle px-3">
               <div className="flex min-w-0 items-center gap-2">
-                <span className="shrink-0 text-sm font-semibold text-ink2">Content Type</span>
+                <span className="shrink-0 text-sm text-ink3">Content type</span>
                 <DropdownMenu.Root>
                   <DropdownMenu.Trigger asChild>
                     <button
                       type="button"
-                      className="motion inline-flex h-[22px] max-w-[230px] items-center gap-1.5 rounded border border-line bg-canvas px-2 text-sm font-medium text-ink hover:border-line-strong hover:bg-subtle"
+                      className="motion inline-flex h-[22px] max-w-[230px] items-center gap-1.5 rounded px-1.5 text-sm font-medium text-ink2 hover:bg-subtle hover:text-ink"
                     >
                       <span className="truncate mono text-xs">{currentBodyType.label}</span>
                       <ChevronDown className="h-3 w-3 shrink-0 text-ink3" strokeWidth={2} />
@@ -283,13 +248,13 @@ export function RequestWorkbench() {
 
         {composerTab === "auth" && (
           <div className="flex min-h-0 flex-1 flex-col">
-            <div className="flex h-[32px] shrink-0 items-center gap-2 border-b border-line bg-chrome/60 px-3">
-              <span className="shrink-0 text-sm font-semibold text-ink2">Auth Type</span>
+            <div className="flex h-[36px] shrink-0 items-center gap-2 border-b border-line-subtle px-3">
+              <span className="shrink-0 text-sm text-ink3">Auth</span>
               <DropdownMenu.Root>
                 <DropdownMenu.Trigger asChild>
                   <button
                     type="button"
-                    className="motion inline-flex h-[22px] items-center gap-1.5 rounded border border-line bg-canvas px-2 text-sm font-medium text-ink hover:border-line-strong hover:bg-subtle"
+                    className="motion inline-flex h-[22px] items-center gap-1.5 rounded px-1.5 text-sm font-medium text-ink2 hover:bg-subtle hover:text-ink"
                   >
                     <span>{currentAuthType.label}</span>
                     <ChevronDown className="h-3 w-3 shrink-0 text-ink3" strokeWidth={2} />
@@ -459,20 +424,24 @@ function IdentityPopover({
         <button
           type="button"
           title={hint}
-          className="motion -ml-1.5 flex min-w-0 flex-1 items-center gap-1.5 rounded-md px-1.5 py-1 text-left hover:bg-subtle"
+          className="motion -ml-1.5 flex min-w-0 items-center gap-1.5 rounded-md px-1.5 py-1 text-left hover:bg-subtle"
         >
           {isAgentEdited && (
-            <Bot className="h-3.5 w-3.5 shrink-0 text-violet" strokeWidth={1.9} aria-label="Last edited by an agent" />
+            <span className="flex h-5 w-4 shrink-0 items-center justify-center text-violet" aria-label="Last edited by an agent">
+              <Bot className="h-3.5 w-3.5" strokeWidth={1.9} />
+            </span>
           )}
           {cleanId.includes("/") && (
-            <span className="shrink-0 text-base text-ink3">
-              {cleanId.slice(0, cleanId.lastIndexOf("/"))}
-              <span className="mx-1.5 text-ink3/60">/</span>
-            </span>
+            <>
+              <span className="shrink-0 text-base leading-5 text-ink3">{cleanId.slice(0, cleanId.lastIndexOf("/"))}</span>
+              <span className="shrink-0 text-base leading-5 text-ink3/60" aria-hidden>
+                /
+              </span>
+            </>
           )}
           <span
             className={cx(
-              "truncate text-base font-semibold",
+              "truncate text-base font-semibold leading-5",
               editorName || cleanId ? "text-ink" : "text-ink3",
             )}
           >
@@ -491,7 +460,7 @@ function IdentityPopover({
                 onChange={(e) => setDraftId(e.target.value)}
                 placeholder="orders/refund"
                 spellCheck={false}
-                className="h-[32px] w-full rounded-md border border-line-strong bg-subtle px-2.5 mono text-base text-ink placeholder:text-ink3 focus:border-accent focus:bg-canvas"
+                className="field mono w-full"
               />
             </div>
 
@@ -502,7 +471,7 @@ function IdentityPopover({
                 onChange={(e) => setDraftName(e.target.value)}
                 placeholder="Refund an order"
                 spellCheck={false}
-                className="h-[32px] w-full rounded-md border border-line-strong bg-subtle px-2.5 text-base text-ink placeholder:text-ink3 focus:border-accent focus:bg-canvas"
+                className="field w-full"
               />
             </div>
 
@@ -589,34 +558,35 @@ function SnapshotBanner({
   const isAdhoc = !snapshot.api_id || snapshot.api_id === "_adhoc";
 
   return (
-    <div className="flex shrink-0 flex-col gap-1.5 border-b border-violet/25 bg-violet-soft px-3 py-1.5 text-sm">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="mono font-semibold text-violet">#{snapshot.id}</span>
-          <ActorTag actor={snapshot.actor} size="xs" />
-          <span className="text-ink">
-            Run at <span className="mono font-semibold">{clockTime(snapshot.ts)}</span>
-            {snapshot.env ? (
-              <>
-                {" "}
-                in <span className="mono font-semibold">{snapshot.env}</span>
-              </>
-            ) : null}
+    <div className="shrink-0 border-b border-line-subtle bg-canvas">
+      <div className="flex h-[44px] items-center justify-between gap-3 px-3">
+        <div className="flex min-w-0 items-center gap-1.5 text-base leading-5">
+          <span className="flex h-5 w-4 shrink-0 items-center justify-center text-ink3">
+            <History className="h-3.5 w-3.5" strokeWidth={1.9} />
           </span>
+          <span className="shrink-0 text-ink3">{isAdhoc ? "Ad-hoc run" : snapshot.api_id}</span>
+          <span className="shrink-0 text-ink3/60" aria-hidden>
+            /
+          </span>
+          <span className="shrink-0 font-semibold text-ink">#{snapshot.id}</span>
+          <span className="truncate text-sm text-ink3">
+            {clockTime(snapshot.ts)}
+            {snapshot.env && snapshot.env !== "default" ? ` · ${snapshot.env}` : ""}
+          </span>
+          {snapshot.actor && snapshot.actor !== "human" && <ActorTag actor={snapshot.actor} size="xs" />}
           {snapshot.derived_from && (
-            <span className="inline-flex items-center gap-1 rounded border border-violet/30 bg-canvas px-1.5 py-[1px] text-xs text-violet">
-              <GitBranch className="h-2.5 w-2.5" />
-              <span>derived from</span>
-              <span className="mono font-semibold">{snapshot.derived_from}</span>
+            <span className="inline-flex min-w-0 items-center gap-1 text-sm text-violet">
+              <GitBranch className="h-3 w-3 shrink-0" />
+              <span className="truncate">{snapshot.derived_from}</span>
             </span>
           )}
         </div>
 
-        <div className="flex flex-wrap items-center gap-1.5">
+        <div className="flex shrink-0 items-center gap-1">
           {snapshot.has_secrets && (
             <Button
               size="xs"
-              variant="secondary"
+              variant="ghost"
               disabled={revealing}
               onClick={revealed ? onHide : onReveal}
               title={revealed ? "Re-mask sensitive values" : "Decrypt and display sensitive values"}
@@ -628,11 +598,11 @@ function SnapshotBanner({
               ) : (
                 <Eye className="h-3 w-3" />
               )}
-              <span>{revealed ? "Hide Secrets" : "Reveal Secrets"}</span>
+              <span>{revealed ? "Hide secrets" : "Reveal secrets"}</span>
             </Button>
           )}
 
-          <Button size="xs" variant="secondary" onClick={onRerun} title="Re-execute this recorded request">
+          <Button size="xs" variant="ghost" onClick={onRerun} title="Re-execute this recorded request">
             <RotateCw className="h-3 w-3" />
             <span>Rerun</span>
           </Button>
@@ -642,7 +612,7 @@ function SnapshotBanner({
               <Popover.Trigger asChild>
                 <Button size="xs" variant="primary" title="Promote this one-off run into a saved API">
                   <BookmarkPlus className="h-3 w-3" />
-                  <span>Save as API</span>
+                  <span>Save as endpoint</span>
                 </Button>
               </Popover.Trigger>
               <Popover.Portal>
@@ -664,7 +634,7 @@ function SnapshotBanner({
                       Save Run #{snapshot.id} as API
                     </div>
                     <div>
-                      <label className="mb-1 block text-xs font-semibold uppercase tracking-[0.06em] text-ink3">
+                      <label className="field-label">
                         Endpoint ID
                       </label>
                       <input
@@ -673,18 +643,18 @@ function SnapshotBanner({
                         onChange={(e) => setDraftId(e.target.value)}
                         placeholder="module/action"
                         spellCheck={false}
-                        className="mono h-8 w-full rounded-md border border-line bg-canvas px-2.5 text-base text-ink placeholder:text-ink3 focus:border-accent"
+                        className="field mono w-full"
                       />
                     </div>
                     <div>
-                      <label className="mb-1 block text-xs font-semibold uppercase tracking-[0.06em] text-ink3">
+                      <label className="field-label">
                         Display Name (optional)
                       </label>
                       <input
                         value={draftName}
                         onChange={(e) => setDraftName(e.target.value)}
                         placeholder="Human readable title"
-                        className="h-8 w-full rounded-md border border-line bg-canvas px-2.5 text-base text-ink placeholder:text-ink3 focus:border-accent"
+                        className="field w-full"
                       />
                     </div>
                     <p className="text-xs text-ink3">
@@ -705,23 +675,24 @@ function SnapshotBanner({
             </Popover.Root>
           )}
 
-          <Button size="xs" variant="secondary" onClick={onApply} title="Copy full request into editor to edit">
-            Load Request
+          <Button size="xs" variant="ghost" onClick={onApply} title="Copy this request into the editor">
+            Edit
           </Button>
-          <Button size="xs" variant="ghost" onClick={onClose}>
-            <X className="h-3 w-3" />
-            <span>Exit</span>
-          </Button>
+          <Tip label="Close (Esc)">
+            <IconButton size="xs" onClick={onClose} className="h-[26px] w-[26px]">
+              <X className="h-3.5 w-3.5" />
+            </IconButton>
+          </Tip>
         </div>
       </div>
 
       {chips.length > 0 && (
-        <div className="flex flex-wrap items-center gap-1.5 text-xs">
-          <span className="text-ink3">Changes:</span>
+        <div className="-mt-1.5 flex flex-wrap items-center gap-1.5 px-3 pb-2 pl-[34px] text-xs">
+          <span className="text-ink3">Changed</span>
           {chips.map((chip, idx) => (
             <span
               key={idx}
-              className="mono rounded border border-violet/20 bg-canvas px-1.5 py-[1px] text-ink2"
+              className="mono rounded bg-subtle px-1.5 py-[1px] text-ink2"
             >
               {chip}
             </span>
@@ -734,6 +705,20 @@ function SnapshotBanner({
 
 /** Endpoint name, save state and actions. Spans the request and response panes. */
 export function RequestHeader() {
+  const snap = useStore(
+    useShallow((s) => ({
+      snapshot: s.snapshot,
+      revealedSnapshotReq: s.revealedSnapshotReq,
+      revealingSnapshot: s.revealingSnapshot,
+      savingSnapshot: s.savingSnapshot,
+      closeSnapshot: s.closeSnapshot,
+      revealSnapshotSecrets: s.revealSnapshotSecrets,
+      hideSnapshotSecrets: s.hideSnapshotSecrets,
+      applySnapshotToEditor: s.applySnapshotToEditor,
+      rerunSnapshot: s.rerunSnapshot,
+      saveSnapshotAsApi: s.saveSnapshotAsApi,
+    })),
+  );
   const { editor, dirty, saving, selectedId, layout, savePopoverOpen, saveEditor, copyCurl, closeEditor, set } = useStore(
     useShallow((s) => ({
       editor: s.editor,
@@ -750,6 +735,24 @@ export function RequestHeader() {
   );
   if (!editor) return null;
   const isAgentEdited = editor.meta?.updated_by === "agent";
+
+  const { snapshot } = snap;
+  if (snapshot) {
+    return (
+      <SnapshotBanner
+        snapshot={snapshot}
+        revealed={Boolean(snap.revealedSnapshotReq)}
+        revealing={snap.revealingSnapshot}
+        saving={snap.savingSnapshot}
+        onReveal={() => void snap.revealSnapshotSecrets()}
+        onHide={snap.hideSnapshotSecrets}
+        onRerun={() => void snap.rerunSnapshot(snapshot.id)}
+        onApply={() => snap.applySnapshotToEditor()}
+        onSaveAsApi={(apiId, name) => snap.saveSnapshotAsApi(snapshot.id, apiId, name)}
+        onClose={snap.closeSnapshot}
+      />
+    );
+  }
 
   return (
     <>

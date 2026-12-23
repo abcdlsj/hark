@@ -1,4 +1,4 @@
-import { Check, Copy, Sparkles, WrapText } from "lucide-react";
+import { Check, Copy, WrapText } from "lucide-react";
 import { useEffect, useMemo, useState, type KeyboardEvent } from "react";
 import { useShallow } from "zustand/react/shallow";
 import { contentType, prettyBody, relativeTime, responseTimestamp, splitBytes, splitDuration } from "../lib/format";
@@ -191,12 +191,6 @@ export function ResponseInspector() {
               )}
               {view.env && view.env !== "default" && <EnvCapsule env={view.env} size="xs" />}
               {view.actor && view.actor !== "human" && <ActorTag actor={view.actor} size="xs" />}
-              {snapshot && (
-                <span className="inline-flex items-center gap-1 text-xs font-medium text-violet">
-                  <Sparkles className="h-3 w-3" />
-                  <span>Snapshot</span>
-                </span>
-              )}
             </div>
           </div>
         </div>
@@ -387,7 +381,7 @@ function HeaderGroup({ title, rows }: { title: string; rows: [string, string[]][
 
   return (
     <div className="border-b border-line">
-      <div className="flex h-[30px] items-center justify-between border-b border-line bg-chrome/60 px-3">
+      <div className="flex h-[30px] items-center justify-between border-b border-line-subtle px-3">
         <span className="text-sm font-semibold text-ink2">{title}</span>
         <span className="mono text-xs text-ink3">{rows.length}</span>
       </div>
@@ -428,7 +422,7 @@ function TimingView({ timings, totalMS }: { timings: Timings; totalMS: number })
 
   return (
     <div className="scroll h-full overflow-y-auto p-3.5 space-y-3.5">
-      <div className="flex items-center justify-between rounded-lg border border-line bg-chrome/60 px-3.5 py-2.5">
+      <div className="flex items-center justify-between rounded-lg bg-subtle/70 px-3.5 py-2.5">
         <div>
           <div className="eyebrow">Total Round-Trip</div>
           <p className="mt-0.5 text-sm text-ink3">Measured via Go httptrace</p>
@@ -436,7 +430,7 @@ function TimingView({ timings, totalMS }: { timings: Timings; totalMS: number })
         <MetricDisplay num={totalSplit.num} unit={totalSplit.unit} size="lg" />
       </div>
 
-      <div className="divide-y divide-line-subtle rounded-lg border border-line bg-canvas px-3.5">
+      <div className="divide-y divide-line-subtle px-1">
         {values.map((phase) => {
           const share = Math.round((phase.ms / sum) * 100);
           return (

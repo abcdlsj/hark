@@ -57,7 +57,7 @@ function EventRow({ evt, expanded, onToggle }: { evt: StreamEvent; expanded: boo
         onClick={onToggle}
         className="motion flex w-full items-center gap-2.5 px-3.5 py-2 text-left hover:bg-subtle/60"
       >
-        <span className={cx("mono inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-xs font-semibold uppercase tracking-wider shrink-0", badge.cls)}>
+        <span className={cx("mono inline-flex shrink-0 items-center gap-1 rounded px-1.5 py-0.5 text-xs font-medium", badge.cls)}>
           <Icon className="h-2.5 w-2.5" />
           {badge.label}
         </span>
@@ -146,7 +146,7 @@ export function StreamInspector() {
   return (
     <div className="flex h-full flex-col bg-canvas text-ink">
       {/* Header Bar */}
-      <div className="flex h-10 shrink-0 items-center justify-between gap-3 border-b border-line bg-chrome/50 px-3.5">
+      <div className="flex h-10 shrink-0 items-center justify-between gap-3 border-b border-line-subtle px-3.5">
         <div className="flex items-center gap-2 min-w-0">
           <span
             className={cx(
@@ -154,7 +154,7 @@ export function StreamInspector() {
               streamActive ? "bg-emerald animate-pulse" : "bg-ink3/50",
             )}
           />
-          <span className="mono text-xs font-bold uppercase tracking-wider text-ink">
+          <span className="text-sm font-semibold text-ink">
             {proto.toUpperCase()}
           </span>
           <span className="text-sm text-ink3">
@@ -170,7 +170,7 @@ export function StreamInspector() {
               value={filter}
               onChange={(e) => setFilter(e.target.value)}
               placeholder="Filter frames…"
-              className="h-6 w-[148px] rounded-md border border-line bg-canvas pl-6 pr-2 text-sm text-ink placeholder:text-ink3 focus:border-accent focus:outline-none"
+              className="field h-6 w-[148px] pl-6 pr-2 text-sm"
             />
           </div>
 
@@ -189,7 +189,7 @@ export function StreamInspector() {
             <button
               type="button"
               onClick={() => void stopStream()}
-              className="motion inline-flex h-6 items-center gap-1 rounded-md border border-rose/35 bg-rose-soft px-2 text-sm font-medium text-rose hover:border-rose/55"
+              className="motion inline-flex h-6 items-center gap-1 rounded-md bg-rose-soft px-2 text-sm font-medium text-rose hover:brightness-95"
             >
               <Square className="h-2.5 w-2.5 fill-current" />
               Stop
@@ -198,7 +198,7 @@ export function StreamInspector() {
             <button
               type="button"
               onClick={() => void startStream()}
-              className="motion inline-flex h-6 items-center gap-1 rounded-md border border-line-strong bg-canvas px-2 text-sm font-medium text-ink hover:bg-subtle"
+              className="motion inline-flex h-6 items-center gap-1 rounded-md bg-subtle px-2 text-sm font-medium text-ink hover:bg-muted"
             >
               <Radio className="h-3 w-3" />
               {proto === "ws" ? "Connect" : "Stream"}
@@ -239,7 +239,7 @@ export function StreamInspector() {
 
       {/* WebSocket Outgoing Frame Composer */}
       {proto === "ws" && (
-        <div className="shrink-0 border-t border-line bg-chrome/60 p-2.5">
+        <div className="shrink-0 border-t border-line-subtle p-2.5">
           <div className="flex items-end gap-2">
             <textarea
               rows={2}
@@ -253,7 +253,7 @@ export function StreamInspector() {
               }}
               placeholder={streamActive ? "Send text or JSON frame… (⌘↵)" : "Connect first to send WebSocket frames"}
               disabled={!streamActive}
-              className="mono min-h-[48px] flex-1 resize-none rounded-md border border-line-strong bg-canvas px-2.5 py-1.5 text-base text-ink placeholder:text-ink3 focus:border-accent focus:outline-none disabled:opacity-50"
+              className="field mono min-h-[48px] flex-1 resize-none disabled:opacity-50"
             />
             <button
               type="button"

@@ -21,7 +21,7 @@ export function WorkspaceBootSkeleton({ sidebarOpen }: { sidebarOpen: boolean })
             <SkeletonLine className="h-4 w-32" />
             <SkeletonLine className="h-5 w-5" />
           </div>
-          <div className="flex h-[34px] items-center border-b border-line bg-canvas px-3">
+          <div className="flex h-[44px] items-center border-b border-line-subtle bg-canvas px-3">
             <SkeletonLine className="h-3.5 w-full" />
           </div>
           <div className="flex-1 space-y-2.5 p-3">
@@ -54,7 +54,7 @@ export function WorkspaceBootSkeleton({ sidebarOpen }: { sidebarOpen: boolean })
 
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
             {[0, 1, 2, 3].map((i) => (
-              <div key={i} className="space-y-2 rounded-lg border border-line bg-chrome/60 p-3.5">
+              <div key={i} className="space-y-2 rounded-lg bg-subtle/70 p-3.5">
                 <SkeletonLine className="h-3 w-20" />
                 <SkeletonLine className="h-6 w-14" />
                 <SkeletonLine className="h-3 w-28" />
@@ -64,7 +64,7 @@ export function WorkspaceBootSkeleton({ sidebarOpen }: { sidebarOpen: boolean })
 
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
             {[0, 1].map((card) => (
-              <div key={card} className="space-y-2.5 rounded-lg border border-line bg-canvas p-4">
+              <div key={card} className="space-y-2.5 rounded-lg bg-subtle/70 p-4">
                 <SkeletonLine className="h-4 w-28" />
                 {[0, 1, 2, 3].map((row) => (
                   <SkeletonLine key={row} className="h-8 w-full" />
@@ -101,7 +101,7 @@ export function InspectorLoadingState({
 
   return (
     <div className="flex min-h-0 flex-1 flex-col bg-canvas">
-      <div className="inflight-bar flex h-[38px] shrink-0 items-center justify-between border-b border-line bg-chrome/60 px-3">
+      <div className="inflight-bar flex h-[38px] shrink-0 items-center justify-between border-b border-line-subtle px-3">
         <div className="flex items-center gap-2 text-base">
           <Spinner className="h-3.5 w-3.5 text-accent-text" />
           <span className="font-medium text-ink">Sending request…</span>
