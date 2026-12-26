@@ -46,7 +46,7 @@ export function SettingsModal() {
           </div>
           <Dialog.Description className="sr-only">Appearance, workspace, history and update preferences</Dialog.Description>
 
-          <div className="scroll min-h-0 flex-1 space-y-6 overflow-y-auto px-5 pb-5 pt-1">
+          <div className="scroll min-h-0 flex-1 space-y-8 overflow-y-auto px-5 pb-5 pt-1">
             <Section title="Appearance">
               <Row label="Theme">
                 <Segmented
@@ -128,7 +128,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section>
       <h3 className="eyebrow mb-1.5">{title}</h3>
-      <div className="divide-y divide-line-subtle">{children}</div>
+      <div className="flex flex-col gap-2">{children}</div>
     </section>
   );
 }
@@ -138,7 +138,7 @@ function Row({ label, hint, children }: { label: ReactNode; hint?: ReactNode; ch
     <div className="flex min-h-[44px] items-center justify-between gap-6 py-2">
       <div className="min-w-0">
         <div className="text-base font-medium text-ink">{label}</div>
-        {hint && <div className="mt-0.5 text-sm leading-snug text-ink3">{hint}</div>}
+        {hint && <div className="mt-1 text-sm leading-snug text-ink3">{hint}</div>}
       </div>
       <div className="shrink-0">{children}</div>
     </div>
