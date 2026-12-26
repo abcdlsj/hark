@@ -140,6 +140,13 @@ interface State {
 let toastSeq = 1;
 let selectSeq = 0;
 let runSeq = 0;
+// While StartStream is in flight the new session id is unknown: the old
+// session's "closed" would otherwise stop the button, and the new session's
+// early events (e.g. a fast "error") would be dropped. Buffer and replay them.
+let streamStarting = false;
+let streamStartSeq = 0;
+let pendingStreamEvents: StreamEvent[] = [];
+let stopRequestedWhileStarting = false;
 const RUN_CACHE_LIMIT = 8;
 
 /** Remember the newest response for an API, dropping the oldest bodies. */
@@ -298,6 +305,10 @@ export const useStore = create<State>((set, get) => ({
       });
 
       onStreamEvent((evt) => {
+        if (streamStarting) {
+          pendingStreamEvents.push(evt);
+          return;
+        }
         const cur = get();
         if (cur.streamSessionId && evt.session_id !== cur.streamSessionId) return;
         const nextEvents = [...cur.streamEvents, evt].slice(-500);
@@ -519,10 +530,8 @@ export const useStore = create<State>((set, get) => ({
     set({ running: true, runStartedAt: Date.now(), snapshot: null });
     try {
       const view = await api.run({ api: editor, env: get().env, actor: "human" });
-      if (seq !== runSeq) {
-        set({ running: false, runStartedAt: null });
-        return;
-      }
+      // A newer request owns the spinner now; leave it running.
+      if (seq !== runSeq) return;
       set({
         run: view,
         runCache: cacheRun(get().runCache, view),
@@ -533,8 +542,9 @@ export const useStore = create<State>((set, get) => ({
       });
     } catch (err) {
       const text = String(err);
+      if (seq !== runSeq) return;
       set({ running: false, runStartedAt: null });
-      if (seq === runSeq && !text.toLowerCase().includes("cancel")) {
+      if (!text.toLowerCase().includes("cancel")) {
         get().notify(text, "error");
       }
     }
@@ -553,22 +563,43 @@ export const useStore = create<State>((set, get) => ({
     const editor = get().editor;
     if (!editor) return;
     const proto = resolveEditorProtocol(editor);
+    const startSeq = ++streamStartSeq;
+    streamStarting = true;
+    stopRequestedWhileStarting = false;
+    pendingStreamEvents = [];
     set({
       streamEvents: [],
       streamProtocol: proto === "http" ? "sse" : proto,
       streamActive: true,
+      streamSessionId: null,
       snapshot: null,
     });
     try {
       const out = await api.startStream({ api: { ...editor, protocol: proto }, env: get().env, actor: "human" });
+      if (startSeq !== streamStartSeq) return;
+      if (stopRequestedWhileStarting) {
+        // Stop was pressed before the id arrived: close the session we just got.
+        set({ streamSessionId: out.session_id, streamProtocol: out.protocol, streamActive: false });
+        await api.stopStream(out.session_id).catch(() => {});
+        return;
+      }
+      const early = pendingStreamEvents.filter((evt) => evt.session_id === out.session_id);
+      const ended = early.some((evt) => evt.kind === "closed" || evt.kind === "error");
       set({
         streamSessionId: out.session_id,
         streamProtocol: out.protocol,
-        streamActive: true,
+        streamEvents: early.slice(-500),
+        streamActive: !ended,
       });
     } catch (err) {
+      if (startSeq !== streamStartSeq) return;
       set({ streamActive: false });
       get().notify(String(err), "error");
+    } finally {
+      if (startSeq === streamStartSeq) {
+        streamStarting = false;
+        pendingStreamEvents = [];
+      }
     }
   },
 
@@ -585,6 +616,11 @@ export const useStore = create<State>((set, get) => ({
   },
 
   stopStream: async () => {
+    if (streamStarting) {
+      stopRequestedWhileStarting = true;
+      set({ streamActive: false });
+      return;
+    }
     const sid = get().streamSessionId ?? "";
     await api.stopStream(sid);
     set({ streamActive: false });
