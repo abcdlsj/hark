@@ -15,11 +15,17 @@ you and your agent can drive, from the desktop window or the CLI.
 ## Screenshots
 
 <p align="center">
-  <img src="docs/screenshots/request.png" width="840" alt="Hark request and response inspector with placeholder pills and per-phase timings">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/request-dark.png">
+    <img src="docs/screenshots/request.png" width="840" alt="Hark request and response inspector with placeholder pills and per-phase timings">
+  </picture>
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/workspace.png" width="840" alt="Hark workspace overview and activity pulse">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/workspace-dark.png">
+    <img src="docs/screenshots/workspace.png" width="840" alt="Hark workspace overview and activity pulse">
+  </picture>
 </p>
 
 ## Desktop
