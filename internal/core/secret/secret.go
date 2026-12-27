@@ -24,15 +24,41 @@ type Backend interface {
 	Delete(service, account string) error
 }
 
+// ErrKeychainUnavailable indicates the OS credential store cannot be used in
+// the current environment (for example HARK_NO_KEYCHAIN=1 or an isolated macOS
+// HOME with no default login keychain).
+var ErrKeychainUnavailable = errors.New("os keychain unavailable")
+
+func keychainDisabledByEnv() bool {
+	v := strings.TrimSpace(strings.ToLower(os.Getenv("HARK_NO_KEYCHAIN")))
+	return v == "1" || v == "true" || v == "yes"
+}
+
 type keyringBackend struct{}
 
-func (keyringBackend) Get(service, account string) (string, error) {
+func (keyringBackend) available() bool {
+	if keychainDisabledByEnv() {
+		return false
+	}
+	return osKeychainAvailable()
+}
+
+func (k keyringBackend) Get(service, account string) (string, error) {
+	if !k.available() {
+		return "", ErrKeychainUnavailable
+	}
 	return keyring.Get(service, account)
 }
-func (keyringBackend) Set(service, account, value string) error {
+func (k keyringBackend) Set(service, account, value string) error {
+	if !k.available() {
+		return ErrKeychainUnavailable
+	}
 	return keyring.Set(service, account, value)
 }
-func (keyringBackend) Delete(service, account string) error {
+func (k keyringBackend) Delete(service, account string) error {
+	if !k.available() {
+		return ErrKeychainUnavailable
+	}
 	return keyring.Delete(service, account)
 }
 
@@ -156,6 +182,14 @@ func (s *Store) HistoryKey() ([]byte, error) {
 		return s.historyKey, nil
 	}
 
+	// If this workspace already fell back to a local key file (e.g. headless
+	// or isolated-HOME runs), reuse it immediately without probing the OS
+	// keychain on every short-lived CLI invocation.
+	if key, ok := s.loadFallbackHistoryKey(); ok {
+		s.historyKey = key
+		return key, nil
+	}
+
 	raw, err := s.Get(internalScope, historyKeyName)
 	if err == nil {
 		key, decErr := base64.StdEncoding.DecodeString(strings.TrimSpace(raw))
@@ -165,8 +199,9 @@ func (s *Store) HistoryKey() ([]byte, error) {
 		}
 	}
 
-	// If the key is missing from keychain, generate and persist a fresh one.
-	if err == nil || errors.Is(err, keyring.ErrNotFound) || strings.Contains(strings.ToLower(err.Error()), "not found") {
+	// If the key is missing from a healthy keychain, generate and persist a fresh one.
+	if !errors.Is(err, ErrKeychainUnavailable) &&
+		(err == nil || errors.Is(err, keyring.ErrNotFound) || strings.Contains(strings.ToLower(err.Error()), "not found")) {
 		key := make([]byte, historyKeySize)
 		if _, randErr := rand.Read(key); randErr != nil {
 			return nil, fmt.Errorf("generate history key: %w", randErr)
@@ -187,18 +222,31 @@ func (s *Store) HistoryKey() ([]byte, error) {
 	return key, nil
 }
 
+func (s *Store) loadFallbackHistoryKey() ([]byte, bool) {
+	if s.root == "" {
+		return nil, false
+	}
+	path := filepath.Join(s.root, ".history.key")
+	raw, err := os.ReadFile(path)
+	if err != nil {
+		return nil, false
+	}
+	key, decErr := base64.StdEncoding.DecodeString(strings.TrimSpace(string(raw)))
+	if decErr != nil || len(key) != historyKeySize {
+		return nil, false
+	}
+	_ = os.Chmod(path, 0o600)
+	return key, true
+}
+
 func (s *Store) fallbackHistoryKey() ([]byte, error) {
 	if s.root == "" {
 		return nil, fmt.Errorf("no workspace root for fallback key")
 	}
-	path := filepath.Join(s.root, ".history.key")
-	if raw, err := os.ReadFile(path); err == nil {
-		key, decErr := base64.StdEncoding.DecodeString(strings.TrimSpace(string(raw)))
-		if decErr == nil && len(key) == historyKeySize {
-			_ = os.Chmod(path, 0o600)
-			return key, nil
-		}
+	if key, ok := s.loadFallbackHistoryKey(); ok {
+		return key, nil
 	}
+	path := filepath.Join(s.root, ".history.key")
 	key := make([]byte, historyKeySize)
 	if _, err := rand.Read(key); err != nil {
 		return nil, err

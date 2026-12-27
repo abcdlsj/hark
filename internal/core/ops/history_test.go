@@ -193,3 +193,59 @@ func TestDerivedFromAndDiffTracking(t *testing.T) {
 		t.Fatalf("HistoryList(tab/v2) = %d, err=%v", len(logs), err)
 	}
 }
+
+type panicSecretBackend struct{ t *testing.T }
+
+func (p panicSecretBackend) Get(service, account string) (string, error) {
+	p.t.Fatalf("unexpected keychain Get(%q, %q) for non-secret request", service, account)
+	return "", nil
+}
+func (p panicSecretBackend) Set(service, account, value string) error {
+	p.t.Fatalf("unexpected keychain Set(%q, %q) for non-secret request", service, account)
+	return nil
+}
+func (p panicSecretBackend) Delete(service, account string) error {
+	p.t.Fatalf("unexpected keychain Delete(%q, %q) for non-secret request", service, account)
+	return nil
+}
+
+func TestRunWithoutSecretsDoesNotTouchKeychain(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(`{"ok":true}`))
+	}))
+	defer srv.Close()
+
+	root := t.TempDir()
+	o, err := New(root, nil, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer o.Close()
+	o.Secrets = secret.NewWithBackend(root, panicSecretBackend{t: t})
+
+	out, err := o.Run(context.Background(), RunParams{
+		Curl:  "curl -X GET '" + srv.URL + "/v1/ping?page=1' -H 'X-Trace: abc'",
+		Actor: "human",
+	})
+	if err != nil {
+		t.Fatalf("Run: %v", err)
+	}
+	if out.Log.HasSecrets {
+		t.Fatal("expected HasSecrets=false")
+	}
+	if len(out.Log.RequestSealed) != 0 {
+		t.Fatalf("expected empty RequestSealed for non-secret run, got %d bytes", len(out.Log.RequestSealed))
+	}
+	_, req, err := o.HistoryGet(out.LogID, true)
+	if err != nil || req == nil || req.URL == "" {
+		t.Fatalf("HistoryGet(reveal=true) for non-secret run failed: req=%#v err=%v", req, err)
+	}
+	rerunOut, err := o.HistoryRerun(context.Background(), RerunParams{
+		RunID: out.LogID,
+		Actor: "human",
+	})
+	if err != nil || rerunOut.LogID <= out.LogID {
+		t.Fatalf("HistoryRerun for non-secret run failed: out=%#v err=%v", rerunOut, err)
+	}
+}

@@ -106,7 +106,10 @@ func (o *Ops) Run(ctx context.Context, p RunParams) (*RunOutput, error) {
 	}
 
 	maskedSnap, hasSecrets := exec.MaskRequest(req, resolver)
-	sealed, _ := o.sealRequest(req)
+	var sealed []byte
+	if hasSecrets {
+		sealed, _ = o.sealRequest(req)
+	}
 
 	logRow := history.Record(res)
 	logRow.DerivedFrom = derivedFrom

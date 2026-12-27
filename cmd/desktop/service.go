@@ -799,7 +799,13 @@ func (s *AppService) RecentWorkspaces() []string {
 	}
 	var list []string
 	_ = json.Unmarshal(raw, &list)
-	return list
+	out := make([]string, 0, len(list))
+	for _, p := range list {
+		if info, statErr := os.Stat(p); statErr == nil && info.IsDir() {
+			out = append(out, p)
+		}
+	}
+	return out
 }
 
 func (s *AppService) remember(root string) {
