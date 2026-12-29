@@ -8,9 +8,12 @@ package main
 import (
 	"log"
 	"runtime"
+	"strings"
 	"time"
 
 	"github.com/abcdlsj/hark/frontend"
+	"github.com/abcdlsj/hark/internal/accounts"
+	"github.com/abcdlsj/hark/internal/idclient"
 	"github.com/abcdlsj/hark/internal/updater"
 	"github.com/wailsapp/wails/v3/pkg/application"
 	"github.com/wailsapp/wails/v3/pkg/events"
@@ -24,6 +27,8 @@ func init() {
 	application.RegisterEvent[map[string]any]("env:changed")
 	application.RegisterEvent[map[string]any]("workspace:changed")
 	application.RegisterEvent[updater.Status]("update:status")
+	application.RegisterEvent[idclient.Status]("account:status")
+	application.RegisterEvent[accounts.UIPrefs]("account:uiprefs")
 }
 
 func main() {
@@ -41,6 +46,16 @@ func main() {
 			// Resident-window behavior on macOS: Cmd+W hides immediately for instant warm
 			// reopen from Beck/Spotlight/Dock; Cmd+Q still quits cleanly.
 			ApplicationShouldTerminateAfterLastWindowClosed: false,
+		},
+		SingleInstance: &application.SingleInstanceOptions{
+			UniqueID: "com.abcdlsj.hark",
+			OnSecondInstanceLaunch: func(data application.SecondInstanceData) {
+				for _, arg := range data.Args {
+					if strings.HasPrefix(strings.ToLower(arg), "hark://") {
+						svc.HandleDeepLink(arg)
+					}
+				}
+			},
 		},
 	})
 	svc.app = app
@@ -95,6 +110,11 @@ func main() {
 	app.Event.OnApplicationEvent(events.Mac.ApplicationShouldHandleReopen, func(*application.ApplicationEvent) {
 		if !revealer.reveal() {
 			showAndActivateWindow(window, ensureConfigured, 100*time.Millisecond)
+		}
+	})
+	app.Event.OnApplicationEvent(events.Common.ApplicationLaunchedWithUrl, func(e *application.ApplicationEvent) {
+		if e != nil && e.Context() != nil {
+			svc.HandleDeepLink(e.Context().URL())
 		}
 	})
 

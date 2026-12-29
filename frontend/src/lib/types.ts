@@ -236,3 +236,61 @@ export interface UpdateHandoffPayload {
   ttl_ms: number;
   app_state: Record<string, unknown>;
 }
+
+export interface AccountUserInfo {
+  id: string;
+  email: string;
+  displayName: string;
+  plan?: string;
+  isOwner?: boolean;
+}
+
+export interface AccountSessionInfo {
+  id: string;
+  appId: string;
+  deviceId: string;
+  deviceName: string;
+  platform: string;
+  appVersion?: string;
+  createdAt?: number;
+  lastSeenAt: number;
+  isCurrent?: boolean;
+}
+
+export interface PendingDeviceFlow {
+  userCode: string;
+  verificationUri: string;
+  qrSvg?: string;
+  expiresAt: number;
+  expiresIn: number;
+  interval: number;
+}
+
+export interface AccountStatus {
+  configured: boolean;
+  serverUrl: string;
+  signedIn: boolean;
+  vaultUnlocked: boolean;
+  syncing: boolean;
+  syncPaused: boolean;
+  includeSecrets: boolean;
+  deviceId: string;
+  deviceName: string;
+  user?: AccountUserInfo | null;
+  session?: AccountSessionInfo | null;
+  sessions?: AccountSessionInfo[];
+  lastSyncedAt?: number;
+  lastRevision?: number;
+  lastError?: string;
+  authError?: string;
+  pendingDevice?: PendingDeviceFlow | null;
+}
+
+export interface AccountUIPrefs {
+  theme?: "light" | "dark";
+  layout?: "split" | "stack";
+  splitRatio?: number;
+  stackRatio?: number;
+  responseWrap?: boolean;
+  sidebarOpen?: boolean;
+}

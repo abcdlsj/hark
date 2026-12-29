@@ -7,11 +7,19 @@ import type { Events } from "@wailsio/runtime";
 
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore: Unused imports
+import type * as accounts$0 from "../../../../abcdlsj/hark/internal/accounts/models.js";
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// @ts-ignore: Unused imports
+import type * as idclient$0 from "../../../../abcdlsj/hark/internal/idclient/models.js";
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// @ts-ignore: Unused imports
 import type * as updater$0 from "../../../../abcdlsj/hark/internal/updater/models.js";
 
 declare module "@wailsio/runtime" {
     namespace Events {
         interface CustomEvents {
+            "account:status": idclient$0.Status;
+            "account:uiprefs": accounts$0.UIPrefs;
             "api:deleted": { [_ in string]?: any };
             "api:saved": { [_ in string]?: any };
             "env:changed": { [_ in string]?: any };

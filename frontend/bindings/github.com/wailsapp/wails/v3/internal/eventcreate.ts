@@ -8,21 +8,31 @@ import { Create as $Create } from "@wailsio/runtime";
 
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore: Unused imports
+import * as accounts$0 from "../../../../abcdlsj/hark/internal/accounts/models.js";
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// @ts-ignore: Unused imports
+import * as idclient$0 from "../../../../abcdlsj/hark/internal/idclient/models.js";
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// @ts-ignore: Unused imports
 import * as updater$0 from "../../../../abcdlsj/hark/internal/updater/models.js";
 
 function configure() {
     Object.freeze(Object.assign($Create.Events, {
-        "api:deleted": $$createType0,
-        "api:saved": $$createType0,
-        "env:changed": $$createType0,
-        "run:completed": $$createType0,
-        "update:status": $$createType1,
-        "workspace:changed": $$createType0,
+        "account:status": $$createType0,
+        "account:uiprefs": $$createType1,
+        "api:deleted": $$createType2,
+        "api:saved": $$createType2,
+        "env:changed": $$createType2,
+        "run:completed": $$createType2,
+        "update:status": $$createType3,
+        "workspace:changed": $$createType2,
     }));
 }
 
 // Private type creation functions
-const $$createType0 = $Create.Map($Create.Any, $Create.Any);
-const $$createType1 = updater$0.Status.createFrom;
+const $$createType0 = idclient$0.Status.createFrom;
+const $$createType1 = accounts$0.UIPrefs.createFrom;
+const $$createType2 = $Create.Map($Create.Any, $Create.Any);
+const $$createType3 = updater$0.Status.createFrom;
 
 configure();

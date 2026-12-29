@@ -1,7 +1,19 @@
 import { create } from "zustand";
-import { api, onEvent, onStreamEvent } from "./lib/bridge";
+import { api, onAccountStatus, onAccountUIPrefs, onEvent, onStreamEvent } from "./lib/bridge";
 import { emptyApi } from "./lib/types";
-import type { Api, Bootstrap, ListItem, Log, Protocol, RequestSnapshot, RunView, StreamEvent, VarItem } from "./lib/types";
+import type {
+  AccountStatus,
+  AccountUIPrefs,
+  Api,
+  Bootstrap,
+  ListItem,
+  Log,
+  Protocol,
+  RequestSnapshot,
+  RunView,
+  StreamEvent,
+  VarItem,
+} from "./lib/types";
 
 export type SidebarTab = "endpoints" | "activity";
 export type ComposerTab = "params" | "headers" | "body" | "auth";
@@ -95,6 +107,9 @@ interface State {
   streamActive: boolean;
   streamEvents: StreamEvent[];
 
+  accountStatus: AccountStatus;
+  accountBusy: boolean;
+
   boot: () => Promise<void>;
   reloadWorkspace: () => Promise<void>;
   applyBootstrap: (b: Bootstrap) => void;
@@ -132,6 +147,19 @@ interface State {
   pruneHistory: (keep?: number) => Promise<void>;
   copyGuide: () => Promise<void>;
   toggleTheme: () => void;
+  applyRemoteUIPrefs: (prefs: AccountUIPrefs) => void;
+  refreshAccountStatus: (remote?: boolean) => Promise<void>;
+  connectAccountServer: (serverUrl: string) => Promise<boolean>;
+  disconnectAccountServer: () => Promise<void>;
+  startAccountBrowserSignIn: () => Promise<void>;
+  startAccountDeviceSignIn: () => Promise<void>;
+  cancelAccountAuth: () => Promise<void>;
+  loginAccountWithRecoveryKey: (email: string, recoveryKey: string) => Promise<boolean>;
+  unlockAccountVault: (recoveryKey: string) => Promise<boolean>;
+  signOutAccount: () => Promise<void>;
+  setAccountSyncPaused: (paused: boolean) => Promise<void>;
+  setAccountIncludeSecrets: (include: boolean) => Promise<void>;
+  syncAccountNow: () => Promise<void>;
   set: (patch: Partial<State>) => void;
   notify: (text: string, tone?: ToastTone, action?: ToastItem["action"]) => void;
   dismissToast: () => void;
@@ -161,6 +189,38 @@ const cacheRun = (cache: Record<string, RunView>, view: RunView): Record<string,
 };
 let historySyncTimer: number | null = null;
 let ratioPersistTimer: number | null = null;
+let uiPrefsSyncTimer: number | null = null;
+let suppressUIPrefsSync = false;
+
+const emptyAccountStatus: AccountStatus = {
+  configured: false,
+  serverUrl: "",
+  signedIn: false,
+  vaultUnlocked: false,
+  syncing: false,
+  syncPaused: false,
+  includeSecrets: false,
+  deviceId: "",
+  deviceName: "",
+};
+
+const snapshotUIPrefs = (state: Pick<State, "theme" | "layout" | "splitRatio" | "stackRatio" | "responseWrap" | "sidebarOpen">): AccountUIPrefs => ({
+  theme: state.theme,
+  layout: state.layout,
+  splitRatio: state.splitRatio,
+  stackRatio: state.stackRatio,
+  responseWrap: state.responseWrap,
+  sidebarOpen: state.sidebarOpen,
+});
+
+const scheduleUIPrefsSync = (prefs: AccountUIPrefs) => {
+  if (suppressUIPrefsSync) return;
+  if (uiPrefsSyncTimer !== null) window.clearTimeout(uiPrefsSyncTimer);
+  uiPrefsSyncTimer = window.setTimeout(() => {
+    uiPrefsSyncTimer = null;
+    void api.syncUIPrefs(prefs);
+  }, 300);
+};
 
 export const resolveEditorProtocol = (doc?: Pick<Api, "protocol" | "url"> | null): Protocol => {
   const p = doc?.protocol;
@@ -268,11 +328,26 @@ export const useStore = create<State>((set, get) => ({
   streamActive: false,
   streamEvents: [],
 
+  accountStatus: emptyAccountStatus,
+  accountBusy: false,
+
   boot: async () => {
     try {
-      const b = await api.bootstrap();
+      const [b, accStatus, savedPrefs] = await Promise.all([
+        api.bootstrap(),
+        api.accountStatus().catch(() => emptyAccountStatus),
+        api.loadUIPrefs().catch(() => ({} as AccountUIPrefs)),
+      ]);
       get().applyBootstrap(b);
-      set({ booted: true, bootError: null, lastSyncedAt: Date.now() });
+      if (savedPrefs && Object.keys(savedPrefs).length > 0) {
+        get().applyRemoteUIPrefs(savedPrefs);
+      }
+      set({
+        booted: true,
+        bootError: null,
+        lastSyncedAt: Date.now(),
+        accountStatus: accStatus ?? emptyAccountStatus,
+      });
 
       onEvent("api:saved", (data) => {
         const actor = String(data.actor ?? "");
@@ -321,6 +396,14 @@ export const useStore = create<State>((set, get) => ({
 
       onEvent("workspace:changed", () => {
         void get().reloadWorkspace();
+      });
+
+      onAccountStatus((st) => {
+        set({ accountStatus: st });
+      });
+
+      onAccountUIPrefs((prefs) => {
+        get().applyRemoteUIPrefs(prefs);
       });
     } catch (err) {
       set({ bootError: String(err), booted: true });
@@ -951,6 +1034,178 @@ export const useStore = create<State>((set, get) => ({
     set({ theme });
   },
 
+  applyRemoteUIPrefs: (prefs) => {
+    if (!prefs) return;
+    suppressUIPrefsSync = true;
+    try {
+      const patch: Partial<State> = {};
+      if (prefs.theme === "light" || prefs.theme === "dark") {
+        patch.theme = prefs.theme;
+        persist("theme", prefs.theme);
+      }
+      if (prefs.layout === "split" || prefs.layout === "stack") {
+        patch.layout = prefs.layout;
+        persist("layout", prefs.layout);
+      }
+      if (typeof prefs.splitRatio === "number" && prefs.splitRatio >= 0.25 && prefs.splitRatio <= 0.75) {
+        patch.splitRatio = prefs.splitRatio;
+        persist("split", prefs.splitRatio);
+      }
+      if (typeof prefs.stackRatio === "number" && prefs.stackRatio >= 0.25 && prefs.stackRatio <= 0.75) {
+        patch.stackRatio = prefs.stackRatio;
+        persist("stack", prefs.stackRatio);
+      }
+      if (typeof prefs.responseWrap === "boolean") {
+        patch.responseWrap = prefs.responseWrap;
+        persist("responseWrap", prefs.responseWrap);
+      }
+      if (typeof prefs.sidebarOpen === "boolean") {
+        patch.sidebarOpen = prefs.sidebarOpen;
+        persist("sidebar", prefs.sidebarOpen);
+      }
+      if (Object.keys(patch).length > 0) set(patch);
+    } finally {
+      window.setTimeout(() => {
+        suppressUIPrefsSync = false;
+      }, 0);
+    }
+  },
+
+  refreshAccountStatus: async (remote = false) => {
+    try {
+      const st = remote ? await api.accountRefreshStatus() : await api.accountStatus();
+      set({ accountStatus: st });
+    } catch (err) {
+      get().notify(String(err), "error");
+    }
+  },
+
+  connectAccountServer: async (serverUrl) => {
+    set({ accountBusy: true });
+    try {
+      const st = await api.accountConnect(serverUrl);
+      set({ accountStatus: st, accountBusy: false });
+      get().notify(`Connected to ${st.serverUrl}`, "success");
+      return true;
+    } catch (err) {
+      set({ accountBusy: false });
+      get().notify(String(err), "error");
+      return false;
+    }
+  },
+
+  disconnectAccountServer: async () => {
+    set({ accountBusy: true });
+    try {
+      const st = await api.accountDisconnect();
+      set({ accountStatus: st, accountBusy: false });
+      get().notify("Disconnected from account server", "neutral");
+    } catch (err) {
+      set({ accountBusy: false });
+      get().notify(String(err), "error");
+    }
+  },
+
+  startAccountBrowserSignIn: async () => {
+    set({ accountBusy: true });
+    try {
+      await api.accountStartBrowserSignIn();
+      set({ accountBusy: false });
+    } catch (err) {
+      set({ accountBusy: false });
+      get().notify(String(err), "error");
+    }
+  },
+
+  startAccountDeviceSignIn: async () => {
+    set({ accountBusy: true });
+    try {
+      await api.accountStartDeviceSignIn();
+      set({ accountBusy: false });
+    } catch (err) {
+      set({ accountBusy: false });
+      get().notify(String(err), "error");
+    }
+  },
+
+  cancelAccountAuth: async () => {
+    try {
+      await api.accountCancelAuth();
+    } catch (err) {
+      get().notify(String(err), "error");
+    }
+  },
+
+  loginAccountWithRecoveryKey: async (email, recoveryKey) => {
+    set({ accountBusy: true });
+    try {
+      const st = await api.accountLoginWithRecoveryKey(email, recoveryKey);
+      set({ accountStatus: st, accountBusy: false });
+      get().notify("Signed in with recovery key", "success");
+      return true;
+    } catch (err) {
+      set({ accountBusy: false });
+      get().notify(String(err), "error");
+      return false;
+    }
+  },
+
+  unlockAccountVault: async (recoveryKey) => {
+    set({ accountBusy: true });
+    try {
+      const st = await api.accountUnlockVault(recoveryKey);
+      set({ accountStatus: st, accountBusy: false });
+      get().notify("Vault unlocked", "success");
+      return true;
+    } catch (err) {
+      set({ accountBusy: false });
+      get().notify(String(err), "error");
+      return false;
+    }
+  },
+
+  signOutAccount: async () => {
+    set({ accountBusy: true });
+    try {
+      const st = await api.accountSignOut();
+      set({ accountStatus: st, accountBusy: false });
+      get().notify("Signed out", "neutral");
+    } catch (err) {
+      set({ accountBusy: false });
+      get().notify(String(err), "error");
+    }
+  },
+
+  setAccountSyncPaused: async (paused) => {
+    try {
+      const st = await api.accountSetSyncPaused(paused);
+      set({ accountStatus: st });
+    } catch (err) {
+      get().notify(String(err), "error");
+    }
+  },
+
+  setAccountIncludeSecrets: async (include) => {
+    try {
+      const st = await api.accountSetIncludeSecrets(include);
+      set({ accountStatus: st });
+    } catch (err) {
+      get().notify(String(err), "error");
+    }
+  },
+
+  syncAccountNow: async () => {
+    set({ accountBusy: true });
+    try {
+      const st = await api.accountSyncNow();
+      set({ accountStatus: st, accountBusy: false });
+      get().notify("Account synced", "success");
+    } catch (err) {
+      set({ accountBusy: false });
+      get().notify(String(err), "error");
+    }
+  },
+
   set: (patch) => set(patch),
 
   notify: (text, tone = "neutral", action) => set({ toast: { id: toastSeq++, text, tone, action } }),
@@ -959,9 +1214,29 @@ export const useStore = create<State>((set, get) => ({
 }));
 
 useStore.subscribe((state, prev) => {
-  if (state.sidebarOpen !== prev.sidebarOpen) persist("sidebar", state.sidebarOpen);
-  if (state.layout !== prev.layout) persist("layout", state.layout);
-  if (state.splitRatio !== prev.splitRatio) scheduleRatioPersist("split", state.splitRatio);
-  if (state.stackRatio !== prev.stackRatio) scheduleRatioPersist("stack", state.stackRatio);
-  if (state.responseWrap !== prev.responseWrap) persist("responseWrap", state.responseWrap);
+  let prefChanged = false;
+  if (state.theme !== prev.theme) prefChanged = true;
+  if (state.sidebarOpen !== prev.sidebarOpen) {
+    persist("sidebar", state.sidebarOpen);
+    prefChanged = true;
+  }
+  if (state.layout !== prev.layout) {
+    persist("layout", state.layout);
+    prefChanged = true;
+  }
+  if (state.splitRatio !== prev.splitRatio) {
+    scheduleRatioPersist("split", state.splitRatio);
+    prefChanged = true;
+  }
+  if (state.stackRatio !== prev.stackRatio) {
+    scheduleRatioPersist("stack", state.stackRatio);
+    prefChanged = true;
+  }
+  if (state.responseWrap !== prev.responseWrap) {
+    persist("responseWrap", state.responseWrap);
+    prefChanged = true;
+  }
+  if (prefChanged && state.booted && !suppressUIPrefsSync) {
+    scheduleUIPrefsSync(snapshotUIPrefs(state));
+  }
 });

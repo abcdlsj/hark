@@ -13,6 +13,26 @@ import * as curlx$0 from "../curlx/models.js";
 import * as exec$0 from "../exec/models.js";
 
 /**
+ * DB is the execution log store.
+ */
+export class DB {
+
+    /** Creates a new DB instance. */
+    constructor($$source: Partial<DB> = {}) {
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new DB instance from a string or object.
+     */
+    static createFrom($$source: any = {}): DB {
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        return new DB($$parsedSource as Partial<DB>);
+    }
+}
+
+/**
  * FieldChange describes one difference between a derived execution and its
  * base saved API. Sensitive values are always redacted before storage.
  */

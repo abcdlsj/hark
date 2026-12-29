@@ -3,5 +3,10 @@
 
 export {
     ListItem,
+    Ops,
     VarItem
+} from "./models.js";
+
+export type {
+    Emitter
 } from "./models.js";

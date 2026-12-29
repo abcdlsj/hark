@@ -16,6 +16,10 @@ import (
 // the enclosing .app's Info.plist.
 var buildVersion = "dev"
 
+// buildAccountURL optionally sets a Scheme 2 build-time server URL via
+// -ldflags "-X main.buildAccountURL=https://..." for non-CI dev/local builds.
+var buildAccountURL = ""
+
 func resolveAppVersion() string {
 	if v := strings.TrimSpace(buildVersion); v != "" && v != "dev" {
 		return v

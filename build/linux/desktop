@@ -8,6 +8,7 @@ Terminal=false
 Type=Application
 Icon=hark
 Categories=Utility;
+MimeType=x-scheme-handler/hark;
 StartupWMClass=Hark
 
  

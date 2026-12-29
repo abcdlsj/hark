@@ -56,6 +56,9 @@ export function CommandPalette() {
     reloadWorkspace,
     pruneHistory,
     toggleTheme,
+    accountSignedIn,
+    accountVaultUnlocked,
+    syncAccountNow,
   } = useStore(
     useShallow((s) => ({
       paletteOpen: s.paletteOpen,
@@ -78,6 +81,9 @@ export function CommandPalette() {
       reloadWorkspace: s.reloadWorkspace,
       pruneHistory: s.pruneHistory,
       toggleTheme: s.toggleTheme,
+      accountSignedIn: s.accountStatus.signedIn,
+      accountVaultUnlocked: s.accountStatus.vaultUnlocked,
+      syncAccountNow: s.syncAccountNow,
     })),
   );
 
@@ -245,6 +251,17 @@ export function CommandPalette() {
       });
     }
 
+    if (accountSignedIn && accountVaultUnlocked) {
+      list.push({
+        id: "account-sync",
+        label: "Sync account now",
+        run: () => {
+          set({ paletteOpen: false });
+          void syncAccountNow();
+        },
+      });
+    }
+
     return list;
   }, [
     hasEditor,
@@ -264,6 +281,9 @@ export function CommandPalette() {
     set,
     switchEnv,
     toggleTheme,
+    accountSignedIn,
+    accountVaultUnlocked,
+    syncAccountNow,
   ]);
 
   const results = useMemo(() => {

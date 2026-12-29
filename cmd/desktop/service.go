@@ -12,6 +12,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/abcdlsj/hark/internal/accounts"
 	"github.com/abcdlsj/hark/internal/core/curlx"
 	"github.com/abcdlsj/hark/internal/core/exec"
 	"github.com/abcdlsj/hark/internal/core/history"
@@ -22,6 +23,7 @@ import (
 	"github.com/abcdlsj/hark/internal/core/store"
 	"github.com/abcdlsj/hark/internal/core/stream"
 	"github.com/abcdlsj/hark/internal/core/workspace"
+	"github.com/abcdlsj/hark/internal/idclient"
 	"github.com/abcdlsj/hark/internal/updater"
 	"github.com/wailsapp/wails/v3/pkg/application"
 )
@@ -48,6 +50,10 @@ type AppService struct {
 	streamMu     sync.Mutex
 	activeStream *stream.Session
 	streamSeq    uint64
+
+	accMu      sync.Mutex
+	acc        *idclient.Manager
+	accAdapter *accounts.Adapter
 }
 
 // Bootstrap is everything the first paint needs.
@@ -291,10 +297,12 @@ func (s *AppService) start() error {
 	s.mu.Lock()
 	s.srv = srv
 	s.mu.Unlock()
+	s.initAccount()
 	return nil
 }
 
 func (s *AppService) stop() {
+	s.closeAccount()
 	s.CancelRun()
 	s.mu.Lock()
 	srv, o, stop, updCancel := s.srv, s.o, s.watchStop, s.updCancel
@@ -468,6 +476,7 @@ func (s *AppService) SaveAPI(api model.API, autoVar bool) (SaveOut, error) {
 	if err != nil {
 		return SaveOut{}, err
 	}
+	s.notifyAccountLocalChange()
 	return SaveOut{ID: res.API.ID, Replaced: res.Replaced, NewToken: res.NewToken}, nil
 }
 
@@ -477,7 +486,11 @@ func (s *AppService) DeleteAPI(id string) error {
 	if o == nil {
 		return errors.New("workspace not ready")
 	}
-	return o.Delete(id)
+	if err := o.Delete(id); err != nil {
+		return err
+	}
+	s.notifyAccountLocalChange()
+	return nil
 }
 
 // Run sends the editor buffer and records the execution.
@@ -620,7 +633,11 @@ func (s *AppService) SetEnv(name string) error {
 	if o == nil {
 		return errors.New("workspace not ready")
 	}
-	return o.SetEnv(name)
+	if err := o.SetEnv(name); err != nil {
+		return err
+	}
+	s.notifyAccountLocalChange()
+	return nil
 }
 
 // Vars lists placeholders with secrets masked.
@@ -638,7 +655,11 @@ func (s *AppService) SetVar(scope, key, value string, secret bool) error {
 	if o == nil {
 		return errors.New("workspace not ready")
 	}
-	return o.SetVar(scope, key, value, secret)
+	if err := o.SetVar(scope, key, value, secret); err != nil {
+		return err
+	}
+	s.notifyAccountLocalChange()
+	return nil
 }
 
 // History returns recent executions for the pulse.
@@ -862,6 +883,7 @@ func (s *AppService) ImportHTTP(content string, module string) (ImportHTTPOut, e
 		}
 		ids = append(ids, res.API.ID)
 	}
+	s.notifyAccountLocalChange()
 	return ImportHTTPOut{Imported: ids}, nil
 }
 

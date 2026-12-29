@@ -1,12 +1,22 @@
 import * as Dialog from "@radix-ui/react-dialog";
 import { X } from "lucide-react";
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { useShallow } from "zustand/react/shallow";
+import { api } from "../lib/bridge";
 import { checkForUpdatesManual, useEffectiveUpdateStatus } from "../lib/useAutoUpdate";
 import { useStore } from "../store";
 import { Button, IconButton, Kbd, cx } from "./Primitives";
 
 const HISTORY_KEEP = [100, 500, 2000];
+
+const formatSyncTime = (ms?: number): string => {
+  if (!ms) return "Never synced";
+  try {
+    return new Date(ms).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  } catch {
+    return "Synced";
+  }
+};
 
 export function SettingsModal() {
   const s = useStore(
@@ -16,22 +26,82 @@ export function SettingsModal() {
       layout: st.layout,
       responseWrap: st.responseWrap,
       root: st.root,
+      account: st.accountStatus,
+      accountBusy: st.accountBusy,
       set: st.set,
       toggleTheme: st.toggleTheme,
       switchWorkspace: st.switchWorkspace,
       pruneHistory: st.pruneHistory,
       copyGuide: st.copyGuide,
+      refreshAccountStatus: st.refreshAccountStatus,
+      connectAccountServer: st.connectAccountServer,
+      disconnectAccountServer: st.disconnectAccountServer,
+      startAccountBrowserSignIn: st.startAccountBrowserSignIn,
+      startAccountDeviceSignIn: st.startAccountDeviceSignIn,
+      cancelAccountAuth: st.cancelAccountAuth,
+      loginAccountWithRecoveryKey: st.loginAccountWithRecoveryKey,
+      unlockAccountVault: st.unlockAccountVault,
+      signOutAccount: st.signOutAccount,
+      setAccountSyncPaused: st.setAccountSyncPaused,
+      setAccountIncludeSecrets: st.setAccountIncludeSecrets,
+      syncAccountNow: st.syncAccountNow,
     })),
   );
   const update = useEffectiveUpdateStatus();
   const [keep, setKeep] = useState(500);
+  const [connectOpen, setConnectOpen] = useState(false);
+  const [serverInput, setServerInput] = useState("");
+  const [showRecoveryLogin, setShowRecoveryLogin] = useState(false);
+  const [recoveryEmail, setRecoveryEmail] = useState("");
+  const [recoveryKeyInput, setRecoveryKeyInput] = useState("");
+  const [unlockKeyInput, setUnlockKeyInput] = useState("");
 
+  useEffect(() => {
+    if (!s.open) {
+      setConnectOpen(false);
+      setRecoveryKeyInput("");
+      setUnlockKeyInput("");
+      return;
+    }
+    if (s.account.configured && s.account.signedIn) {
+      void s.refreshAccountStatus(false);
+    }
+  }, [s.open]);
+
+  const acc = s.account;
   const checking = update.state === "checking";
   const updateLine = update.available
     ? `Version ${update.latest} is available`
     : update.error
       ? update.error
       : "You're on the latest version";
+
+  const handleConnectSubmit = async () => {
+    const trimmed = serverInput.trim();
+    if (!trimmed) return;
+    const ok = await s.connectAccountServer(trimmed);
+    if (ok) {
+      setConnectOpen(false);
+      setServerInput("");
+    }
+  };
+
+  const handleRecoveryLogin = async () => {
+    if (!recoveryEmail.trim() || !recoveryKeyInput.trim()) return;
+    const ok = await s.loginAccountWithRecoveryKey(recoveryEmail.trim(), recoveryKeyInput.trim());
+    if (ok) {
+      setRecoveryKeyInput("");
+      setShowRecoveryLogin(false);
+    }
+  };
+
+  const handleUnlockVault = async () => {
+    if (!unlockKeyInput.trim()) return;
+    const ok = await s.unlockAccountVault(unlockKeyInput.trim());
+    if (ok) {
+      setUnlockKeyInput("");
+    }
+  };
 
   return (
     <Dialog.Root open={s.open} onOpenChange={(next) => !next && s.set({ settingsOpen: false })}>
@@ -111,12 +181,292 @@ export function SettingsModal() {
                 </Button>
               </Row>
             </Section>
+
+            {acc.configured && (
+              <Section title="Account">
+                <Row
+                  label="Server"
+                  hint={<span className="mono break-all">{acc.serverUrl}</span>}
+                >
+                  <Button
+                    size="xs"
+                    disabled={s.accountBusy}
+                    onClick={() => void s.disconnectAccountServer()}
+                  >
+                    Disconnect
+                  </Button>
+                </Row>
+
+                {!acc.signedIn ? (
+                  <>
+                    <Row
+                      label="Session"
+                      hint={
+                        acc.authError
+                          ? acc.authError
+                          : acc.pendingDevice
+                            ? "Enter this code in your browser to authorize this device"
+                            : "Sign in to sync preferences, environments, and collections"
+                      }
+                    >
+                      <div className="flex items-center gap-2">
+                        {acc.pendingDevice ? (
+                          <Button size="xs" onClick={() => void s.cancelAccountAuth()}>
+                            Cancel
+                          </Button>
+                        ) : (
+                          <>
+                            <Button
+                              size="xs"
+                              variant="primary"
+                              disabled={s.accountBusy}
+                              onClick={() => void s.startAccountBrowserSignIn()}
+                            >
+                              Sign in
+                            </Button>
+                            <Button
+                              size="xs"
+                              disabled={s.accountBusy}
+                              onClick={() => void s.startAccountDeviceSignIn()}
+                            >
+                              Device code
+                            </Button>
+                          </>
+                        )}
+                      </div>
+                    </Row>
+
+                    {acc.pendingDevice && (
+                      <div className="rounded-md bg-subtle p-3">
+                        <div className="flex items-center justify-between gap-4">
+                          <div>
+                            <div className="mono text-lg font-semibold tracking-widest text-ink">
+                              {acc.pendingDevice.userCode}
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => void api.openExternalUrl(acc.pendingDevice!.verificationUri)}
+                              className="mono mt-1 block break-all text-left text-xs text-ink2 underline underline-offset-2 hover:text-ink"
+                            >
+                              {acc.pendingDevice.verificationUri}
+                            </button>
+                          </div>
+                          {acc.pendingDevice.qrSvg && acc.pendingDevice.qrSvg.trim().startsWith("<svg") && (
+                            <img
+                              alt="Device verification QR"
+                              src={`data:image/svg+xml;utf8,${encodeURIComponent(acc.pendingDevice.qrSvg)}`}
+                              className="h-[68px] w-[68px] shrink-0 rounded bg-white p-1"
+                            />
+                          )}
+                        </div>
+                      </div>
+                    )}
+
+                    <div className="pt-0.5">
+                      <button
+                        type="button"
+                        onClick={() => setShowRecoveryLogin((v) => !v)}
+                        className="text-xs text-ink3 hover:text-ink2"
+                      >
+                        {showRecoveryLogin ? "Hide recovery key sign-in" : "Sign in with recovery key…"}
+                      </button>
+                      {showRecoveryLogin && (
+                        <div className="mt-2 flex flex-col gap-2 rounded-md bg-subtle p-3">
+                          <input
+                            type="email"
+                            value={recoveryEmail}
+                            onChange={(e) => setRecoveryEmail(e.target.value)}
+                            placeholder="Email"
+                            className="h-[28px] rounded border border-hairline bg-surface px-2.5 text-sm text-ink outline-none focus:border-ink3"
+                          />
+                          <input
+                            type="password"
+                            value={recoveryKeyInput}
+                            onChange={(e) => setRecoveryKeyInput(e.target.value)}
+                            placeholder="Recovery key"
+                            className="mono h-[28px] rounded border border-hairline bg-surface px-2.5 text-sm text-ink outline-none focus:border-ink3"
+                          />
+                          <div className="flex justify-end">
+                            <Button
+                              size="xs"
+                              variant="primary"
+                              disabled={s.accountBusy || !recoveryEmail.trim() || !recoveryKeyInput.trim()}
+                              onClick={() => void handleRecoveryLogin()}
+                            >
+                              Unlock & sign in
+                            </Button>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <Row
+                      label={acc.user?.displayName || acc.user?.email || "Signed in"}
+                      hint={
+                        acc.user?.email
+                          ? `${acc.user.email} · ${acc.vaultUnlocked ? "Vault unlocked" : "Vault locked"}`
+                          : acc.vaultUnlocked
+                            ? "Vault unlocked"
+                            : "Vault locked"
+                      }
+                    >
+                      <div className="flex items-center gap-2">
+                        <Button
+                          size="xs"
+                          disabled={s.accountBusy}
+                          onClick={() => void s.refreshAccountStatus(true)}
+                        >
+                          Refresh
+                        </Button>
+                        <Button
+                          size="xs"
+                          disabled={s.accountBusy}
+                          onClick={() => void s.signOutAccount()}
+                        >
+                          Sign out
+                        </Button>
+                      </div>
+                    </Row>
+
+                    {!acc.vaultUnlocked && (
+                      <div className="flex flex-col gap-2 rounded-md bg-subtle p-3">
+                        <div className="text-xs text-ink2">
+                          Enter your recovery key to decrypt synced workspace data on this device.
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <input
+                            type="password"
+                            value={unlockKeyInput}
+                            onChange={(e) => setUnlockKeyInput(e.target.value)}
+                            placeholder="Recovery key"
+                            className="mono h-[28px] min-w-0 flex-1 rounded border border-hairline bg-surface px-2.5 text-sm text-ink outline-none focus:border-ink3"
+                          />
+                          <Button
+                            size="xs"
+                            variant="primary"
+                            disabled={s.accountBusy || !unlockKeyInput.trim()}
+                            onClick={() => void handleUnlockVault()}
+                          >
+                            Unlock
+                          </Button>
+                        </div>
+                      </div>
+                    )}
+
+                    {acc.vaultUnlocked && (
+                      <>
+                        <Row
+                          label="Sync"
+                          hint={
+                            acc.lastError
+                              ? acc.lastError
+                              : acc.syncing
+                                ? "Syncing encrypted snapshot…"
+                                : `${formatSyncTime(acc.lastSyncedAt)}${acc.lastRevision ? ` · r${acc.lastRevision}` : ""}`
+                          }
+                        >
+                          <Button
+                            size="xs"
+                            disabled={s.accountBusy || acc.syncing}
+                            onClick={() => void s.syncAccountNow()}
+                          >
+                            {acc.syncing ? "Syncing…" : "Sync now"}
+                          </Button>
+                        </Row>
+                        <Row label="Pause sync" hint="Keep account signed in without pushing or pulling changes">
+                          <Switch
+                            checked={acc.syncPaused}
+                            onChange={(v) => void s.setAccountSyncPaused(v)}
+                          />
+                        </Row>
+                        <Row
+                          label="Include keychain secrets"
+                          hint="Include masked variable secret values inside encrypted snapshots"
+                        >
+                          <Switch
+                            checked={acc.includeSecrets}
+                            onChange={(v) => void s.setAccountIncludeSecrets(v)}
+                          />
+                        </Row>
+                      </>
+                    )}
+
+                    {acc.sessions && acc.sessions.length > 0 && (
+                      <div className="pt-1">
+                        <div className="mb-1 text-xs text-ink3">Devices ({acc.sessions.length})</div>
+                        <div className="flex flex-col gap-1">
+                          {acc.sessions.map((sess) => (
+                            <div
+                              key={sess.id}
+                              className="flex items-center justify-between text-xs text-ink2"
+                            >
+                              <span className="truncate">
+                                {sess.deviceName || sess.deviceId}
+                                <span className="text-ink3"> · {sess.platform}</span>
+                              </span>
+                              <span className="shrink-0 text-ink3">
+                                {sess.isCurrent ? "Current" : sess.appVersion || ""}
+                              </span>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </>
+                )}
+              </Section>
+            )}
+
+            {!acc.configured && connectOpen && (
+              <Section title="Connect server">
+                <div className="flex items-center gap-2">
+                  <input
+                    type="url"
+                    value={serverInput}
+                    onChange={(e) => setServerInput(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") void handleConnectSubmit();
+                      if (e.key === "Escape") setConnectOpen(false);
+                    }}
+                    placeholder="https://id.example.com"
+                    autoFocus
+                    className="mono h-[28px] min-w-0 flex-1 rounded border border-hairline bg-surface px-2.5 text-sm text-ink outline-none focus:border-ink3"
+                  />
+                  <Button
+                    size="xs"
+                    variant="primary"
+                    disabled={s.accountBusy || !serverInput.trim()}
+                    onClick={() => void handleConnectSubmit()}
+                  >
+                    Connect
+                  </Button>
+                  <Button size="xs" onClick={() => setConnectOpen(false)}>
+                    Cancel
+                  </Button>
+                </div>
+              </Section>
+            )}
           </div>
 
-          <div className="flex h-[36px] shrink-0 items-center justify-end gap-1.5 bg-chrome px-5 text-xs text-ink3">
-            <span>Open settings</span>
-            <Kbd>⌘</Kbd>
-            <Kbd>,</Kbd>
+          <div className="flex h-[36px] shrink-0 items-center justify-between bg-chrome px-5 text-xs text-ink3">
+            <div>
+              {!acc.configured && !connectOpen && (
+                <button
+                  type="button"
+                  onClick={() => setConnectOpen(true)}
+                  className="text-xs text-ink3 transition-colors hover:text-ink2"
+                >
+                  Connect server…
+                </button>
+              )}
+            </div>
+            <div className="flex items-center gap-1.5">
+              <span>Open settings</span>
+              <Kbd>⌘</Kbd>
+              <Kbd>,</Kbd>
+            </div>
           </div>
         </Dialog.Content>
       </Dialog.Portal>

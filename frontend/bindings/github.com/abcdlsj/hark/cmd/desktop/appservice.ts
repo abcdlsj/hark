@@ -14,6 +14,9 @@ import { Call as $Call, CancellablePromise as $CancellablePromise, Create as $Cr
 
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore: Unused imports
+import * as accounts$0 from "../../internal/accounts/models.js";
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// @ts-ignore: Unused imports
 import * as curlx$0 from "../../internal/core/curlx/models.js";
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore: Unused imports
@@ -26,6 +29,9 @@ import * as model$0 from "../../internal/core/model/models.js";
 import * as ops$0 from "../../internal/core/ops/models.js";
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore: Unused imports
+import * as idclient$0 from "../../internal/idclient/models.js";
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// @ts-ignore: Unused imports
 import * as updater$0 from "../../internal/updater/models.js";
 
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
@@ -33,11 +39,124 @@ import * as updater$0 from "../../internal/updater/models.js";
 import * as $models from "./models.js";
 
 /**
+ * AccountCancelAuth aborts any active browser or device sign-in flow.
+ */
+export function AccountCancelAuth(): $CancellablePromise<void> {
+    return $Call.ByID(4033029893);
+}
+
+/**
+ * AccountConnect binds Hark to an ID server URL and persists Scheme 2 opt-in state.
+ */
+export function AccountConnect(serverURL: string): $CancellablePromise<idclient$0.Status> {
+    return $Call.ByID(60067705, serverURL).then(($result: any) => {
+        return $$createType0($result);
+    });
+}
+
+/**
+ * AccountDisconnect clears server config, revokes session tokens best-effort, and returns to pure-local mode.
+ */
+export function AccountDisconnect(): $CancellablePromise<idclient$0.Status> {
+    return $Call.ByID(2995812971).then(($result: any) => {
+        return $$createType0($result);
+    });
+}
+
+/**
+ * AccountLoginWithRecoveryKey signs in with email + Recovery Key and unlocks the MVK.
+ */
+export function AccountLoginWithRecoveryKey(email: string, recoveryKey: string): $CancellablePromise<idclient$0.Status> {
+    return $Call.ByID(86700176, email, recoveryKey).then(($result: any) => {
+        return $$createType0($result);
+    });
+}
+
+/**
+ * AccountRefreshStatus queries active sessions from /v1/auth/me and triggers sync if unlocked.
+ */
+export function AccountRefreshStatus(): $CancellablePromise<idclient$0.Status> {
+    return $Call.ByID(722267454).then(($result: any) => {
+        return $$createType0($result);
+    });
+}
+
+/**
+ * AccountSetIncludeSecrets toggles whether Keychain placeholder secrets are included in E2EE payloads.
+ */
+export function AccountSetIncludeSecrets(include: boolean): $CancellablePromise<idclient$0.Status> {
+    return $Call.ByID(3119616978, include).then(($result: any) => {
+        return $$createType0($result);
+    });
+}
+
+/**
+ * AccountSetSyncPaused toggles sync pause while signed in.
+ */
+export function AccountSetSyncPaused(paused: boolean): $CancellablePromise<idclient$0.Status> {
+    return $Call.ByID(2717162510, paused).then(($result: any) => {
+        return $$createType0($result);
+    });
+}
+
+/**
+ * AccountSignOut signs out and wipes cached tokens & MVK while preserving the server URL.
+ */
+export function AccountSignOut(): $CancellablePromise<idclient$0.Status> {
+    return $Call.ByID(1171903272).then(($result: any) => {
+        return $$createType0($result);
+    });
+}
+
+/**
+ * AccountStartBrowserSignIn starts the local loopback OAuth PKCE + ECDH sign-in flow and opens the browser.
+ */
+export function AccountStartBrowserSignIn(): $CancellablePromise<string> {
+    return $Call.ByID(2253794715);
+}
+
+/**
+ * AccountStartDeviceSignIn begins device-code authorization and background polling.
+ */
+export function AccountStartDeviceSignIn(): $CancellablePromise<idclient$0.PendingDeviceFlow | null> {
+    return $Call.ByID(3953147019).then(($result: any) => {
+        return $$createType2($result);
+    });
+}
+
+/**
+ * AccountStatus returns the current account connection, auth, and sync status.
+ */
+export function AccountStatus(): $CancellablePromise<idclient$0.Status> {
+    return $Call.ByID(885799791).then(($result: any) => {
+        return $$createType0($result);
+    });
+}
+
+/**
+ * AccountSyncNow triggers an immediate pull/push E2EE sync cycle.
+ */
+export function AccountSyncNow(): $CancellablePromise<idclient$0.Status> {
+    return $Call.ByID(2930848890).then(($result: any) => {
+        return $$createType0($result);
+    });
+}
+
+/**
+ * AccountUnlockVault unwraps the MVK for a signed-in session using the Recovery Key.
+ */
+export function AccountUnlockVault(recoveryKey: string): $CancellablePromise<idclient$0.Status> {
+    return $Call.ByID(514600735, recoveryKey).then(($result: any) => {
+        return $$createType0($result);
+    });
+}
+
+/**
  * ApplyUpdate downloads, verifies, and stages the available release in the background.
  */
 export function ApplyUpdate(): $CancellablePromise<updater$0.Status> {
     return $Call.ByID(833371355).then(($result: any) => {
-        return $$createType0($result);
+        return $$createType3($result);
     });
 }
 
@@ -46,7 +165,7 @@ export function ApplyUpdate(): $CancellablePromise<updater$0.Status> {
  */
 export function Bootstrap(): $CancellablePromise<$models.Bootstrap> {
     return $Call.ByID(4177956144).then(($result: any) => {
-        return $$createType1($result);
+        return $$createType4($result);
     });
 }
 
@@ -62,7 +181,7 @@ export function CancelRun(): $CancellablePromise<void> {
  */
 export function CheckForUpdates(): $CancellablePromise<updater$0.Status> {
     return $Call.ByID(3671876993).then(($result: any) => {
-        return $$createType0($result);
+        return $$createType3($result);
     });
 }
 
@@ -72,6 +191,12 @@ export function CheckForUpdates(): $CancellablePromise<updater$0.Status> {
  */
 export function CommitUpdateRestart(appState: { [_ in string]?: any }): $CancellablePromise<void> {
     return $Call.ByID(2964490121, appState);
+}
+
+export function CurrentOps(): $CancellablePromise<ops$0.Ops | null> {
+    return $Call.ByID(1696838885).then(($result: any) => {
+        return $$createType6($result);
+    });
 }
 
 /**
@@ -115,7 +240,7 @@ export function ExportLogCurl(id: number, reveal: boolean): $CancellablePromise<
  */
 export function GetAPI(id: string): $CancellablePromise<model$0.API> {
     return $Call.ByID(1210437138, id).then(($result: any) => {
-        return $$createType2($result);
+        return $$createType7($result);
     });
 }
 
@@ -124,7 +249,7 @@ export function GetAPI(id: string): $CancellablePromise<model$0.API> {
  */
 export function GetLog(id: number): $CancellablePromise<history$0.Log> {
     return $Call.ByID(1604583436, id).then(($result: any) => {
-        return $$createType3($result);
+        return $$createType8($result);
     });
 }
 
@@ -136,11 +261,18 @@ export function Guide(): $CancellablePromise<string> {
 }
 
 /**
+ * HandleDeepLink processes hark://account/connect?server=... launch URLs.
+ */
+export function HandleDeepLink(rawURL: string): $CancellablePromise<void> {
+    return $Call.ByID(432127874, rawURL);
+}
+
+/**
  * History returns recent executions for the pulse.
  */
 export function History(limit: number): $CancellablePromise<history$0.Log[]> {
     return $Call.ByID(2179060986, limit).then(($result: any) => {
-        return $$createType4($result);
+        return $$createType9($result);
     });
 }
 
@@ -150,7 +282,7 @@ export function History(limit: number): $CancellablePromise<history$0.Log[]> {
  */
 export function ImportHTTP(content: string, $module: string): $CancellablePromise<$models.ImportHTTPOut> {
     return $Call.ByID(3795558615, content, $module).then(($result: any) => {
-        return $$createType5($result);
+        return $$createType10($result);
     });
 }
 
@@ -159,8 +291,21 @@ export function ImportHTTP(content: string, $module: string): $CancellablePromis
  */
 export function ListAPIs(prefix: string): $CancellablePromise<ops$0.ListItem[]> {
     return $Call.ByID(4086246419, prefix).then(($result: any) => {
-        return $$createType7($result);
+        return $$createType12($result);
     });
+}
+
+/**
+ * LoadUIPrefs returns persisted synced UI preferences for hydration on launch.
+ */
+export function LoadUIPrefs(): $CancellablePromise<accounts$0.UIPrefs> {
+    return $Call.ByID(3215169510).then(($result: any) => {
+        return $$createType13($result);
+    });
+}
+
+export function NotifySynced(ui: accounts$0.UIPrefs, workspaceChanged: boolean): $CancellablePromise<void> {
+    return $Call.ByID(1464897297, ui, workspaceChanged);
 }
 
 /**
@@ -169,7 +314,7 @@ export function ListAPIs(prefix: string): $CancellablePromise<ops$0.ListItem[]> 
  */
 export function ParseCurl(command: string): $CancellablePromise<$models.ParseOut> {
     return $Call.ByID(3636336387, command).then(($result: any) => {
-        return $$createType8($result);
+        return $$createType14($result);
     });
 }
 
@@ -178,7 +323,7 @@ export function ParseCurl(command: string): $CancellablePromise<$models.ParseOut
  */
 export function PickWorkspace(): $CancellablePromise<$models.Bootstrap> {
     return $Call.ByID(602075088).then(($result: any) => {
-        return $$createType1($result);
+        return $$createType4($result);
     });
 }
 
@@ -201,7 +346,7 @@ export function PruneHistory(keep: number): $CancellablePromise<void> {
  */
 export function RecentWorkspaces(): $CancellablePromise<string[]> {
     return $Call.ByID(2522417635).then(($result: any) => {
-        return $$createType9($result);
+        return $$createType15($result);
     });
 }
 
@@ -211,7 +356,7 @@ export function RecentWorkspaces(): $CancellablePromise<string[]> {
  */
 export function Reload(): $CancellablePromise<$models.Bootstrap> {
     return $Call.ByID(1799551279).then(($result: any) => {
-        return $$createType1($result);
+        return $$createType4($result);
     });
 }
 
@@ -220,7 +365,7 @@ export function Reload(): $CancellablePromise<$models.Bootstrap> {
  */
 export function RerunLog(id: number, env: string): $CancellablePromise<$models.RunView> {
     return $Call.ByID(3755276722, id, env).then(($result: any) => {
-        return $$createType10($result);
+        return $$createType16($result);
     });
 }
 
@@ -229,7 +374,7 @@ export function RerunLog(id: number, env: string): $CancellablePromise<$models.R
  */
 export function RevealLogRequest(id: number): $CancellablePromise<curlx$0.Request> {
     return $Call.ByID(685372512, id).then(($result: any) => {
-        return $$createType11($result);
+        return $$createType17($result);
     });
 }
 
@@ -238,7 +383,7 @@ export function RevealLogRequest(id: number): $CancellablePromise<curlx$0.Reques
  */
 export function Run(req: $models.RunRequest): $CancellablePromise<$models.RunView> {
     return $Call.ByID(332843755, req).then(($result: any) => {
-        return $$createType10($result);
+        return $$createType16($result);
     });
 }
 
@@ -247,7 +392,7 @@ export function Run(req: $models.RunRequest): $CancellablePromise<$models.RunVie
  */
 export function SaveAPI(api: model$0.API, autoVar: boolean): $CancellablePromise<$models.SaveOut> {
     return $Call.ByID(547845677, api, autoVar).then(($result: any) => {
-        return $$createType12($result);
+        return $$createType18($result);
     });
 }
 
@@ -256,7 +401,7 @@ export function SaveAPI(api: model$0.API, autoVar: boolean): $CancellablePromise
  */
 export function SaveLogAsAPI(logID: number, apiID: string, name: string, autoVar: boolean): $CancellablePromise<$models.SaveOut> {
     return $Call.ByID(3775277169, logID, apiID, name, autoVar).then(($result: any) => {
-        return $$createType12($result);
+        return $$createType18($result);
     });
 }
 
@@ -287,7 +432,7 @@ export function SetVar(scope: string, key: string, value: string, secret: boolea
  */
 export function StartStream(req: $models.RunRequest): $CancellablePromise<$models.StreamStartOut> {
     return $Call.ByID(4231497930, req).then(($result: any) => {
-        return $$createType13($result);
+        return $$createType19($result);
     });
 }
 
@@ -299,11 +444,18 @@ export function StopStream(sessionID: string): $CancellablePromise<void> {
 }
 
 /**
+ * SyncUIPrefs persists desktop visual/layout preferences locally and queues account sync if enabled.
+ */
+export function SyncUIPrefs(prefs: accounts$0.UIPrefs): $CancellablePromise<void> {
+    return $Call.ByID(2892393483, prefs);
+}
+
+/**
  * TakeUpdateHandoff returns and clears the one-shot startup handoff payload.
  */
 export function TakeUpdateHandoff(): $CancellablePromise<updater$0.HandoffPayload | null> {
     return $Call.ByID(3370659222).then(($result: any) => {
-        return $$createType15($result);
+        return $$createType21($result);
     });
 }
 
@@ -312,7 +464,7 @@ export function TakeUpdateHandoff(): $CancellablePromise<updater$0.HandoffPayloa
  */
 export function UpdateStatus(): $CancellablePromise<updater$0.Status> {
     return $Call.ByID(3590124437).then(($result: any) => {
-        return $$createType0($result);
+        return $$createType3($result);
     });
 }
 
@@ -321,7 +473,7 @@ export function UpdateStatus(): $CancellablePromise<updater$0.Status> {
  */
 export function UseWorkspace(path: string): $CancellablePromise<$models.Bootstrap> {
     return $Call.ByID(2106688622, path).then(($result: any) => {
-        return $$createType1($result);
+        return $$createType4($result);
     });
 }
 
@@ -330,26 +482,32 @@ export function UseWorkspace(path: string): $CancellablePromise<$models.Bootstra
  */
 export function Vars(env: string): $CancellablePromise<ops$0.VarItem[]> {
     return $Call.ByID(2762333724, env).then(($result: any) => {
-        return $$createType17($result);
+        return $$createType23($result);
     });
 }
 
 // Private type creation functions
-const $$createType0 = updater$0.Status.createFrom;
-const $$createType1 = $models.Bootstrap.createFrom;
-const $$createType2 = model$0.API.createFrom;
-const $$createType3 = history$0.Log.createFrom;
-const $$createType4 = $Create.Array($$createType3);
-const $$createType5 = $models.ImportHTTPOut.createFrom;
-const $$createType6 = ops$0.ListItem.createFrom;
-const $$createType7 = $Create.Array($$createType6);
-const $$createType8 = $models.ParseOut.createFrom;
-const $$createType9 = $Create.Array($Create.Any);
-const $$createType10 = $models.RunView.createFrom;
-const $$createType11 = curlx$0.Request.createFrom;
-const $$createType12 = $models.SaveOut.createFrom;
-const $$createType13 = $models.StreamStartOut.createFrom;
-const $$createType14 = updater$0.HandoffPayload.createFrom;
-const $$createType15 = $Create.Nullable($$createType14);
-const $$createType16 = ops$0.VarItem.createFrom;
-const $$createType17 = $Create.Array($$createType16);
+const $$createType0 = idclient$0.Status.createFrom;
+const $$createType1 = idclient$0.PendingDeviceFlow.createFrom;
+const $$createType2 = $Create.Nullable($$createType1);
+const $$createType3 = updater$0.Status.createFrom;
+const $$createType4 = $models.Bootstrap.createFrom;
+const $$createType5 = ops$0.Ops.createFrom;
+const $$createType6 = $Create.Nullable($$createType5);
+const $$createType7 = model$0.API.createFrom;
+const $$createType8 = history$0.Log.createFrom;
+const $$createType9 = $Create.Array($$createType8);
+const $$createType10 = $models.ImportHTTPOut.createFrom;
+const $$createType11 = ops$0.ListItem.createFrom;
+const $$createType12 = $Create.Array($$createType11);
+const $$createType13 = accounts$0.UIPrefs.createFrom;
+const $$createType14 = $models.ParseOut.createFrom;
+const $$createType15 = $Create.Array($Create.Any);
+const $$createType16 = $models.RunView.createFrom;
+const $$createType17 = curlx$0.Request.createFrom;
+const $$createType18 = $models.SaveOut.createFrom;
+const $$createType19 = $models.StreamStartOut.createFrom;
+const $$createType20 = updater$0.HandoffPayload.createFrom;
+const $$createType21 = $Create.Nullable($$createType20);
+const $$createType22 = ops$0.VarItem.createFrom;
+const $$createType23 = $Create.Array($$createType22);

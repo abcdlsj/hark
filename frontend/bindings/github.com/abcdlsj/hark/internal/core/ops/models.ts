@@ -5,6 +5,22 @@
 // @ts-ignore: Unused imports
 import { Create as $Create } from "@wailsio/runtime";
 
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// @ts-ignore: Unused imports
+import * as history$0 from "../history/models.js";
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// @ts-ignore: Unused imports
+import * as secret$0 from "../secret/models.js";
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// @ts-ignore: Unused imports
+import * as store$0 from "../store/models.js";
+
+/**
+ * Emitter receives events. The desktop forwards them to the webview; the CLI
+ * leaves it nil.
+ */
+export type Emitter = any;
+
 /**
  * ListItem is one compact row of the collection tree.
  */
@@ -55,6 +71,58 @@ export class ListItem {
 }
 
 /**
+ * Ops binds a workspace, its history database and the keychain together.
+ */
+export class Ops {
+    "Store": store$0.Store | null;
+    "DB": history$0.DB | null;
+    "Secrets": secret$0.Store | null;
+    "Actor": string;
+    "Emit": Emitter;
+
+    /** Creates a new Ops instance. */
+    constructor($$source: Partial<Ops> = {}) {
+        if (!("Store" in $$source)) {
+            this["Store"] = null;
+        }
+        if (!("DB" in $$source)) {
+            this["DB"] = null;
+        }
+        if (!("Secrets" in $$source)) {
+            this["Secrets"] = null;
+        }
+        if (!("Actor" in $$source)) {
+            this["Actor"] = "";
+        }
+        if (!("Emit" in $$source)) {
+            this["Emit"] = null;
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new Ops instance from a string or object.
+     */
+    static createFrom($$source: any = {}): Ops {
+        const $$createField0_0 = $$createType1;
+        const $$createField1_0 = $$createType3;
+        const $$createField2_0 = $$createType5;
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        if ("Store" in $$parsedSource) {
+            $$parsedSource["Store"] = $$createField0_0($$parsedSource["Store"]);
+        }
+        if ("DB" in $$parsedSource) {
+            $$parsedSource["DB"] = $$createField1_0($$parsedSource["DB"]);
+        }
+        if ("Secrets" in $$parsedSource) {
+            $$parsedSource["Secrets"] = $$createField2_0($$parsedSource["Secrets"]);
+        }
+        return new Ops($$parsedSource as Partial<Ops>);
+    }
+}
+
+/**
  * VarItem is one placeholder as shown to a human or an agent. Secret values
  * are masked; they never leave the machine in text form.
  */
@@ -90,3 +158,11 @@ export class VarItem {
         return new VarItem($$parsedSource as Partial<VarItem>);
     }
 }
+
+// Private type creation functions
+const $$createType0 = store$0.Store.createFrom;
+const $$createType1 = $Create.Nullable($$createType0);
+const $$createType2 = history$0.DB.createFrom;
+const $$createType3 = $Create.Nullable($$createType2);
+const $$createType4 = secret$0.Store.createFrom;
+const $$createType5 = $Create.Nullable($$createType4);
